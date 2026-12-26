@@ -8,6 +8,8 @@ import { createRoot } from "react-dom/client";
 import "./style.css";
 import { MarketMap, sectorLabel, capLabel } from "./MarketMap";
 import "./responsive.css";
+import "./workspace.css";
+import { Notebook } from "./Notebook";
 export type Stock = {
   cap: number | null;
   cap_source: string | null;
@@ -369,6 +371,7 @@ function Detail({ s, reload }: { s: Stock; reload: () => void }) {
   );
 }
 function App() {
+  const [book, notebook] = useState<string | null>(null);
   const [rows, set] = useState<Stock[]>([]),
     [q, search] = useState(""),
     [sector, filter] = useState(""),
@@ -474,13 +477,13 @@ function App() {
     );
   }
   useEffect(() => {
-    if (!selected) return;
+    if (!selected || book !== null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") open("");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected]);
+  }, [selected, book]);
   useEffect(() => {
     let active = true;
     if (params)
@@ -506,6 +509,12 @@ function App() {
         </div>
       </header>
       <main>
+        <nav className="worknav">
+          <button onClick={() => notebook("")}>분석 노트</button>
+        </nav>
+        {book !== null && (
+          <Notebook rows={rows} symbol={book} close={() => notebook(null)} />
+        )}
         <div className="row heading">
           <h1>미국 주식</h1>
           <small>
@@ -776,6 +785,9 @@ function App() {
                 {s.symbol}
               </button>
             ))}
+            <div className="row worknav">
+              <button onClick={() => notebook(stock.symbol)}>분석 노트</button>
+            </div>
             <hr />
             <Detail key={selected} s={stock} reload={reload} />
           </aside>

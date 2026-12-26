@@ -1,0 +1,120 @@
+.worknav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.workspace {
+  justify-content: center;
+  align-items: flex-start;
+  padding: 4vh 12px;
+  overflow: auto;
+  z-index: 5;
+}
+.sheet {
+  width: min(900px, 100%);
+  background: var(--surface);
+  padding: clamp(16px, 3vw, 34px);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 20px 60px #0003;
+}
+.noteTools {
+  margin: 14px 0 20px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+}
+.noteItem {
+  width: 100%;
+  display: grid;
+  text-align: left;
+  gap: 6px;
+  padding: 15px;
+  margin-bottom: 8px;
+}
+.noteItem b {
+  font-size: 17px;
+}
+.noteItem:enabled:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.sheet .noteTitle {
+  display: block;
+  width: 100%;
+  font-size: 22px;
+  font-weight: 650;
+  border: none;
+  padding: 12px 0;
+  margin-bottom: 12px;
+}
+.sheet textarea {
+  width: 100%;
+  min-height: 40vh;
+  padding: 16px;
+  font:
+    15px/1.8 ui-monospace,
+    monospace;
+  background: var(--inset);
+  margin-top: 10px;
+  resize: vertical;
+}
+.fileButton {
+  position: relative;
+  cursor: pointer;
+  color: var(--link);
+  padding: 7px;
+}
+.fileButton input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.fileButton:focus-within {
+  outline: 2px solid var(--link);
+}
+.prose {
+  font-size: 16px;
+  line-height: 1.85;
+  overflow: auto;
+}
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.prose strong {
+  font-size: inherit;
+  letter-spacing: normal;
+}
+.prose pre,
+.prose blockquote {
+  margin-inline: 0;
+  padding: 10px 16px;
+  background: var(--inset);
+  overflow: auto;
+}
+.prose blockquote {
+  border-left: 3px solid var(--accent);
+}
+.sheet [role="alert"] {
+  color: var(--up);
+}
+@media (max-width: 600px) {
+  .workspace {
+    padding: 0;
+  }
+  .sheet {
+    min-height: 100%;
+    border-radius: 0;
+  }
+  .sheet .row {
+    gap: 6px;
+  }
+  .sheet input[type="search"] {
+    width: 100%;
+    order: 3;
+  }
+}
