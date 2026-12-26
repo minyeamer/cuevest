@@ -287,7 +287,7 @@ export function Notebook({
                   >
                     {mode === "작성" ? "미리보기" : "작성으로"}
                   </button>
-                  <span className="spacer" />
+                  <span className="spacer saveBreak" />
                   <button disabled={busy} onClick={() => save(false)}>
                     {note.published ? "초안으로 전환" : "초안 저장"}
                   </button>

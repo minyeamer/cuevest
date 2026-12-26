@@ -122,6 +122,7 @@ export function Events({
             onChange={(e) => change({ ...edit, kind: e.target.value })}
           >
             {[
+              "일정",
               "실적 발표",
               "실적 기사",
               "SEC",

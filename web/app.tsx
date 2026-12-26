@@ -9,6 +9,7 @@ import "./style.css";
 import { MarketMap, sectorLabel, capLabel } from "./MarketMap";
 import "./responsive.css";
 import "./workspace.css";
+import { Calendar } from "./Calendar";
 import { Notebook } from "./Notebook";
 export type Stock = {
   cap: number | null;
@@ -371,6 +372,26 @@ function Detail({ s, reload }: { s: Stock; reload: () => void }) {
   );
 }
 function App() {
+  const [calendar, showCalendar] = useState<{
+    symbol: string;
+    economic: boolean;
+  } | null>(null);
+  const [focus, compare] = useState(""),
+    [peers, updatePeers] = useState<string[]>([]);
+  const schedule = (symbol: string, economic = false) =>
+    showCalendar({ symbol, economic });
+  function focusOn(symbol: string) {
+    compare(symbol);
+    updatePeers([]);
+    choose("");
+    chooseSector("");
+    search("");
+    open("");
+    view(false);
+    go(0);
+    window.scrollTo(0, 0);
+  }
+
   const [book, notebook] = useState<string | null>(null);
   const [rows, set] = useState<Stock[]>([]),
     [q, search] = useState(""),
@@ -397,6 +418,18 @@ function App() {
     const t = setInterval(reload, 60000);
     return () => clearInterval(t);
   }, []);
+  useEffect(() => {
+    if (!focus) return;
+    let live = true;
+    api("peers/" + focus)
+      .then((data) => {
+        if (live) updatePeers(data.map((p: { peer: string }) => p.peer));
+      })
+      .catch(() => live && fail(true));
+    return () => {
+      live = false;
+    };
+  }, [focus, rows]);
   const groups = new Map<string, Stock[]>();
   for (const s of rows) {
     const id = s.cik || s.symbol;
@@ -404,7 +437,11 @@ function App() {
     groups.get(id)!.push(s);
   }
   const all = [...groups.values()].map((g) => {
-    const base = g.find((s) => s.symbol === q.trim().toUpperCase()) ?? g[0];
+    const base =
+      g.find((s) => s.symbol === focus) ??
+      (focus ? g.find((s) => peers.includes(s.symbol)) : undefined) ??
+      g.find((s) => s.symbol === q.trim().toUpperCase()) ??
+      g[0];
     return {
       ...base,
       indices: [
@@ -415,6 +452,7 @@ function App() {
   const filtered = all
     .filter(
       (s) =>
+        (!focus || s.symbol === focus || peers.includes(s.symbol)) &&
         (!idx || s.indices.split(",").includes(idx)) &&
         (!sector || s.sector === sector) &&
         (!industry || s.industry === industry) &&
@@ -477,13 +515,13 @@ function App() {
     );
   }
   useEffect(() => {
-    if (!selected || book !== null) return;
+    if (!selected || book !== null || calendar) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") open("");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected, book]);
+  }, [selected, book, calendar]);
   useEffect(() => {
     let active = true;
     if (params)
@@ -511,7 +549,29 @@ function App() {
       <main>
         <nav className="worknav">
           <button onClick={() => notebook("")}>분석 노트</button>
+          <button onClick={() => schedule(focus)}>
+            {focus ? focus + " · 경쟁사 일정" : "기업 일정"}
+          </button>
+          <button onClick={() => schedule("", true)}>경제 캘린더</button>
         </nav>
+        {focus && (
+          <div className="row focusbar">
+            <b>{focus} · 경쟁사 비교</b>
+            <small>{peers.length}개 경쟁 종목</small>
+            <span className="spacer" />
+            <button onClick={() => focusOn("")}>비교 해제 ×</button>
+          </div>
+        )}
+        {calendar && (
+          <Calendar
+            {...calendar}
+            close={() => showCalendar(null)}
+            open={(s) => {
+              showCalendar(null);
+              open(s);
+            }}
+          />
+        )}
         {book !== null && (
           <Notebook rows={rows} symbol={book} close={() => notebook(null)} />
         )}
@@ -787,6 +847,12 @@ function App() {
             ))}
             <div className="row worknav">
               <button onClick={() => notebook(stock.symbol)}>분석 노트</button>
+              <button onClick={() => focusOn(stock.symbol)}>
+                경쟁사만 함께 보기
+              </button>
+              <button onClick={() => schedule(stock.symbol)}>
+                경쟁사 일정
+              </button>
             </div>
             <hr />
             <Detail key={selected} s={stock} reload={reload} />

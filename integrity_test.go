@@ -33,6 +33,7 @@ func TestIntegration(t *testing.T) {
 	if scalar("select count(*) from peers where symbol='AAPL' and peer='TSM'") != "1" {
 		t.Fatal("lost override")
 	}
+	checkAgenda(t)
 	for _, d := range []string{"2025-03-10", "2025-03-11", "2025-03-11"} {
 		o, c, so, sc := 99., 100., 99., 100.
 		if d == "2025-03-11" {

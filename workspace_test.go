@@ -35,3 +35,36 @@ func checkNotebook(t *testing.T) {
 		t.Fatal("image")
 	}
 }
+
+func checkAgenda(t *testing.T) {
+	rows := parseBEA("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:Gross Domestic Pro\r\n duct\\, Q1\r\nDTSTART;VALUE=DATE-TIME:20250311T123000Z\r\nEND:VEVENT\r\nEND:VCALENDAR")
+	if len(rows) != 1 || rows[0].Title != "Gross Domestic Product, Q1" || rows[0].Slot != "08:30" {
+		t.Fatal(rows)
+	}
+	replaceAgenda("BEA", "2025-03-01", "2025-03-31", rows)
+	replaceAgenda("Finnhub Calendar", "2025-03-01", "2025-03-31", []release{{Symbol: "TSM", Title: "earnings", Day: "2025-03-11"}, {Symbol: "XOM", Title: "other", Day: "2025-03-11"}})
+	if !strings.Contains(requestTest(t, "GET", "agenda?month=2025-03&type=economy", "", 200), "Gross Domestic") {
+		t.Fatal("missing release")
+	}
+	result := requestTest(t, "GET", "agenda?month=2025-03&s=AAPL", "", 200)
+	if !strings.Contains(result, "TSM") || strings.Contains(result, "XOM") {
+		t.Fatal("wrong scope")
+	}
+}
+
+func TestEarningsWindow(t *testing.T) {
+	n := 0
+	collectWindow(0, 30, func(lo, hi int) bool {
+		if hi-lo > 6 {
+			return false
+		}
+		if lo != n {
+			t.Fatal("gap or overlap", lo, n)
+		}
+		n = hi + 1
+		return true
+	})
+	if n != 30 {
+		t.Fatal(n)
+	}
+}

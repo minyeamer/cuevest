@@ -175,10 +175,11 @@ func schedule(name string, delay time.Duration, run func()) {
 	}()
 }
 func startSync() {
+	schedule("BEA", time.Minute, syncBEA)
 	schedule("index", time.Minute, syncIndexes)
 	schedule("Massive", 10*time.Second, syncMassive)
 	schedule("SEC", 2*time.Second, func() { syncIdentifiers(); secBatch("SEC Filings", filings); secBatch("SEC Facts", facts) })
-	schedule("Finnhub", 3*time.Second, func() { syncValuations(); syncNews() })
+	schedule("Finnhub", 3*time.Second, func() { syncEarnings(); syncValuations(); syncNews() })
 	schedule("Alpaca", time.Second, syncHistory)
 }
 func init() {
