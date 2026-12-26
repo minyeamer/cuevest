@@ -35,7 +35,8 @@ export function Events({ s }: { s: string }) {
       <h3>이벤트 · 경쟁사 실적</h3>
       <button onClick={() => change(blank)}>+ 이벤트 등록</button>
       {edit && (
-        <form key={edit.id}
+        <form
+          key={edit.id}
           onSubmit={async (e) => {
             e.preventDefault();
             try {
@@ -123,7 +124,8 @@ export function Events({ s }: { s: string }) {
         <article key={i.id}>
           <small>
             {i.symbol} · {i.kind} · {i.src}
-            {(i.copies??0)>1 ? " (동일 링크 통합)" : ""}{i.edited ? " (수정)" : ""} ·{" "}
+            {(i.copies ?? 0) > 1 ? " (동일 링크 통합)" : ""}
+            {i.edited ? " (수정)" : ""} ·{" "}
             {i.stamp
               ? new Date(i.stamp).toLocaleString("ko-KR")
               : "시각 미확인"}

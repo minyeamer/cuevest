@@ -14,8 +14,21 @@ type Data = {
   }[];
 };
 export function Finance({ s }: { s: string }) {
+  const [actions, update] = useState<
+    {
+      day: string;
+      kind: string;
+      details: {
+        cash_amount: number;
+        currency: string;
+        split_from: number;
+        split_to: number;
+      };
+    }[]
+  >([]);
   const [data, set] = useState<Data>();
   useEffect(() => {
+    api("actions/" + s).then(update);
     api("finance/" + s).then(set);
   }, [s]);
   const m = data?.metrics[0];
@@ -31,6 +44,17 @@ export function Finance({ s }: { s: string }) {
         주식 수 기준일 {m?.asof || "—"} · 252거래일 베타 · 최근 4분기 선언 배당
         기준
       </small>
+      <details>
+        <summary>Massive 분할·배당 내역 ({actions.length})</summary>
+        {actions.map((a, i) => (
+          <article key={i}>
+            {a.day} ·{" "}
+            {a.kind === "splits"
+              ? "분할 " + a.details.split_from + " → " + a.details.split_to
+              : "배당락 " + a.details.cash_amount + " " + a.details.currency}
+          </article>
+        ))}
+      </details>
       <details>
         <summary>SEC 재무 내역 ({data?.facts.length ?? 0})</summary>
         {data?.facts.map((f, i) => (

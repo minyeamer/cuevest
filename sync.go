@@ -71,18 +71,22 @@ func saveBars(src string, rows []Bar, day string) {
 	exec(`insert into bars select "T",$1,$2,"O","H","L","C","V" from jsonb_to_recordset($3) as t("T" text,"O" float8,"H" float8,"L" float8,"C" float8,"V" float8) where "T" in(select symbol from universe) or "T"='SPY'
  on conflict(symbol,day,src) do update set o=excluded.o,h=excluded.h,l=excluded.l,c=excluded.c,v=excluded.v`, day, src, string(data))
 }
-func massive(day, key string) {
+func massive(day, key string, adjusted bool) {
 	var d struct {
 		Results []Bar
 		Status  string
 	}
-	get("https://api.massive.com/v2/aggs/grouped/locale/us/market/stocks/"+day+"?adjusted=true", map[string]string{"Authorization": "Bearer " + key}, &d)
+	get("https://api.massive.com/v2/aggs/grouped/locale/us/market/stocks/"+day+fmt.Sprint("?adjusted=", adjusted), map[string]string{"Authorization": "Bearer " + key}, &d)
 	if len(d.Results) == 0 && d.Status == "OK" {
 		panic("휴장 또는 미제공")
 	}
 	for _, r := range d.Results {
 		if r.T == "SPY" {
-			saveBars("Massive", d.Results, day)
+			src := "Massive"
+			if !adjusted {
+				src = "Massive Raw"
+			}
+			saveBars(src, d.Results, day)
 			return
 		}
 	}
@@ -117,21 +121,25 @@ func syncAll() {
 	}
 	if key := os.Getenv("MASSIVE_KEY"); key != "" {
 		n := 0
+	outer:
 		for i, d := range days(time.Now()) {
-			if !due("Massive", d) {
-				continue
-			}
-			ttl := 30 * 24 * time.Hour
-			if i < 3 {
-				ttl = 12 * time.Hour
-			}
-			job("Massive", d, ttl, func() { massive(d, key) })
-			n++
-			time.Sleep(13 * time.Second)
-			if n == 4 {
-				break
+			for _, source := range []string{"Massive", "Massive Raw"} {
+				if !due(source, d) {
+					continue
+				}
+				ttl := 30 * 24 * time.Hour
+				if i < 3 {
+					ttl = 12 * time.Hour
+				}
+				job(source, d, ttl, func() { massive(d, key, source == "Massive") })
+				time.Sleep(13 * time.Second)
+				n++
+				if n == 4 {
+					break outer
+				}
 			}
 		}
+		actionBatch(key)
 	}
 }
 func startSync() {

@@ -39,6 +39,11 @@ func TestIntegration(t *testing.T) {
 		}
 		saveBars("Massive", []Bar{{"AAPL", o, c, o, c, 1000}, {"SPY", so, sc, so, sc, 1000}}, d)
 	}
+	saveBars("Massive Raw", []Bar{{"AAPL", 198, 200, 198, 200, 500}}, "2025-03-10")
+	saveActions("splits", []json.RawMessage{json.RawMessage(`{"ticker":"AAPL","execution_date":"2025-03-11","split_from":1,"split_to":2}`)})
+	if scalar("select count(*) from actions") != "1" {
+		t.Fatal("missing split")
+	}
 	if scalar("select count(*) from prices") != "4" {
 		t.Fatal("duplicate bars")
 	}
