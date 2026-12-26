@@ -372,7 +372,14 @@ function Detail({ s, reload }: { s: Stock; reload: () => void }) {
   );
 }
 import { GroupSelect, Watchlists, type Watch } from "./Watchlists";
+import { Journal } from "./Journal";
 function App() {
+  const [journal, review] = useState<{
+    symbol: string;
+    noteId?: number;
+  } | null>(null);
+  const [noteId, readNote] = useState<number>();
+
   const [lists, setLists] = useState<Watch[]>([]),
     [group, setGroup] = useState(0),
     [manager, manage] = useState<string | null>(null);
@@ -539,13 +546,14 @@ function App() {
     );
   }
   useEffect(() => {
-    if (!selected || book !== null || manager !== null || calendar) return;
+    if (!selected || book !== null || manager !== null || journal || calendar)
+      return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") open("");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected, book, calendar, manager]);
+  }, [selected, book, calendar, manager, journal]);
   useEffect(() => {
     let active = true;
     if (params)
@@ -573,6 +581,7 @@ function App() {
       <main>
         <nav className="worknav">
           <button onClick={() => notebook("")}>분석 노트</button>
+          <button onClick={() => review({ symbol: "" })}>매매 복기</button>
           <button onClick={() => schedule(focus)}>
             {focus ? focus + " · 경쟁사 일정" : "기업 일정"}
           </button>
@@ -617,8 +626,33 @@ function App() {
             }}
           />
         )}
+        {journal && (
+          <Journal
+            {...journal}
+            rows={rows}
+            close={() => review(null)}
+            openNote={(symbol, id) => {
+              review(null);
+              readNote(id);
+              notebook(symbol);
+            }}
+          />
+        )}
         {book !== null && (
-          <Notebook rows={rows} symbol={book} close={() => notebook(null)} />
+          <Notebook
+            rows={rows}
+            symbol={book}
+            initialId={noteId}
+            journal={(symbol, id) => {
+              notebook(null);
+              readNote(undefined);
+              review({ symbol, noteId: id });
+            }}
+            close={() => {
+              notebook(null);
+              readNote(undefined);
+            }}
+          />
         )}
         <div className="row heading">
           <h1>미국 주식</h1>
@@ -894,6 +928,9 @@ function App() {
             <div className="row worknav">
               <button onClick={() => manage(stock.symbol)}>★ 관심 그룹</button>
               <button onClick={() => notebook(stock.symbol)}>분석 노트</button>
+              <button onClick={() => review({ symbol: stock.symbol })}>
+                매매 복기
+              </button>
               <button onClick={() => focusOn(stock.symbol)}>
                 경쟁사만 함께 보기
               </button>

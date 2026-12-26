@@ -42,12 +42,16 @@ function Article({ text }: { text: string }) {
   );
 }
 export function Notebook({
+  initialId,
+  journal,
   symbol,
   rows,
   close,
 }: {
   symbol: string;
   rows: Stock[];
+  initialId?: number;
+  journal: (symbol: string, id: number) => void;
   close: () => void;
 }) {
   const [s, filter] = useState(symbol),
@@ -93,6 +97,9 @@ export function Notebook({
       wait(false);
     }
   }
+  useEffect(() => {
+    if (initialId) read(initialId);
+  }, [initialId]);
   async function save(publish: boolean) {
     if (
       !note?.title.trim() ||
@@ -266,6 +273,9 @@ export function Notebook({
                       : "초안"}
                   </small>
                   <span className="spacer" />
+                  <button onClick={() => journal(note.symbol, note.id)}>
+                    연결된 매매 복기
+                  </button>
                   <button onClick={() => view("작성")}>수정</button>
                 </>
               ) : (

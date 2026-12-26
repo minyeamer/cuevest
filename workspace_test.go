@@ -83,3 +83,33 @@ func checkLists(t *testing.T) {
 		t.Fatal("lost second list")
 	}
 }
+
+func checkJournal(t *testing.T) {
+	buy := `"symbol":"AAPL","note":1,"bought":"2025-03-10T10:00","price":"100","qty":"2.5","reason":"setup"`
+	post := func(s string, code int) { requestTest(t, "POST", "journal", "{"+s+"}", code) }
+	post(buy, 200)
+	if scalar("select count(*) from trade_review where rate is null and remaining='2.5'") != "1" {
+		t.Fatal("open position")
+	}
+	post(strings.Replace(buy, "AAPL", "TSM", 1), 400)
+	update := buy + `,"id":1,"revision":1,"sales":[`
+	first := `{"sold":"2025-03-10T11:00","price":"120","qty":"1.5"}`
+	post(update+strings.Replace(first, "11:00", "09:00", 1)+"]", 400)
+	post(update+first+","+first+"]", 400)
+	post(update+first+"]", 200)
+	if scalar("select count(*) from trade_review where profit=30 and rate=20 and remaining::numeric=1") != "1" {
+		t.Fatal("partial exit")
+	}
+	post(update+first+"]", 400)
+	post(strings.Replace(update, `"revision":1`, `"revision":2`, 1)+first+`,{"sold":"2025-03-11T10:10","price":"90","qty":"1"}]`, 200)
+	if scalar("select count(*) from trade_review where profit=20 and rate=8 and remaining::numeric=0") != "1" {
+		t.Fatal("closed return")
+	}
+	if !strings.Contains(requestTest(t, "GET", "journal", "", 200), "setup") {
+		t.Fatal("missing review")
+	}
+	post(`"id":1,"revision":3,"remove":true`, 200)
+	if scalar("select count(*) from exits") != "0" || scalar("select count(*) from notes") != "1" {
+		t.Fatal("cascade")
+	}
+}

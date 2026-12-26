@@ -28,6 +28,7 @@ func TestIntegration(t *testing.T) {
 		fn()
 	}
 	checkNotebook(t)
+	checkJournal(t)
 	exec("insert into overrides values('AAPL','TSM',true)")
 	migrate()
 	if scalar("select count(*) from peers where symbol='AAPL' and peer='TSM'") != "1" {

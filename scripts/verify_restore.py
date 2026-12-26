@@ -33,7 +33,9 @@ def verify():
             tables = query("SELECT string_agg(quote_ident(tablename),',') FROM pg_tables WHERE schemaname='public';").split(',')
             counts = ["(SELECT count(*) FROM " + table + ")" for table in tables]
             # Compare actual edits, manual entries and peer overrides without logging content.
-            for table, where in [('edits','true'), ('events',"src='직접 입력'"), ('overrides','true')]:
+            for table, where in [('edits','true'), ('events',"src='직접 입력'"), ('overrides','true'),
+                                 ('watchlists','true'), ('watched','true'), ('notes','true'),
+                                 ('journal','true'), ('exits','true')]:
                 counts.append(f"(SELECT md5(string_agg(t::text,',' ORDER BY t::text)) FROM {table} t WHERE {where})")
             check = 'SELECT ' + ','.join(counts) + ';'
             before = query(check)
