@@ -17,6 +17,7 @@ var extra []func()
 
 func fetch(address string, headers map[string]string, consume func(io.Reader)) {
 	req, e := http.NewRequest("GET", address, nil)
+	req.Header.Set("User-Agent", "Cuevest/1.0 (personal stock dashboard)")
 	check(e)
 	for k, v := range headers {
 		req.Header.Set(k, v)

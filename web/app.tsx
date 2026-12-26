@@ -1,3 +1,4 @@
+import {Finance} from "./Finance"
 import {useState,useEffect} from "react"
 import {createRoot} from "react-dom/client"
 import "./style.css"
@@ -8,7 +9,7 @@ export async function api(path:string,data?:unknown){
  if(!r.ok)throw Error("요청 실패")
  return r.json()
 }
-const fmt=(n:number|null|undefined)=>n==null?"—":n.toLocaleString("en-US",{maximumFractionDigits:2})
+export const fmt=(n:number|null|undefined)=>n==null?"—":n.toLocaleString("en-US",{maximumFractionDigits:2})
 const indexes:Record<string,string>={SP500:"S&P 500",NDX:"Nasdaq-100",DJIA:"Dow 30"}
 function Chart({bars,mode,large=false}:{bars:Bar[],mode:string,large?:boolean}){
  if(!bars.length)return <span className="muted">시세 대기</span>
@@ -29,7 +30,7 @@ function Detail({s,reload}:{s:Stock,reload:()=>void}){
  <small>{bars.slice(-count)[0]?.day}　{bars.length?"~ "+bars.at(-1)?.day:""}　·　보라색 선은 20일 이동평균</small>
  <h3>주요 경쟁사</h3><div className="row">{peers.map(p=><button title="제외" key={p} onClick={()=>peer(p,false)}>{p} ×</button>)}</div>
  <form onSubmit={e=>{e.preventDefault();peer(value.trim().toUpperCase(),true)}}><input placeholder="추가할 티커" value={value} onChange={e=>input(e.target.value)} required/><button>+ 추가</button></form>
- {/* modules */}</>
+ <Finance s={s.symbol}/>{/* modules */}</>
 }
 function App(){
  const [rows,set]=useState<Stock[]>([]),[q,search]=useState(""),[sector,filter]=useState(""),[idx,choose]=useState(""),[sort,order]=useState("symbol"),[mode,chart]=useState("스파크"),[page,go]=useState(0),[selected,open]=useState(""),[bars,draw]=useState<Bar[]>([]),[error,fail]=useState(false)

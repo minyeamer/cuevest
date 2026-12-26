@@ -1,0 +1,10 @@
+import {useState,useEffect} from "react"
+import {api,fmt} from "./app"
+type Data={metrics:{beta:number,cap:number,asof:string,yield:number}[],facts:{metric:string,period:string,started:string,val:number,unit:string,filed:string,form:string,tag:string}[]}
+export function Finance({s}:{s:string}){
+ const [data,set]=useState<Data>()
+ useEffect(()=>{api("finance/"+s).then(set)},[s])
+ const m=data?.metrics[0]
+ return <><h3>기업 지표</h3><div className="row"><em>시총 추정 ($) {fmt(m?.cap)}</em><em>β · SPY {fmt(m?.beta)}</em><em>배당률 추정 (%) {fmt(m?.yield)}</em></div><small>주식 수 기준일 {m?.asof||"—"} · 252거래일 베타 · 최근 4분기 선언 배당 기준</small>
+ <details><summary>SEC 재무 내역 ({data?.facts.length??0})</summary>{data?.facts.map((f,i)=><article key={i} title={f.tag}>{f.metric}　<b>{fmt(f.val)} {f.unit}</b><br/><small>{f.started} ~ {f.period}　{f.form} · 공시 {f.filed}</small></article>)}</details></>
+}
