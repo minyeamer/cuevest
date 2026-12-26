@@ -2,6 +2,7 @@ import { Analysis } from "./Analysis";
 import { useState, useEffect, useRef } from "react";
 import { api } from "./app";
 export type Entry = {
+  target?: { broker: string; before: number; after: number };
   copies?: number;
   id: number;
   symbol: string;
@@ -200,6 +201,12 @@ export function Events({
               : "시각 미확인"}
           </small>
           <div>{i.title}</div>
+          {i.target && (
+            <p>
+              <b>{i.target.broker}</b> · ${i.target.before} → ${i.target.after}{" "}
+              ({(100 * (i.target.after / i.target.before - 1)).toFixed(2)}%)
+            </p>
+          )}
           <div className="row">
             {i.link && (
               <a href={i.link} target="_blank" rel="noreferrer">

@@ -6,7 +6,6 @@ import (
 	"net/url"
 	"os"
 	"regexp"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -62,21 +61,11 @@ func filings(cik string) {
 	}
 }
 
-var target = regexp.MustCompile(`(?i)^(.{2,50}?) (?:raises|lowers|cuts|boosts|hikes) .{0,80}?(?:price target|pt) .{0,60}?to [$]([0-9.]+) from [$]([0-9.]+)`)
 var earnings = regexp.MustCompile(`(?i)\b(reports|announces)\b.*\b(earnings|financial results|quarter results|EPS)\b`)
 
 func classify(title string) string {
-	if a := target.FindStringSubmatch(title); a != nil {
-		to, e := strconv.ParseFloat(a[2], 64)
-		from, f := strconv.ParseFloat(a[3], 64)
-		if e == nil && f == nil && to > 0 && from > 0 {
-			if to > from {
-				return "목표가 상향"
-			}
-			if to < from {
-				return "목표가 하향"
-			}
-		}
+	if c := pair(title); c != nil {
+		return c.kind()
 	}
 	if earnings.MatchString(title) {
 		return "실적 기사"
@@ -121,7 +110,8 @@ func init() {
 		return true
 	})
 	api("GET /api/events/{s}", func(r *http.Request) any {
-		return list(`with self as (
+		filter := r.URL.Query().Get("type")
+		return enrich(list(`with self as (
  select $1::text as symbol union
  select b.symbol from stocks a join stocks b using(cik) where a.symbol=$1 and a.cik<>''
  ), relevant as (
@@ -134,9 +124,9 @@ func init() {
  when 'earnings' then earnings and not competitor
  when 'peers' then competitor
  when 'sec' then kind='SEC' and not competitor
- when 'targets' then kind like '목표가%'
+ when 'targets' then kind like '목표가%' or (src='Finnhub' and not edited and title ~* '(price target| PT ).*[$].*[$]')
  when 'manual' then edited or src='직접 입력'
  else true end
- order by stamp desc nulls first,id desc limit 200`, r.PathValue("s"), r.URL.Query().Get("type"))
+ order by stamp desc nulls first,id desc limit case when $2='targets' then null else 200 end`, r.PathValue("s"), filter), filter == "targets")
 	})
 }

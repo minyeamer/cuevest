@@ -57,7 +57,12 @@ func TestIntegration(t *testing.T) {
 	stamp := time.Date(2025, 3, 10, 17, 0, 0, 0, ny)
 	entry := Event{0, "AAPL", "실적 발표", "initial", "https://example.org/event", &stamp}
 	event(entry, "직접 입력", "test")
-	event(entry, "Finnhub", "test")
+	copy := entry
+	copy.Link += "?utm_source=test&fbclid=extra"
+	event(copy, "Finnhub", "test")
+	if scalar("select article_key('https://example.org/?id=2&utm_source=test#s')") != "https://example.org/?id=2#s" {
+		t.Fatal("lost article identifier")
+	}
 	entry.ID = 1
 	entry.Title = "edited"
 	event(entry, "", "")
