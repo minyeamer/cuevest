@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 )
@@ -13,5 +14,13 @@ func TestDays(t *testing.T) {
 		if days(time.Date(2025, 3, 10, tt.hour, 0, 0, 0, ny))[0] != tt.date {
 			t.Fatal(tt)
 		}
+	}
+}
+
+func TestGroupedBarTickerAndTimestamp(t *testing.T) {
+	var bar Bar
+	err := json.Unmarshal([]byte(`{"T":"SPY","t":1766707200000,"o":10,"h":12,"l":9,"c":11,"v":1234}`), &bar)
+	if err != nil || bar.T != "SPY" || bar.C != 11 || bar.V != 1234 {
+		t.Fatal(bar, err)
 	}
 }

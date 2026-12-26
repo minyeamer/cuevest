@@ -62,6 +62,16 @@ type Bar struct {
 	O, H, L, C, V float64
 }
 
+// Massive sends both T (symbol) and t (Unix time). Bind both explicitly
+// to keep encoding/json's case-insensitive fallback away from the ticker.
+func (b *Bar) UnmarshalJSON(data []byte) error {
+	type fields Bar
+	return json.Unmarshal(data, &struct {
+		*fields
+		Timestamp int64 `json:"t"`
+	}{fields: (*fields)(b)})
+}
+
 func saveBars(src string, rows []Bar, day string) {
 	if len(rows) == 0 {
 		panic("empty")
