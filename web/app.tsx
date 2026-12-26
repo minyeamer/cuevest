@@ -1,6 +1,7 @@
 import { ThemePicker } from "./ThemePicker";
 import { Status } from "./Status";
-import { Events } from "./Events";
+import { Analysis } from "./Analysis";
+import { Events, type Entry } from "./Events";
 import { Finance } from "./Finance";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -58,10 +59,16 @@ function Chart({
   bars,
   mode,
   large = false,
+  cursor,
+  markers,
+  selectDay,
 }: {
   bars: Bar[];
   mode: string;
   large?: boolean;
+  cursor?: number;
+  markers?: Map<string, Entry[]>;
+  selectDay?: (i: number) => void;
 }) {
   if (!bars.length) return <span className="muted">시세 대기</span>;
   const w = large ? 700 : 165,
@@ -75,7 +82,24 @@ function Chart({
   const color = bars.at(-1)!.c >= bars[0].c ? "var(--up)" : "var(--down)";
   return (
     <svg
-      viewBox={`0 0 ${w} ${h}`}
+      viewBox={`0 0 ${w} ${large ? h + 26 : h}`}
+      onClick={
+        selectDay &&
+        ((e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          selectDay(
+            Math.max(
+              0,
+              Math.min(
+                bars.length - 1,
+                Math.floor(
+                  ((e.clientX - rect.left) * bars.length) / rect.width,
+                ),
+              ),
+            ),
+          );
+        })
+      }
       width={large ? "100%" : 165}
       aria-label="일봉 추이"
     >
@@ -116,9 +140,152 @@ function Chart({
           />
         </g>
       )}
+      {markers &&
+        bars.map(
+          (b, i) =>
+            markers.has(b.day) && (
+              <circle
+                key={b.day}
+                cx={x(i)}
+                cy={h + 14}
+                r={cursor === i ? 10 : 6}
+                fill="var(--link)"
+              />
+            ),
+        )}
+      {cursor != null && (
+        <path
+          stroke="var(--text)"
+          strokeDasharray="4 3"
+          d={`M${x(cursor)} 0V${h + 23}`}
+        />
+      )}
     </svg>
   );
 }
+
+const eastern = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "America/New_York",
+});
+function History({
+  symbol,
+  bars,
+  items,
+}: {
+  symbol: string;
+  bars: Bar[];
+  items: Entry[];
+}) {
+  const [day, choose] = useState(""),
+    [id, inspect] = useState(0);
+  if (!bars.length) return <p>일봉 대기 중</p>;
+  const markers = new Map<string, Entry[]>();
+  for (const item of items) {
+    if (!item.stamp) continue;
+    const date = eastern.format(new Date(item.stamp));
+    if (!markers.has(date)) markers.set(date, []);
+    markers.get(date)!.push(item);
+  }
+  const pos = bars.findIndex((b) => b.day === day);
+  const cursor = pos < 0 ? bars.length - 1 : pos;
+  const bar = bars[cursor],
+    matches = markers.get(bar.day) ?? [];
+  const active = matches.find((m) => m.id === id);
+  const jump = (i: number) => {
+    choose(bars[i].day);
+    inspect(0);
+  };
+  const dates = bars.filter((b) => markers.has(b.day));
+  return (
+    <>
+      <div className="plot">
+        <div className="ohlc">
+          <b>{bar.day}</b>
+          <span>시 {fmt(bar.o)}</span>
+          <span>고 {fmt(bar.h)}</span>
+          <span>저 {fmt(bar.l)}</span>
+          <span>종 {fmt(bar.c)}</span>
+          <span>거래량 {fmt(bar.v)}</span>
+          <span>MA20 {fmt(bar.ma)}</span>
+        </div>
+        <Chart
+          bars={bars}
+          mode="캔들"
+          large
+          cursor={cursor}
+          markers={markers}
+          selectDay={jump}
+        />
+        <input
+          aria-label="일봉 선택"
+          aria-valuetext={bar.day}
+          type="range"
+          min={0}
+          max={bars.length - 1}
+          value={cursor}
+          onChange={(e) => jump(+e.target.value)}
+        />
+        <small>
+          {bars[0].day} ~ {bars.at(-1)?.day} · 보라색 선은 최대 20일 평균
+        </small>
+        <div className="row eventDays">
+          <label htmlFor="eventDay">● 이벤트 발생일</label>
+          <select
+            id="eventDay"
+            disabled={!dates.length}
+            value={matches.length ? bar.day : ""}
+            onChange={(e) => {
+              choose(e.target.value);
+              inspect(0);
+            }}
+          >
+            <option value="" disabled>
+              {dates.length ? "날짜 선택" : "기간 내 없음"}
+            </option>
+            {dates.reverse().map((b) => (
+              <option key={b.day} value={b.day}>
+                {b.day} · {markers.get(b.day)!.length}건
+              </option>
+            ))}
+          </select>
+        </div>
+        <small>
+          미 동부 기준 · 일봉이 있는 날짜에만 표시합니다. 휴장일 이벤트는 아래
+          목록에서 확인하세요.
+        </small>
+      </div>
+      {matches.length > 0 && (
+        <div className="eventMatches">
+          {matches.map((m) => (
+            <button
+              key={m.id}
+              aria-pressed={id === m.id}
+              onClick={() => inspect(id === m.id ? 0 : m.id)}
+            >
+              <b>
+                {m.symbol} · {m.kind} · 수익률 보기
+              </b>
+              <br />
+              {m.title}
+            </button>
+          ))}
+        </div>
+      )}
+      {active && (
+        <article>
+          {active.title}{" "}
+          {active.link && (
+            <a href={active.link} target="_blank" rel="noreferrer">
+              원문 ↗
+            </a>
+          )}
+          <Analysis key={active.id} s={symbol} id={active.id} />
+        </article>
+      )}
+    </>
+  );
+}
+
 function Detail({ s, reload }: { s: Stock; reload: () => void }) {
   const [bars, set] = useState<Bar[]>([]),
     [count, range] = useState(90),
@@ -155,7 +322,11 @@ function Detail({ s, reload }: { s: Stock; reload: () => void }) {
         <small>
           {s.day} {s.src}
         </small>
-        <select value={count} onChange={(e) => range(+e.target.value)}>
+        <select
+          aria-label="차트 기간"
+          value={count}
+          onChange={(e) => range(+e.target.value)}
+        >
           {[30, 90, 252, 0].map((n) => (
             <option key={n} value={n}>
               {n ? n + "거래일" : "전체"}
@@ -163,38 +334,37 @@ function Detail({ s, reload }: { s: Stock; reload: () => void }) {
           ))}
         </select>
       </div>
-      <div className="plot">
-        <Chart bars={bars.slice(-count)} mode="캔들" large />
-      </div>
-      <small>
-        {bars.slice(-count)[0]?.day}　
-        {bars.length ? "~ " + bars.at(-1)?.day : ""}
-        {bars.length > 1 && " · 보라색 선은 최근 최대 20거래일 평균"}
-      </small>
-      <h3>주요 경쟁사</h3>
-      <div className="row">
-        {peers.map((p) => (
-          <button title="제외" key={p} onClick={() => peer(p, false)}>
-            {p} ×
-          </button>
-        ))}
-      </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          peer(value.trim().toUpperCase(), true);
-        }}
+      <Events
+        s={s.symbol}
+        key={peers.join(",")}
+        chart={(items) => (
+          <History symbol={s.symbol} bars={bars.slice(-count)} items={items} />
+        )}
       >
-        <input
-          placeholder="추가할 티커"
-          value={value}
-          onChange={(e) => input(e.target.value)}
-          required
-        />
-        <button>+ 추가</button>
-      </form>
-      <Finance s={s.symbol} />
-      <Events s={s.symbol} />
+        <h3>주요 경쟁사</h3>
+        <div className="row">
+          {peers.map((p) => (
+            <button title="제외" key={p} onClick={() => peer(p, false)}>
+              {p} ×
+            </button>
+          ))}
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            peer(value.trim().toUpperCase(), true);
+          }}
+        >
+          <input
+            placeholder="추가할 티커"
+            value={value}
+            onChange={(e) => input(e.target.value)}
+            required
+          />
+          <button>+ 추가</button>
+        </form>
+        <Finance s={s.symbol} />
+      </Events>
     </>
   );
 }

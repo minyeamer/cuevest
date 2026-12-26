@@ -1,7 +1,7 @@
 import { Analysis } from "./Analysis";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { api } from "./app";
-type Entry = {
+export type Entry = {
   copies?: number;
   id: number;
   symbol: string;
@@ -12,7 +12,15 @@ type Entry = {
   src: string;
   edited: boolean;
 };
-export function Events({ s }: { s: string }) {
+export function Events({
+  s,
+  chart,
+  children,
+}: {
+  s: string;
+  chart: (items: Entry[]) => React.ReactNode;
+  children: React.ReactNode;
+}) {
   const blank: Entry = {
     id: 0,
     symbol: s,
@@ -26,6 +34,12 @@ export function Events({ s }: { s: string }) {
   const [items, set] = useState<Entry[]>([]),
     [edit, change] = useState<Entry | null>(null),
     [picked, pick] = useState<Entry | null>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const editing = edit?.id;
+  useEffect(() => {
+    if (editing !== undefined)
+      form.current?.scrollIntoView({ block: "center" });
+  }, [editing]);
   const [type, filter] = useState("");
   const [revision, refresh] = useState(0);
   const [error, fail] = useState(false),
@@ -52,7 +66,6 @@ export function Events({ s }: { s: string }) {
   }, [s, type, revision]);
   return (
     <>
-      <h3>이벤트 · 경쟁사 실적</h3>
       <div className="row">
         <select
           value={type}
@@ -69,6 +82,9 @@ export function Events({ s }: { s: string }) {
         <button onClick={() => change(blank)}>+ 이벤트 등록</button>
         <small>최근 {items.length}건 · 최대 200건</small>
       </div>
+      {chart(items)}
+      {children}
+      <h3>이벤트 · 경쟁사 실적</h3>
       {type === "targets" && (
         <p>
           ‘기사’ 표시는 제목이 밝힌 방향입니다. 기존 목표가와 변경 폭은 원문에서
@@ -77,6 +93,7 @@ export function Events({ s }: { s: string }) {
       )}
       {edit && (
         <form
+          ref={form}
           key={edit.id}
           onSubmit={async (e) => {
             e.preventDefault();
@@ -174,7 +191,8 @@ export function Events({ s }: { s: string }) {
       {items.map((i) => (
         <article key={i.id}>
           <small>
-            {i.symbol} · {i.kind}{i.src !== i.kind && " · " + i.src}
+            {i.symbol} · {i.kind}
+            {i.src !== i.kind && " · " + i.src}
             {(i.copies ?? 0) > 1 ? " (동일 링크 통합)" : ""}
             {i.edited ? " (수정)" : ""} ·{" "}
             {i.stamp

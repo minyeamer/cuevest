@@ -520,3 +520,41 @@ h1 {
     font-size: 12px;
   }
 }
+.ohlc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13px;
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.plot svg {
+  cursor: crosshair;
+}
+.plot input[type="range"] {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  height: 30px;
+  accent-color: var(--link);
+}
+.eventDays {
+  margin: 12px 0 6px;
+  color: var(--link);
+}
+.eventMatches {
+  display: grid;
+  gap: 5px;
+  max-height: 180px;
+  overflow: auto;
+}
+.eventMatches button {
+  text-align: left;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.eventMatches button[aria-pressed="true"] {
+  border-color: var(--link);
+  background: var(--badge);
+  color: var(--badge-text);
+}
