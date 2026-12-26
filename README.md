@@ -4,9 +4,12 @@
 
 ## 실행
 
-Docker Desktop을 켜고 이 폴더에서 실행한다.
+Docker Desktop을 켜고 이 폴더에서 실행한다. 새 설치에서는 아래 명령으로 로컬 전용 DB 비밀번호를 만든다. 기존 .env에는 DB_PASSWORD가 있어야 하며 기존 볼륨의 PostgreSQL 비밀번호와 일치해야 한다.
 
 ```sh
+if [ ! -e .env ]; then
+  (umask 077 && sed "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 32)/" .env.example > .env)
+fi
 docker compose up -d --build
 docker compose ps
 ```
@@ -17,7 +20,7 @@ docker compose ps
 
 [무료 가입부터 API 키 발급과 설정까지](docs/api-setup.md)
 
-기본 상태에서 세 지수의 공개 구성표를 갱신한다. 무료 제공처의 개인용 저장 조건과 권한을 확인한 다음 [.env.example](.env.example)을 같은 폴더의 .env로 복사해 필요한 항목만 입력한다. 기존 .env 파일이 있다면 직접 수정한다. 키는 채팅이나 Git에 남기지 않는다.
+기본 상태에서 세 지수의 공개 구성표를 갱신한다. 무료 제공처의 개인용 저장 조건과 권한을 확인한 다음 [.env.example](.env.example)을 참고해 .env에 필요한 항목만 입력한다. 기존 .env 파일이 있다면 직접 수정한다. 키는 채팅이나 Git에 남기지 않는다.
 
 |항목|용도|
 |---|---|
@@ -49,6 +52,8 @@ docker compose exec -T db createdb -U cuevest cuevest_restore
 docker compose exec -T db pg_restore --exit-on-error -U cuevest -d cuevest_restore < cuevest-backup.dump
 docker compose exec -T db psql -U cuevest -d cuevest_restore -c 'select count(*) from universe'
 ```
+
+복원 연습은 `python3 scripts/verify_restore.py`로 실행한다. 실행 중인 DB와 같은 시점의 스냅샷을 네트워크가 차단된 임시 PostgreSQL 볼륨에 복원한다. 모든 테이블의 행 수, 이벤트 수정·직접 입력과 경쟁사 설정을 비교하고 임시 컨테이너와 볼륨을 정리한다. 영구 백업 파일은 별도로 보관한다.
 
 복구본으로 전환하려면 앱을 중지하고 compose.yaml의 앱 DATABASE_URL 마지막 DB 이름을 cuevest_restore로 변경한 뒤 앱을 다시 기동한다. 덤프에는 개인 편집 내용이 포함된다. 별도 안전한 위치에 보관한다.
 

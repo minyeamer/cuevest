@@ -27,10 +27,10 @@ Massive로 시작하면 Alpaca 두 칸은 비워 둬도 된다. [Alpaca](https:/
 
 ## 5. 로컬 설정 적용
 
-프로젝트 루트에서 최초 한 번만 실행한다. 이미 .env가 있다면 해당 파일을 편집한다.
+프로젝트 루트에서 최초 한 번만 실행한다. 이미 .env가 있다면 DB_PASSWORD는 유지하고 필요한 키만 편집한다.
 
 ```sh
-test -f .env || (umask 077 && cp .env.example .env)
+test -f .env || (umask 077 && sed "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 32)/" .env.example > .env)
 chmod 600 .env
 git check-ignore -v .env
 ```
