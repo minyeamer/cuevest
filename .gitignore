@@ -1,0 +1,7 @@
+.env*
+!.env.example
+node_modules/
+dist/
+cuevest
+*.dump
+.DS_Store
