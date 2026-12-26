@@ -68,3 +68,18 @@ func TestEarningsWindow(t *testing.T) {
 		t.Fatal(n)
 	}
 }
+
+func checkLists(t *testing.T) {
+	requestTest(t, "POST", "watchlists", `{"name":"그룹","symbols":["AAPL","AAPL"]}`, 200)
+	requestTest(t, "POST", "watchlists", `{"name":"다른 그룹","symbols":["AAPL"]}`, 200)
+	requestTest(t, "POST", "watchlists", `{"id":1,"revision":1,"name":"변경","symbols":["TSM"]}`, 200)
+	requestTest(t, "POST", "watchlists", `{"id":1,"revision":1,"name":"충돌"}`, 400)
+	requestTest(t, "POST", "watchlists", `{"id":1,"revision":2,"name":"실패","symbols":["INVALID_TICKER"]}`, 400)
+	if scalar("select count(*) from watched where symbol='TSM'") != "1" {
+		t.Fatal("lost watchlist")
+	}
+	requestTest(t, "POST", "watchlists", `{"id":1,"revision":2,"remove":true}`, 200)
+	if !strings.Contains(requestTest(t, "GET", "watchlists", "", 200), "AAPL") {
+		t.Fatal("lost second list")
+	}
+}

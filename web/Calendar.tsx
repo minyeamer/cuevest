@@ -20,17 +20,24 @@ function brief(title: string) {
   if (title.includes("International")) return "국제 거래";
   return "경제 지표";
 }
+import { GroupSelect, type Watch } from "./Watchlists";
 export function Calendar({
+  lists,
+  initialGroup,
   symbol,
   economic,
   close,
   open,
 }: {
+  lists: Watch[];
+  initialGroup: number;
   symbol: string;
   economic: boolean;
   close: () => void;
   open: (s: string) => void;
 }) {
+  const [group, select] = useState(initialGroup);
+  const watch = economic ? undefined : lists.find((g) => g.id === group);
   const today = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "America/New_York",
   }).format(new Date());
@@ -64,7 +71,12 @@ export function Calendar({
       live = false;
     };
   }, [month, retry]);
-  const items = v?.days.filter((i) => !only || i.source !== "SEC") ?? [];
+  const items =
+    v?.days.filter(
+      (i) =>
+        (!only || i.source !== "SEC") &&
+        (!watch || watch.symbols.includes(i.symbol)),
+    ) ?? [];
   const count = new Date(
     Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0),
   ).getUTCDate();
@@ -86,11 +98,22 @@ export function Calendar({
         </div>
         <div className="row">
           <small>
-            미국 동부 시간 · {economic ? "BEA" : "Finnhub · SEC · 직접 입력"}{" · "}
+            미국 동부 시간 · {economic ? "BEA" : "Finnhub · SEC · 직접 입력"}
+            {" · "}
             {sync
               ? sync.status + " " + new Date(sync.updated).toLocaleDateString()
               : "수집 대기"}
           </small>
+          {!economic && (
+            <GroupSelect
+              lists={lists}
+              id={group}
+              onChange={(id) => {
+                select(id);
+                pick("");
+              }}
+            />
+          )}
           {!economic && (
             <label className="agendaToggle">
               <input

@@ -371,7 +371,25 @@ function Detail({ s, reload }: { s: Stock; reload: () => void }) {
     </>
   );
 }
+import { GroupSelect, Watchlists, type Watch } from "./Watchlists";
 function App() {
+  const [lists, setLists] = useState<Watch[]>([]),
+    [group, setGroup] = useState(0),
+    [manager, manage] = useState<string | null>(null);
+  const watch = lists.find((g) => g.id === group);
+  async function refreshLists() {
+    const data: Watch[] = await api("watchlists");
+    setLists(data);
+    setGroup((id) => (data.some((g) => g.id === id) ? id : 0));
+  }
+  useEffect(() => {
+    refreshLists().catch(() => fail(true));
+  }, []);
+  function pickGroup(id: number) {
+    setGroup(id);
+    go(0);
+  }
+
   const [calendar, showCalendar] = useState<{
     symbol: string;
     economic: boolean;
@@ -437,10 +455,15 @@ function App() {
     groups.get(id)!.push(s);
   }
   const all = [...groups.values()].map((g) => {
+    const eligible = g.filter(
+      (s) =>
+        (!watch || watch.symbols.includes(s.symbol)) &&
+        (!focus || s.symbol === focus || peers.includes(s.symbol)),
+    );
     const base =
-      g.find((s) => s.symbol === focus) ??
-      (focus ? g.find((s) => peers.includes(s.symbol)) : undefined) ??
-      g.find((s) => s.symbol === q.trim().toUpperCase()) ??
+      eligible.find((s) => s.symbol === focus) ??
+      eligible.find((s) => s.symbol === q.trim().toUpperCase()) ??
+      eligible[0] ??
       g[0];
     return {
       ...base,
@@ -452,6 +475,7 @@ function App() {
   const filtered = all
     .filter(
       (s) =>
+        (!watch || watch.symbols.includes(s.symbol)) &&
         (!focus || s.symbol === focus || peers.includes(s.symbol)) &&
         (!idx || s.indices.split(",").includes(idx)) &&
         (!sector || s.sector === sector) &&
@@ -515,13 +539,13 @@ function App() {
     );
   }
   useEffect(() => {
-    if (!selected || book !== null || calendar) return;
+    if (!selected || book !== null || manager !== null || calendar) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") open("");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected, book, calendar]);
+  }, [selected, book, calendar, manager]);
   useEffect(() => {
     let active = true;
     if (params)
@@ -553,7 +577,26 @@ function App() {
             {focus ? focus + " · 경쟁사 일정" : "기업 일정"}
           </button>
           <button onClick={() => schedule("", true)}>경제 캘린더</button>
+          <GroupSelect lists={lists} id={group} onChange={pickGroup} />
+          <button onClick={() => manage("")}>★ 관심 그룹</button>
         </nav>
+        {manager !== null && (
+          <Watchlists
+            lists={lists}
+            stock={manager}
+            rows={rows}
+            close={() => manage(null)}
+            refresh={async () => {
+              await refreshLists();
+              await reload();
+            }}
+            apply={(id) => {
+              focusOn("");
+              pickGroup(id);
+              manage(null);
+            }}
+          />
+        )}
         {focus && (
           <div className="row focusbar">
             <b>{focus} · 경쟁사 비교</b>
@@ -565,6 +608,8 @@ function App() {
         {calendar && (
           <Calendar
             {...calendar}
+            lists={lists}
+            initialGroup={group}
             close={() => showCalendar(null)}
             open={(s) => {
               showCalendar(null);
@@ -714,9 +759,10 @@ function App() {
                 </select>
               </>
             )}
-            {(idx || sector || industry || q) && (
+            {(idx || sector || industry || q || group > 0) && (
               <button
                 onClick={() => {
+                  pickGroup(0);
                   choose("");
                   chooseSector("");
                   search("");
@@ -846,6 +892,7 @@ function App() {
               </button>
             ))}
             <div className="row worknav">
+              <button onClick={() => manage(stock.symbol)}>★ 관심 그룹</button>
               <button onClick={() => notebook(stock.symbol)}>분석 노트</button>
               <button onClick={() => focusOn(stock.symbol)}>
                 경쟁사만 함께 보기
