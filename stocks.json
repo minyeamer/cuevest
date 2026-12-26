@@ -1,0 +1,4446 @@
+{
+ "DJIA": [
+  {
+   "Symbol": "GS",
+   "Name": "The Goldman Sachs Group, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "CAT",
+   "Name": "Caterpillar Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "AMGN",
+   "Name": "Amgen Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MSFT",
+   "Name": "Microsoft Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "V",
+   "Name": "Visa Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "TRV",
+   "Name": "The Travelers Companies, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "UNH",
+   "Name": "UnitedHealth Group Incorporated",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "SHW",
+   "Name": "The Sherwin-Williams Company",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "AAPL",
+   "Name": "Apple Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "HD",
+   "Name": "The Home Depot, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "JPM",
+   "Name": "JPMorgan Chase \u0026 Co.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "AXP",
+   "Name": "American Express Company",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "GOOGL",
+   "Name": "Alphabet Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MCD",
+   "Name": "McDonald's Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "IBM",
+   "Name": "International Business Machines Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "AMZN",
+   "Name": "Amazon.com, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "JNJ",
+   "Name": "Johnson \u0026 Johnson",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "HON",
+   "Name": "Honeywell International Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "CVX",
+   "Name": "Chevron Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MMM",
+   "Name": "3M Company",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "PG",
+   "Name": "The Procter \u0026 Gamble Company",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "BA",
+   "Name": "The Boeing Company",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "CRM",
+   "Name": "Salesforce, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "NVDA",
+   "Name": "NVIDIA Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MRK",
+   "Name": "Merck \u0026 Co., Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "DIS",
+   "Name": "The Walt Disney Company",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "CSCO",
+   "Name": "Cisco Systems, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "WMT",
+   "Name": "Walmart Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "KO",
+   "Name": "The Coca-Cola Company",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "NKE",
+   "Name": "NIKE, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  }
+ ],
+ "NDX": [
+  {
+   "Symbol": "AAPL",
+   "Name": "Apple Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MSFT",
+   "Name": "Microsoft Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "NVDA",
+   "Name": "NVIDIA Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "AMZN",
+   "Name": "Amazon.com, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "AVGO",
+   "Name": "Broadcom Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "META",
+   "Name": "Meta Platforms, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "SPCX",
+   "Name": "Space Exploration Technologies Corp.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "TSLA",
+   "Name": "Tesla, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MU",
+   "Name": "Micron Technology, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "AMD",
+   "Name": "Advanced Micro Devices, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "WMT",
+   "Name": "Walmart Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "ANT",
+   "Name": "Anthropic, PBC",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "GOOGL",
+   "Name": "Alphabet Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "GOOG",
+   "Name": "Alphabet Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "CSCO",
+   "Name": "Cisco Systems, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "PLTR",
+   "Name": "Palantir Technologies Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "COST",
+   "Name": "Costco Wholesale Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "PANW",
+   "Name": "Palo Alto Networks, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "INTC",
+   "Name": "Intel Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "NFLX",
+   "Name": "Netflix, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "TXN",
+   "Name": "Texas Instruments Incorporated",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "CRWD",
+   "Name": "CrowdStrike Holdings, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "AMGN",
+   "Name": "Amgen Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "AMAT",
+   "Name": "Applied Materials, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "LIN",
+   "Name": "Linde plc",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "LRCX",
+   "Name": "Lam Research Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "SHOP",
+   "Name": "Shopify Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "GILD",
+   "Name": "Gilead Sciences, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "PEP",
+   "Name": "PepsiCo, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "TMUS",
+   "Name": "T-Mobile US, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "KLAC",
+   "Name": "KLA Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "QCOM",
+   "Name": "QUALCOMM Incorporated",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "ADI",
+   "Name": "Analog Devices, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "APP",
+   "Name": "AppLovin Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "ISRG",
+   "Name": "Intuitive Surgical, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "FTNT",
+   "Name": "Fortinet, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MRVL",
+   "Name": "Marvell Technology, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "STX",
+   "Name": "Seagate Technology Holdings plc",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "WDC",
+   "Name": "Western Digital Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "VRTX",
+   "Name": "Vertex Pharmaceuticals Incorporated",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "ADP",
+   "Name": "Automatic Data Processing, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "ASML",
+   "Name": "ASML Holding N.V.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "SBUX",
+   "Name": "Starbucks Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "BKNG",
+   "Name": "Booking Holdings Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "REGN",
+   "Name": "Regeneron Pharmaceuticals, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MAR",
+   "Name": "Marriott International, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "SNDK",
+   "Name": "Sandisk Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MRNA",
+   "Name": "Moderna, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "CEG",
+   "Name": "Constellation Energy Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "CMCSA",
+   "Name": "Comcast Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "CSX",
+   "Name": "CSX Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "CTAS",
+   "Name": "Cintas Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MNST",
+   "Name": "Monster Beverage Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "SNPS",
+   "Name": "Synopsys, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "ARM",
+   "Name": "Arm Holdings plc",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "ADBE",
+   "Name": "Adobe Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MDLZ",
+   "Name": "Mondelez International, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "HLT",
+   "Name": "Hilton Worldwide Holdings Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "ABNB",
+   "Name": "Airbnb, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MELI",
+   "Name": "MercadoLibre, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "GM",
+   "Name": "General Motors Company",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "CDNS",
+   "Name": "Cadence Design Systems, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "INTU",
+   "Name": "Intuit Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "HON",
+   "Name": "Honeywell International Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "DASH",
+   "Name": "DoorDash, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "ORLY",
+   "Name": "O'Reilly Automotive, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MPWR",
+   "Name": "Monolithic Power Systems, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "AEP",
+   "Name": "American Electric Power Company, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "NXPI",
+   "Name": "NXP Semiconductors N.V.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "DDOG",
+   "Name": "Datadog, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "KMB",
+   "Name": "Kimberly-Clark Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "ROST",
+   "Name": "Ross Stores, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "PDD",
+   "Name": "PDD Holdings Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "FAST",
+   "Name": "Fastenal Company",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "IDXX",
+   "Name": "IDEXX Laboratories, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "LITE",
+   "Name": "Lumentum Holdings Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "PCAR",
+   "Name": "PACCAR Inc",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "HONA",
+   "Name": "Honeywell Aerospace Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "XEL",
+   "Name": "Xcel Energy Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "CCEP",
+   "Name": "Coca-Cola Europacific Partners PLC",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "FANG",
+   "Name": "Diamondback Energy, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "BKR",
+   "Name": "Baker Hughes Company",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "PYPL",
+   "Name": "PayPal Holdings, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "KDP",
+   "Name": "Keurig Dr Pepper Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "FER",
+   "Name": "Ferrovial N.V.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "EXC",
+   "Name": "Exelon Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "ADSK",
+   "Name": "Autodesk, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "ROP",
+   "Name": "Roper Technologies, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "PAYX",
+   "Name": "Paychex, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "TTWO",
+   "Name": "Take-Two Interactive Software, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "TRI",
+   "Name": "Thomson Reuters Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MDLN",
+   "Name": "Medline Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "ALAB",
+   "Name": "Astera Labs, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "GEHC",
+   "Name": "GE HealthCare Technologies Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "AXON",
+   "Name": "Axon Enterprise, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "RKLB",
+   "Name": "Rocket Lab Corporation",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "TER",
+   "Name": "Teradyne, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "WDAY",
+   "Name": "Workday, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "CPRT",
+   "Name": "Copart, Inc.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "MSTR",
+   "Name": "Strategy Inc",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  },
+  {
+   "Symbol": "NBIS",
+   "Name": "Nebius Group N.V.",
+   "Sector": "",
+   "Industry": "",
+   "CIK": ""
+  }
+ ],
+ "SP500": [
+  {
+   "Symbol": "MMM",
+   "Name": "3M",
+   "Sector": "Industrials",
+   "Industry": "Industrial Conglomerates",
+   "CIK": "0000066740"
+  },
+  {
+   "Symbol": "AOS",
+   "Name": "A. O. Smith",
+   "Sector": "Industrials",
+   "Industry": "Building Products",
+   "CIK": "0000091142"
+  },
+  {
+   "Symbol": "ABT",
+   "Name": "Abbott Laboratories",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0000001800"
+  },
+  {
+   "Symbol": "ABBV",
+   "Name": "AbbVie",
+   "Sector": "Health Care",
+   "Industry": "Biotechnology",
+   "CIK": "0001551152"
+  },
+  {
+   "Symbol": "ACN",
+   "Name": "Accenture",
+   "Sector": "Information Technology",
+   "Industry": "IT Consulting \u0026 Other Services",
+   "CIK": "0001467373"
+  },
+  {
+   "Symbol": "ADBE",
+   "Name": "Adobe Inc.",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0000796343"
+  },
+  {
+   "Symbol": "AMD",
+   "Name": "Advanced Micro Devices",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0000002488"
+  },
+  {
+   "Symbol": "AFL",
+   "Name": "Aflac",
+   "Sector": "Financials",
+   "Industry": "Life \u0026 Health Insurance",
+   "CIK": "0000004977"
+  },
+  {
+   "Symbol": "A",
+   "Name": "Agilent Technologies",
+   "Sector": "Health Care",
+   "Industry": "Life Sciences Tools \u0026 Services",
+   "CIK": "0001090872"
+  },
+  {
+   "Symbol": "APD",
+   "Name": "Air Products",
+   "Sector": "Materials",
+   "Industry": "Industrial Gases",
+   "CIK": "0000002969"
+  },
+  {
+   "Symbol": "ABNB",
+   "Name": "Airbnb",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Hotels, Resorts \u0026 Cruise Lines",
+   "CIK": "0001559720"
+  },
+  {
+   "Symbol": "AKAM",
+   "Name": "Akamai Technologies",
+   "Sector": "Information Technology",
+   "Industry": "Internet Services \u0026 Infrastructure",
+   "CIK": "0001086222"
+  },
+  {
+   "Symbol": "ALB",
+   "Name": "Albemarle Corporation",
+   "Sector": "Materials",
+   "Industry": "Specialty Chemicals",
+   "CIK": "0000915913"
+  },
+  {
+   "Symbol": "ALGN",
+   "Name": "Align Technology",
+   "Sector": "Health Care",
+   "Industry": "Health Care Supplies",
+   "CIK": "0001097149"
+  },
+  {
+   "Symbol": "ALLE",
+   "Name": "Allegion",
+   "Sector": "Industrials",
+   "Industry": "Building Products",
+   "CIK": "0001579241"
+  },
+  {
+   "Symbol": "LNT",
+   "Name": "Alliant Energy",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0000352541"
+  },
+  {
+   "Symbol": "ALL",
+   "Name": "Allstate",
+   "Sector": "Financials",
+   "Industry": "Property \u0026 Casualty Insurance",
+   "CIK": "0000899051"
+  },
+  {
+   "Symbol": "GOOGL",
+   "Name": "Alphabet Inc. (Class A)",
+   "Sector": "Communication Services",
+   "Industry": "Interactive Media \u0026 Services",
+   "CIK": "0001652044"
+  },
+  {
+   "Symbol": "GOOG",
+   "Name": "Alphabet Inc. (Class C)",
+   "Sector": "Communication Services",
+   "Industry": "Interactive Media \u0026 Services",
+   "CIK": "0001652044"
+  },
+  {
+   "Symbol": "MO",
+   "Name": "Altria",
+   "Sector": "Consumer Staples",
+   "Industry": "Tobacco",
+   "CIK": "0000764180"
+  },
+  {
+   "Symbol": "AMZN",
+   "Name": "Amazon",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Broadline Retail",
+   "CIK": "0001018724"
+  },
+  {
+   "Symbol": "AMCR",
+   "Name": "Amcor",
+   "Sector": "Materials",
+   "Industry": "Paper \u0026 Plastic Packaging Products \u0026 Materials",
+   "CIK": "0001748790"
+  },
+  {
+   "Symbol": "AEE",
+   "Name": "Ameren",
+   "Sector": "Utilities",
+   "Industry": "Multi-Utilities",
+   "CIK": "0001002910"
+  },
+  {
+   "Symbol": "AEP",
+   "Name": "American Electric Power",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0000004904"
+  },
+  {
+   "Symbol": "AXP",
+   "Name": "American Express",
+   "Sector": "Financials",
+   "Industry": "Consumer Finance",
+   "CIK": "0000004962"
+  },
+  {
+   "Symbol": "AIG",
+   "Name": "American International Group",
+   "Sector": "Financials",
+   "Industry": "Multi-line Insurance",
+   "CIK": "0000005272"
+  },
+  {
+   "Symbol": "AMT",
+   "Name": "American Tower",
+   "Sector": "Real Estate",
+   "Industry": "Telecom Tower REITs",
+   "CIK": "0001053507"
+  },
+  {
+   "Symbol": "AWK",
+   "Name": "American Water Works",
+   "Sector": "Utilities",
+   "Industry": "Water Utilities",
+   "CIK": "0001410636"
+  },
+  {
+   "Symbol": "AMP",
+   "Name": "Ameriprise Financial",
+   "Sector": "Financials",
+   "Industry": "Asset Management \u0026 Custody Banks",
+   "CIK": "0000820027"
+  },
+  {
+   "Symbol": "AME",
+   "Name": "Ametek",
+   "Sector": "Industrials",
+   "Industry": "Electrical Components \u0026 Equipment",
+   "CIK": "0001037868"
+  },
+  {
+   "Symbol": "AMGN",
+   "Name": "Amgen",
+   "Sector": "Health Care",
+   "Industry": "Biotechnology",
+   "CIK": "0000318154"
+  },
+  {
+   "Symbol": "APH",
+   "Name": "Amphenol",
+   "Sector": "Information Technology",
+   "Industry": "Electronic Components",
+   "CIK": "0000820313"
+  },
+  {
+   "Symbol": "ADI",
+   "Name": "Analog Devices",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0000006281"
+  },
+  {
+   "Symbol": "AON",
+   "Name": "Aon plc",
+   "Sector": "Financials",
+   "Industry": "Insurance Brokers",
+   "CIK": "0000315293"
+  },
+  {
+   "Symbol": "APA",
+   "Name": "APA Corporation",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Exploration \u0026 Production",
+   "CIK": "0001841666"
+  },
+  {
+   "Symbol": "APO",
+   "Name": "Apollo Global Management",
+   "Sector": "Financials",
+   "Industry": "Asset Management \u0026 Custody Banks",
+   "CIK": "0001858681"
+  },
+  {
+   "Symbol": "AAPL",
+   "Name": "Apple Inc.",
+   "Sector": "Information Technology",
+   "Industry": "Technology Hardware, Storage \u0026 Peripherals",
+   "CIK": "0000320193"
+  },
+  {
+   "Symbol": "AMAT",
+   "Name": "Applied Materials",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductor Materials \u0026 Equipment",
+   "CIK": "0000006951"
+  },
+  {
+   "Symbol": "APP",
+   "Name": "AppLovin",
+   "Sector": "Communication Services",
+   "Industry": "Advertising",
+   "CIK": "0001751008"
+  },
+  {
+   "Symbol": "APTV",
+   "Name": "Aptiv",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Automotive Parts \u0026 Equipment",
+   "CIK": "0001521332"
+  },
+  {
+   "Symbol": "ACGL",
+   "Name": "Arch Capital Group",
+   "Sector": "Financials",
+   "Industry": "Property \u0026 Casualty Insurance",
+   "CIK": "0000947484"
+  },
+  {
+   "Symbol": "ADM",
+   "Name": "Archer Daniels Midland",
+   "Sector": "Consumer Staples",
+   "Industry": "Agricultural Products \u0026 Services",
+   "CIK": "0000007084"
+  },
+  {
+   "Symbol": "ARES",
+   "Name": "Ares Management",
+   "Sector": "Financials",
+   "Industry": "Asset Management \u0026 Custody Banks",
+   "CIK": "0001176948"
+  },
+  {
+   "Symbol": "ANET",
+   "Name": "Arista Networks",
+   "Sector": "Information Technology",
+   "Industry": "Communications Equipment",
+   "CIK": "0001596532"
+  },
+  {
+   "Symbol": "AJG",
+   "Name": "Arthur J. Gallagher \u0026 Co.",
+   "Sector": "Financials",
+   "Industry": "Insurance Brokers",
+   "CIK": "0000354190"
+  },
+  {
+   "Symbol": "AIZ",
+   "Name": "Assurant",
+   "Sector": "Financials",
+   "Industry": "Multi-line Insurance",
+   "CIK": "0001267238"
+  },
+  {
+   "Symbol": "T",
+   "Name": "AT\u0026T",
+   "Sector": "Communication Services",
+   "Industry": "Integrated Telecommunication Services",
+   "CIK": "0000732717"
+  },
+  {
+   "Symbol": "ATO",
+   "Name": "Atmos Energy",
+   "Sector": "Utilities",
+   "Industry": "Gas Utilities",
+   "CIK": "0000731802"
+  },
+  {
+   "Symbol": "ADSK",
+   "Name": "Autodesk",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0000769397"
+  },
+  {
+   "Symbol": "ADP",
+   "Name": "Automatic Data Processing",
+   "Sector": "Industrials",
+   "Industry": "Human Resource \u0026 Employment Services",
+   "CIK": "0000008670"
+  },
+  {
+   "Symbol": "AZO",
+   "Name": "AutoZone",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Automotive Retail",
+   "CIK": "0000866787"
+  },
+  {
+   "Symbol": "AVY",
+   "Name": "Avery Dennison",
+   "Sector": "Materials",
+   "Industry": "Paper \u0026 Plastic Packaging Products \u0026 Materials",
+   "CIK": "0000008818"
+  },
+  {
+   "Symbol": "AXON",
+   "Name": "Axon Enterprise",
+   "Sector": "Industrials",
+   "Industry": "Aerospace \u0026 Defense",
+   "CIK": "0001069183"
+  },
+  {
+   "Symbol": "BKR",
+   "Name": "Baker Hughes",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Equipment \u0026 Services",
+   "CIK": "0001701605"
+  },
+  {
+   "Symbol": "BALL",
+   "Name": "Ball Corporation",
+   "Sector": "Materials",
+   "Industry": "Metal, Glass \u0026 Plastic Containers",
+   "CIK": "0000009389"
+  },
+  {
+   "Symbol": "BAC",
+   "Name": "Bank of America",
+   "Sector": "Financials",
+   "Industry": "Diversified Banks",
+   "CIK": "0000070858"
+  },
+  {
+   "Symbol": "BAX",
+   "Name": "Baxter International",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0000010456"
+  },
+  {
+   "Symbol": "BDX",
+   "Name": "Becton Dickinson",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0000010795"
+  },
+  {
+   "Symbol": "BRK.B",
+   "Name": "Berkshire Hathaway",
+   "Sector": "Financials",
+   "Industry": "Multi-Sector Holdings",
+   "CIK": "0001067983"
+  },
+  {
+   "Symbol": "BBY",
+   "Name": "Best Buy",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Computer \u0026 Electronics Retail",
+   "CIK": "0000764478"
+  },
+  {
+   "Symbol": "BIIB",
+   "Name": "Biogen",
+   "Sector": "Health Care",
+   "Industry": "Biotechnology",
+   "CIK": "0000875045"
+  },
+  {
+   "Symbol": "BLK",
+   "Name": "BlackRock",
+   "Sector": "Financials",
+   "Industry": "Asset Management \u0026 Custody Banks",
+   "CIK": "0002012383"
+  },
+  {
+   "Symbol": "BX",
+   "Name": "Blackstone Inc.",
+   "Sector": "Financials",
+   "Industry": "Asset Management \u0026 Custody Banks",
+   "CIK": "0001393818"
+  },
+  {
+   "Symbol": "XYZ",
+   "Name": "Block, Inc.",
+   "Sector": "Financials",
+   "Industry": "Transaction \u0026 Payment Processing Services",
+   "CIK": "0001512673"
+  },
+  {
+   "Symbol": "BE",
+   "Name": "Bloom Energy",
+   "Sector": "Industrials",
+   "Industry": "Electrical Components \u0026 Equipment",
+   "CIK": "0001664703"
+  },
+  {
+   "Symbol": "BNY",
+   "Name": "BNY Mellon",
+   "Sector": "Financials",
+   "Industry": "Asset Management \u0026 Custody Banks",
+   "CIK": "0001390777"
+  },
+  {
+   "Symbol": "BA",
+   "Name": "Boeing",
+   "Sector": "Industrials",
+   "Industry": "Aerospace \u0026 Defense",
+   "CIK": "0000012927"
+  },
+  {
+   "Symbol": "BKNG",
+   "Name": "Booking Holdings",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Hotels, Resorts \u0026 Cruise Lines",
+   "CIK": "0001075531"
+  },
+  {
+   "Symbol": "BSX",
+   "Name": "Boston Scientific",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0000885725"
+  },
+  {
+   "Symbol": "BMY",
+   "Name": "Bristol Myers Squibb",
+   "Sector": "Health Care",
+   "Industry": "Pharmaceuticals",
+   "CIK": "0000014272"
+  },
+  {
+   "Symbol": "AVGO",
+   "Name": "Broadcom",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0001730168"
+  },
+  {
+   "Symbol": "BR",
+   "Name": "Broadridge Financial Solutions",
+   "Sector": "Industrials",
+   "Industry": "Data Processing \u0026 Outsourced Services",
+   "CIK": "0001383312"
+  },
+  {
+   "Symbol": "BRO",
+   "Name": "Brown \u0026 Brown",
+   "Sector": "Financials",
+   "Industry": "Insurance Brokers",
+   "CIK": "0000079282"
+  },
+  {
+   "Symbol": "BF.B",
+   "Name": "Brown–Forman",
+   "Sector": "Consumer Staples",
+   "Industry": "Distillers \u0026 Vintners",
+   "CIK": "0000014693"
+  },
+  {
+   "Symbol": "BG",
+   "Name": "Bunge Global",
+   "Sector": "Consumer Staples",
+   "Industry": "Agricultural Products \u0026 Services",
+   "CIK": "0001996862"
+  },
+  {
+   "Symbol": "BXP",
+   "Name": "BXP, Inc.",
+   "Sector": "Real Estate",
+   "Industry": "Office REITs",
+   "CIK": "0001037540"
+  },
+  {
+   "Symbol": "CHRW",
+   "Name": "C.H. Robinson",
+   "Sector": "Industrials",
+   "Industry": "Air Freight \u0026 Logistics",
+   "CIK": "0001043277"
+  },
+  {
+   "Symbol": "CDNS",
+   "Name": "Cadence Design Systems",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0000813672"
+  },
+  {
+   "Symbol": "CPT",
+   "Name": "Camden Property Trust",
+   "Sector": "Real Estate",
+   "Industry": "Multi-Family Residential REITs",
+   "CIK": "0000906345"
+  },
+  {
+   "Symbol": "COF",
+   "Name": "Capital One",
+   "Sector": "Financials",
+   "Industry": "Consumer Finance",
+   "CIK": "0000927628"
+  },
+  {
+   "Symbol": "CAH",
+   "Name": "Cardinal Health",
+   "Sector": "Health Care",
+   "Industry": "Health Care Distributors",
+   "CIK": "0000721371"
+  },
+  {
+   "Symbol": "CCL",
+   "Name": "Carnival Corporation",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Hotels, Resorts \u0026 Cruise Lines",
+   "CIK": "0000815097"
+  },
+  {
+   "Symbol": "CARR",
+   "Name": "Carrier Global",
+   "Sector": "Industrials",
+   "Industry": "Building Products",
+   "CIK": "0001783180"
+  },
+  {
+   "Symbol": "CVNA",
+   "Name": "Carvana",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Automotive Retail",
+   "CIK": "0001690820"
+  },
+  {
+   "Symbol": "CASY",
+   "Name": "Casey's",
+   "Sector": "Consumer Staples",
+   "Industry": "Food Retail",
+   "CIK": "0000726958"
+  },
+  {
+   "Symbol": "CAT",
+   "Name": "Caterpillar Inc.",
+   "Sector": "Industrials",
+   "Industry": "Construction Machinery \u0026 Heavy Transportation Equipment",
+   "CIK": "0000018230"
+  },
+  {
+   "Symbol": "CBOE",
+   "Name": "Cboe Global Markets",
+   "Sector": "Financials",
+   "Industry": "Financial Exchanges \u0026 Data",
+   "CIK": "0001374310"
+  },
+  {
+   "Symbol": "CBRE",
+   "Name": "CBRE Group",
+   "Sector": "Real Estate",
+   "Industry": "Real Estate Services",
+   "CIK": "0001138118"
+  },
+  {
+   "Symbol": "CDW",
+   "Name": "CDW Corporation",
+   "Sector": "Information Technology",
+   "Industry": "Technology Distributors",
+   "CIK": "0001402057"
+  },
+  {
+   "Symbol": "COR",
+   "Name": "Cencora",
+   "Sector": "Health Care",
+   "Industry": "Health Care Distributors",
+   "CIK": "0001140859"
+  },
+  {
+   "Symbol": "CNC",
+   "Name": "Centene Corporation",
+   "Sector": "Health Care",
+   "Industry": "Managed Health Care",
+   "CIK": "0001071739"
+  },
+  {
+   "Symbol": "CNP",
+   "Name": "CenterPoint Energy",
+   "Sector": "Utilities",
+   "Industry": "Multi-Utilities",
+   "CIK": "0001130310"
+  },
+  {
+   "Symbol": "CF",
+   "Name": "CF Industries",
+   "Sector": "Materials",
+   "Industry": "Fertilizers \u0026 Agricultural Chemicals",
+   "CIK": "0001324404"
+  },
+  {
+   "Symbol": "CRL",
+   "Name": "Charles River Laboratories",
+   "Sector": "Health Care",
+   "Industry": "Life Sciences Tools \u0026 Services",
+   "CIK": "0001100682"
+  },
+  {
+   "Symbol": "SCHW",
+   "Name": "Charles Schwab Corporation",
+   "Sector": "Financials",
+   "Industry": "Investment Banking \u0026 Brokerage",
+   "CIK": "0000316709"
+  },
+  {
+   "Symbol": "CHTR",
+   "Name": "Charter Communications",
+   "Sector": "Communication Services",
+   "Industry": "Cable \u0026 Satellite",
+   "CIK": "0001091667"
+  },
+  {
+   "Symbol": "LNG",
+   "Name": "Cheniere Energy",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Storage \u0026 Transportation",
+   "CIK": "0000003570"
+  },
+  {
+   "Symbol": "CVX",
+   "Name": "Chevron Corporation",
+   "Sector": "Energy",
+   "Industry": "Integrated Oil \u0026 Gas",
+   "CIK": "0000093410"
+  },
+  {
+   "Symbol": "CMG",
+   "Name": "Chipotle Mexican Grill",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Restaurants",
+   "CIK": "0001058090"
+  },
+  {
+   "Symbol": "CB",
+   "Name": "Chubb Limited",
+   "Sector": "Financials",
+   "Industry": "Property \u0026 Casualty Insurance",
+   "CIK": "0000896159"
+  },
+  {
+   "Symbol": "CHD",
+   "Name": "Church \u0026 Dwight",
+   "Sector": "Consumer Staples",
+   "Industry": "Household Products",
+   "CIK": "0000313927"
+  },
+  {
+   "Symbol": "CIEN",
+   "Name": "Ciena",
+   "Sector": "Information Technology",
+   "Industry": "Communications Equipment",
+   "CIK": "0000936395"
+  },
+  {
+   "Symbol": "CI",
+   "Name": "Cigna",
+   "Sector": "Health Care",
+   "Industry": "Health Care Services",
+   "CIK": "0001739940"
+  },
+  {
+   "Symbol": "CINF",
+   "Name": "Cincinnati Financial",
+   "Sector": "Financials",
+   "Industry": "Property \u0026 Casualty Insurance",
+   "CIK": "0000020286"
+  },
+  {
+   "Symbol": "CTAS",
+   "Name": "Cintas",
+   "Sector": "Industrials",
+   "Industry": "Diversified Support Services",
+   "CIK": "0000723254"
+  },
+  {
+   "Symbol": "CSCO",
+   "Name": "Cisco",
+   "Sector": "Information Technology",
+   "Industry": "Communications Equipment",
+   "CIK": "0000858877"
+  },
+  {
+   "Symbol": "C",
+   "Name": "Citigroup",
+   "Sector": "Financials",
+   "Industry": "Diversified Banks",
+   "CIK": "0000831001"
+  },
+  {
+   "Symbol": "CFG",
+   "Name": "Citizens Financial Group",
+   "Sector": "Financials",
+   "Industry": "Regional Banks",
+   "CIK": "0000759944"
+  },
+  {
+   "Symbol": "CLX",
+   "Name": "Clorox",
+   "Sector": "Consumer Staples",
+   "Industry": "Household Products",
+   "CIK": "0000021076"
+  },
+  {
+   "Symbol": "CME",
+   "Name": "CME Group",
+   "Sector": "Financials",
+   "Industry": "Financial Exchanges \u0026 Data",
+   "CIK": "0001156375"
+  },
+  {
+   "Symbol": "CMS",
+   "Name": "CMS Energy",
+   "Sector": "Utilities",
+   "Industry": "Multi-Utilities",
+   "CIK": "0000811156"
+  },
+  {
+   "Symbol": "KO",
+   "Name": "Coca-Cola Company (The)",
+   "Sector": "Consumer Staples",
+   "Industry": "Soft Drinks \u0026 Non-alcoholic Beverages",
+   "CIK": "0000021344"
+  },
+  {
+   "Symbol": "CTSH",
+   "Name": "Cognizant",
+   "Sector": "Information Technology",
+   "Industry": "IT Consulting \u0026 Other Services",
+   "CIK": "0001058290"
+  },
+  {
+   "Symbol": "COHR",
+   "Name": "Coherent Corp.",
+   "Sector": "Information Technology",
+   "Industry": "Electronic Components",
+   "CIK": "0000820318"
+  },
+  {
+   "Symbol": "COIN",
+   "Name": "Coinbase",
+   "Sector": "Financials",
+   "Industry": "Financial Exchanges \u0026 Data",
+   "CIK": "0001679788"
+  },
+  {
+   "Symbol": "CL",
+   "Name": "Colgate-Palmolive",
+   "Sector": "Consumer Staples",
+   "Industry": "Household Products",
+   "CIK": "0000021665"
+  },
+  {
+   "Symbol": "CMCSA",
+   "Name": "Comcast",
+   "Sector": "Communication Services",
+   "Industry": "Cable \u0026 Satellite",
+   "CIK": "0001166691"
+  },
+  {
+   "Symbol": "FIX",
+   "Name": "Comfort Systems USA",
+   "Sector": "Industrials",
+   "Industry": "Construction \u0026 Engineering",
+   "CIK": "0001035983"
+  },
+  {
+   "Symbol": "COP",
+   "Name": "ConocoPhillips",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Exploration \u0026 Production",
+   "CIK": "0001163165"
+  },
+  {
+   "Symbol": "ED",
+   "Name": "Consolidated Edison",
+   "Sector": "Utilities",
+   "Industry": "Multi-Utilities",
+   "CIK": "0001047862"
+  },
+  {
+   "Symbol": "STZ",
+   "Name": "Constellation Brands",
+   "Sector": "Consumer Staples",
+   "Industry": "Distillers \u0026 Vintners",
+   "CIK": "0000016918"
+  },
+  {
+   "Symbol": "CEG",
+   "Name": "Constellation Energy",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0001868275"
+  },
+  {
+   "Symbol": "COO",
+   "Name": "Cooper Companies (The)",
+   "Sector": "Health Care",
+   "Industry": "Health Care Supplies",
+   "CIK": "0000711404"
+  },
+  {
+   "Symbol": "CPRT",
+   "Name": "Copart",
+   "Sector": "Industrials",
+   "Industry": "Diversified Support Services",
+   "CIK": "0000900075"
+  },
+  {
+   "Symbol": "GLW",
+   "Name": "Corning Inc.",
+   "Sector": "Information Technology",
+   "Industry": "Electronic Components",
+   "CIK": "0000024741"
+  },
+  {
+   "Symbol": "CPAY",
+   "Name": "Corpay",
+   "Sector": "Financials",
+   "Industry": "Transaction \u0026 Payment Processing Services",
+   "CIK": "0001175454"
+  },
+  {
+   "Symbol": "CSGP",
+   "Name": "CoStar Group",
+   "Sector": "Real Estate",
+   "Industry": "Real Estate Services",
+   "CIK": "0001057352"
+  },
+  {
+   "Symbol": "COST",
+   "Name": "Costco",
+   "Sector": "Consumer Staples",
+   "Industry": "Consumer Staples Merchandise Retail",
+   "CIK": "0000909832"
+  },
+  {
+   "Symbol": "CRH",
+   "Name": "CRH plc",
+   "Sector": "Materials",
+   "Industry": "Construction Materials",
+   "CIK": "0000849395"
+  },
+  {
+   "Symbol": "CRWD",
+   "Name": "CrowdStrike",
+   "Sector": "Information Technology",
+   "Industry": "Systems Software",
+   "CIK": "0001535527"
+  },
+  {
+   "Symbol": "CCI",
+   "Name": "Crown Castle",
+   "Sector": "Real Estate",
+   "Industry": "Telecom Tower REITs",
+   "CIK": "0001051470"
+  },
+  {
+   "Symbol": "CSX",
+   "Name": "CSX Corporation",
+   "Sector": "Industrials",
+   "Industry": "Rail Transportation",
+   "CIK": "0000277948"
+  },
+  {
+   "Symbol": "CMI",
+   "Name": "Cummins",
+   "Sector": "Industrials",
+   "Industry": "Construction Machinery \u0026 Heavy Transportation Equipment",
+   "CIK": "0000026172"
+  },
+  {
+   "Symbol": "CVS",
+   "Name": "CVS Health",
+   "Sector": "Health Care",
+   "Industry": "Health Care Services",
+   "CIK": "0000064803"
+  },
+  {
+   "Symbol": "DHR",
+   "Name": "Danaher Corporation",
+   "Sector": "Health Care",
+   "Industry": "Life Sciences Tools \u0026 Services",
+   "CIK": "0000313616"
+  },
+  {
+   "Symbol": "DRI",
+   "Name": "Darden Restaurants",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Restaurants",
+   "CIK": "0000940944"
+  },
+  {
+   "Symbol": "DDOG",
+   "Name": "Datadog",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0001561550"
+  },
+  {
+   "Symbol": "DVA",
+   "Name": "DaVita",
+   "Sector": "Health Care",
+   "Industry": "Health Care Services",
+   "CIK": "0000927066"
+  },
+  {
+   "Symbol": "DECK",
+   "Name": "Deckers Brands",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Footwear",
+   "CIK": "0000910521"
+  },
+  {
+   "Symbol": "DE",
+   "Name": "Deere \u0026 Company",
+   "Sector": "Industrials",
+   "Industry": "Agricultural \u0026 Farm Machinery",
+   "CIK": "0000315189"
+  },
+  {
+   "Symbol": "DELL",
+   "Name": "Dell Technologies",
+   "Sector": "Information Technology",
+   "Industry": "Technology Hardware, Storage \u0026 Peripherals",
+   "CIK": "0001571996"
+  },
+  {
+   "Symbol": "DAL",
+   "Name": "Delta Air Lines",
+   "Sector": "Industrials",
+   "Industry": "Passenger Airlines",
+   "CIK": "0000027904"
+  },
+  {
+   "Symbol": "DVN",
+   "Name": "Devon Energy",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Exploration \u0026 Production",
+   "CIK": "0001090012"
+  },
+  {
+   "Symbol": "DXCM",
+   "Name": "Dexcom",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0001093557"
+  },
+  {
+   "Symbol": "FANG",
+   "Name": "Diamondback Energy",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Exploration \u0026 Production",
+   "CIK": "0001539838"
+  },
+  {
+   "Symbol": "DLR",
+   "Name": "Digital Realty",
+   "Sector": "Real Estate",
+   "Industry": "Data Center REITs",
+   "CIK": "0001297996"
+  },
+  {
+   "Symbol": "DG",
+   "Name": "Dollar General",
+   "Sector": "Consumer Staples",
+   "Industry": "Consumer Staples Merchandise Retail",
+   "CIK": "0000029534"
+  },
+  {
+   "Symbol": "DLTR",
+   "Name": "Dollar Tree",
+   "Sector": "Consumer Staples",
+   "Industry": "Consumer Staples Merchandise Retail",
+   "CIK": "0000935703"
+  },
+  {
+   "Symbol": "D",
+   "Name": "Dominion Energy",
+   "Sector": "Utilities",
+   "Industry": "Multi-Utilities",
+   "CIK": "0000715957"
+  },
+  {
+   "Symbol": "DPZ",
+   "Name": "Domino's",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Restaurants",
+   "CIK": "0001286681"
+  },
+  {
+   "Symbol": "DASH",
+   "Name": "DoorDash",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Specialized Consumer Services",
+   "CIK": "0001792789"
+  },
+  {
+   "Symbol": "DOV",
+   "Name": "Dover Corporation",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0000029905"
+  },
+  {
+   "Symbol": "DOW",
+   "Name": "Dow Inc.",
+   "Sector": "Materials",
+   "Industry": "Commodity Chemicals",
+   "CIK": "0001751788"
+  },
+  {
+   "Symbol": "DHI",
+   "Name": "D. R. Horton",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Homebuilding",
+   "CIK": "0000882184"
+  },
+  {
+   "Symbol": "DTE",
+   "Name": "DTE Energy",
+   "Sector": "Utilities",
+   "Industry": "Multi-Utilities",
+   "CIK": "0000936340"
+  },
+  {
+   "Symbol": "DUK",
+   "Name": "Duke Energy",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0001326160"
+  },
+  {
+   "Symbol": "DD",
+   "Name": "DuPont",
+   "Sector": "Industrials",
+   "Industry": "Industrial Conglomerates",
+   "CIK": "0001666700"
+  },
+  {
+   "Symbol": "ETN",
+   "Name": "Eaton Corporation",
+   "Sector": "Industrials",
+   "Industry": "Electrical Components \u0026 Equipment",
+   "CIK": "0001551182"
+  },
+  {
+   "Symbol": "EBAY",
+   "Name": "eBay Inc.",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Broadline Retail",
+   "CIK": "0001065088"
+  },
+  {
+   "Symbol": "ECHO",
+   "Name": "EchoStar",
+   "Sector": "Communication Services",
+   "Industry": "Wireless Telecommunication Services",
+   "CIK": "0001415404"
+  },
+  {
+   "Symbol": "ECL",
+   "Name": "Ecolab",
+   "Sector": "Materials",
+   "Industry": "Specialty Chemicals",
+   "CIK": "0000031462"
+  },
+  {
+   "Symbol": "EIX",
+   "Name": "Edison International",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0000827052"
+  },
+  {
+   "Symbol": "EW",
+   "Name": "Edwards Lifesciences",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0001099800"
+  },
+  {
+   "Symbol": "ELV",
+   "Name": "Elevance Health",
+   "Sector": "Health Care",
+   "Industry": "Managed Health Care",
+   "CIK": "0001156039"
+  },
+  {
+   "Symbol": "EME",
+   "Name": "Emcor",
+   "Sector": "Industrials",
+   "Industry": "Construction \u0026 Engineering",
+   "CIK": "0000105634"
+  },
+  {
+   "Symbol": "EMR",
+   "Name": "Emerson Electric",
+   "Sector": "Industrials",
+   "Industry": "Electrical Components \u0026 Equipment",
+   "CIK": "0000032604"
+  },
+  {
+   "Symbol": "ETR",
+   "Name": "Entergy",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0000065984"
+  },
+  {
+   "Symbol": "EOG",
+   "Name": "EOG Resources",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Exploration \u0026 Production",
+   "CIK": "0000821189"
+  },
+  {
+   "Symbol": "EQT",
+   "Name": "EQT Corporation",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Exploration \u0026 Production",
+   "CIK": "0000033213"
+  },
+  {
+   "Symbol": "EFX",
+   "Name": "Equifax",
+   "Sector": "Industrials",
+   "Industry": "Research \u0026 Consulting Services",
+   "CIK": "0000033185"
+  },
+  {
+   "Symbol": "EQIX",
+   "Name": "Equinix",
+   "Sector": "Real Estate",
+   "Industry": "Data Center REITs",
+   "CIK": "0001101239"
+  },
+  {
+   "Symbol": "ERIE",
+   "Name": "Erie Indemnity",
+   "Sector": "Financials",
+   "Industry": "Insurance Brokers",
+   "CIK": "0000922621"
+  },
+  {
+   "Symbol": "ESS",
+   "Name": "Essex Property Trust",
+   "Sector": "Real Estate",
+   "Industry": "Multi-Family Residential REITs",
+   "CIK": "0000920522"
+  },
+  {
+   "Symbol": "EL",
+   "Name": "Estée Lauder Companies (The)",
+   "Sector": "Consumer Staples",
+   "Industry": "Personal Care Products",
+   "CIK": "0001001250"
+  },
+  {
+   "Symbol": "EG",
+   "Name": "Everest Group",
+   "Sector": "Financials",
+   "Industry": "Reinsurance",
+   "CIK": "0001095073"
+  },
+  {
+   "Symbol": "EVRG",
+   "Name": "Evergy",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0001711269"
+  },
+  {
+   "Symbol": "P",
+   "Name": "Everpure",
+   "Sector": "Information Technology",
+   "Industry": "Technology Hardware, Storage \u0026 Peripherals",
+   "CIK": "0001474432"
+  },
+  {
+   "Symbol": "ES",
+   "Name": "Eversource Energy",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0000072741"
+  },
+  {
+   "Symbol": "EXC",
+   "Name": "Exelon",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0001109357"
+  },
+  {
+   "Symbol": "EXE",
+   "Name": "Expand Energy",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Exploration \u0026 Production",
+   "CIK": "0000895126"
+  },
+  {
+   "Symbol": "EXPE",
+   "Name": "Expedia Group",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Hotels, Resorts \u0026 Cruise Lines",
+   "CIK": "0001324424"
+  },
+  {
+   "Symbol": "EXPD",
+   "Name": "Expeditors International",
+   "Sector": "Industrials",
+   "Industry": "Air Freight \u0026 Logistics",
+   "CIK": "0000746515"
+  },
+  {
+   "Symbol": "EXR",
+   "Name": "Extra Space Storage",
+   "Sector": "Real Estate",
+   "Industry": "Self-Storage REITs",
+   "CIK": "0001289490"
+  },
+  {
+   "Symbol": "XOM",
+   "Name": "ExxonMobil",
+   "Sector": "Energy",
+   "Industry": "Integrated Oil \u0026 Gas",
+   "CIK": "0002115436"
+  },
+  {
+   "Symbol": "FFIV",
+   "Name": "F5, Inc.",
+   "Sector": "Information Technology",
+   "Industry": "Communications Equipment",
+   "CIK": "0001048695"
+  },
+  {
+   "Symbol": "FDS",
+   "Name": "FactSet",
+   "Sector": "Financials",
+   "Industry": "Financial Exchanges \u0026 Data",
+   "CIK": "0001013237"
+  },
+  {
+   "Symbol": "FICO",
+   "Name": "Fair Isaac",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0000814547"
+  },
+  {
+   "Symbol": "FAST",
+   "Name": "Fastenal",
+   "Sector": "Industrials",
+   "Industry": "Trading Companies \u0026 Distributors",
+   "CIK": "0000815556"
+  },
+  {
+   "Symbol": "FRT",
+   "Name": "Federal Realty Investment Trust",
+   "Sector": "Real Estate",
+   "Industry": "Retail REITs",
+   "CIK": "0000034903"
+  },
+  {
+   "Symbol": "FDX",
+   "Name": "FedEx",
+   "Sector": "Industrials",
+   "Industry": "Air Freight \u0026 Logistics",
+   "CIK": "0001048911"
+  },
+  {
+   "Symbol": "FDXF",
+   "Name": "FedEx Freight",
+   "Sector": "Industrials",
+   "Industry": "Cargo Ground Transportation",
+   "CIK": "0002082247"
+  },
+  {
+   "Symbol": "FERG",
+   "Name": "Ferguson Enterprises",
+   "Sector": "Industrials",
+   "Industry": "Trading Companies \u0026 Distributors",
+   "CIK": "0002011641"
+  },
+  {
+   "Symbol": "FIS",
+   "Name": "Fidelity National Information Services",
+   "Sector": "Financials",
+   "Industry": "Transaction \u0026 Payment Processing Services",
+   "CIK": "0001136893"
+  },
+  {
+   "Symbol": "FITB",
+   "Name": "Fifth Third Bancorp",
+   "Sector": "Financials",
+   "Industry": "Regional Banks",
+   "CIK": "0000035527"
+  },
+  {
+   "Symbol": "FSLR",
+   "Name": "First Solar",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0001274494"
+  },
+  {
+   "Symbol": "FE",
+   "Name": "FirstEnergy",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0001031296"
+  },
+  {
+   "Symbol": "FISV",
+   "Name": "Fiserv",
+   "Sector": "Financials",
+   "Industry": "Transaction \u0026 Payment Processing Services",
+   "CIK": "0000798354"
+  },
+  {
+   "Symbol": "FLEX",
+   "Name": "Flex Ltd.",
+   "Sector": "Information Technology",
+   "Industry": "Electronic Manufacturing Services",
+   "CIK": "0000866374"
+  },
+  {
+   "Symbol": "F",
+   "Name": "Ford Motor Company",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Automobile Manufacturers",
+   "CIK": "0000037996"
+  },
+  {
+   "Symbol": "FTNT",
+   "Name": "Fortinet",
+   "Sector": "Information Technology",
+   "Industry": "Systems Software",
+   "CIK": "0001262039"
+  },
+  {
+   "Symbol": "FTV",
+   "Name": "Fortive",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0001659166"
+  },
+  {
+   "Symbol": "FOXA",
+   "Name": "Fox Corporation (Class A)",
+   "Sector": "Communication Services",
+   "Industry": "Broadcasting",
+   "CIK": "0001754301"
+  },
+  {
+   "Symbol": "FOX",
+   "Name": "Fox Corporation (Class B)",
+   "Sector": "Communication Services",
+   "Industry": "Broadcasting",
+   "CIK": "0001754301"
+  },
+  {
+   "Symbol": "BEN",
+   "Name": "Franklin Resources",
+   "Sector": "Financials",
+   "Industry": "Asset Management \u0026 Custody Banks",
+   "CIK": "0000038777"
+  },
+  {
+   "Symbol": "FCX",
+   "Name": "Freeport-McMoRan",
+   "Sector": "Materials",
+   "Industry": "Copper",
+   "CIK": "0000831259"
+  },
+  {
+   "Symbol": "GRMN",
+   "Name": "Garmin",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Consumer Electronics",
+   "CIK": "0001121788"
+  },
+  {
+   "Symbol": "IT",
+   "Name": "Gartner",
+   "Sector": "Information Technology",
+   "Industry": "IT Consulting \u0026 Other Services",
+   "CIK": "0000749251"
+  },
+  {
+   "Symbol": "GE",
+   "Name": "GE Aerospace",
+   "Sector": "Industrials",
+   "Industry": "Aerospace \u0026 Defense",
+   "CIK": "0000040545"
+  },
+  {
+   "Symbol": "GEHC",
+   "Name": "GE HealthCare",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0001932393"
+  },
+  {
+   "Symbol": "GEV",
+   "Name": "GE Vernova",
+   "Sector": "Industrials",
+   "Industry": "Heavy Electrical Equipment",
+   "CIK": "0001996810"
+  },
+  {
+   "Symbol": "GEN",
+   "Name": "Gen Digital",
+   "Sector": "Information Technology",
+   "Industry": "Systems Software",
+   "CIK": "0000849399"
+  },
+  {
+   "Symbol": "GNRC",
+   "Name": "Generac",
+   "Sector": "Industrials",
+   "Industry": "Heavy Electrical Equipment",
+   "CIK": "0001474735"
+  },
+  {
+   "Symbol": "GD",
+   "Name": "General Dynamics",
+   "Sector": "Industrials",
+   "Industry": "Aerospace \u0026 Defense",
+   "CIK": "0000040533"
+  },
+  {
+   "Symbol": "GIS",
+   "Name": "General Mills",
+   "Sector": "Consumer Staples",
+   "Industry": "Packaged Foods \u0026 Meats",
+   "CIK": "0000040704"
+  },
+  {
+   "Symbol": "GM",
+   "Name": "General Motors",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Automobile Manufacturers",
+   "CIK": "0001467858"
+  },
+  {
+   "Symbol": "GPC",
+   "Name": "Genuine Parts Company",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Distributors",
+   "CIK": "0000040987"
+  },
+  {
+   "Symbol": "GILD",
+   "Name": "Gilead Sciences",
+   "Sector": "Health Care",
+   "Industry": "Biotechnology",
+   "CIK": "0000882095"
+  },
+  {
+   "Symbol": "GPN",
+   "Name": "Global Payments",
+   "Sector": "Financials",
+   "Industry": "Transaction \u0026 Payment Processing Services",
+   "CIK": "0001123360"
+  },
+  {
+   "Symbol": "GL",
+   "Name": "Globe Life",
+   "Sector": "Financials",
+   "Industry": "Life \u0026 Health Insurance",
+   "CIK": "0000320335"
+  },
+  {
+   "Symbol": "GDDY",
+   "Name": "GoDaddy",
+   "Sector": "Information Technology",
+   "Industry": "Internet Services \u0026 Infrastructure",
+   "CIK": "0001609711"
+  },
+  {
+   "Symbol": "GS",
+   "Name": "Goldman Sachs",
+   "Sector": "Financials",
+   "Industry": "Investment Banking \u0026 Brokerage",
+   "CIK": "0000886982"
+  },
+  {
+   "Symbol": "HAL",
+   "Name": "Halliburton",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Equipment \u0026 Services",
+   "CIK": "0000045012"
+  },
+  {
+   "Symbol": "HIG",
+   "Name": "Hartford (The)",
+   "Sector": "Financials",
+   "Industry": "Property \u0026 Casualty Insurance",
+   "CIK": "0000874766"
+  },
+  {
+   "Symbol": "HAS",
+   "Name": "Hasbro",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Leisure Products",
+   "CIK": "0000046080"
+  },
+  {
+   "Symbol": "HCA",
+   "Name": "HCA Healthcare",
+   "Sector": "Health Care",
+   "Industry": "Health Care Facilities",
+   "CIK": "0000860730"
+  },
+  {
+   "Symbol": "DOC",
+   "Name": "Healthpeak Properties",
+   "Sector": "Real Estate",
+   "Industry": "Health Care REITs",
+   "CIK": "0000765880"
+  },
+  {
+   "Symbol": "HSIC",
+   "Name": "Henry Schein",
+   "Sector": "Health Care",
+   "Industry": "Health Care Distributors",
+   "CIK": "0001000228"
+  },
+  {
+   "Symbol": "HSY",
+   "Name": "Hershey Company (The)",
+   "Sector": "Consumer Staples",
+   "Industry": "Packaged Foods \u0026 Meats",
+   "CIK": "0000047111"
+  },
+  {
+   "Symbol": "HPE",
+   "Name": "Hewlett Packard Enterprise",
+   "Sector": "Information Technology",
+   "Industry": "Technology Hardware, Storage \u0026 Peripherals",
+   "CIK": "0001645590"
+  },
+  {
+   "Symbol": "HLT",
+   "Name": "Hilton Worldwide",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Hotels, Resorts \u0026 Cruise Lines",
+   "CIK": "0001585689"
+  },
+  {
+   "Symbol": "HD",
+   "Name": "Home Depot (The)",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Home Improvement Retail",
+   "CIK": "0000354950"
+  },
+  {
+   "Symbol": "HONA",
+   "Name": "Honeywell Aerospace",
+   "Sector": "Industrials",
+   "Industry": "Aerospace \u0026 Defense",
+   "CIK": "0002089271"
+  },
+  {
+   "Symbol": "HON",
+   "Name": "Honeywell Technologies",
+   "Sector": "Industrials",
+   "Industry": "Industrial Conglomerates",
+   "CIK": "0000773840"
+  },
+  {
+   "Symbol": "HRL",
+   "Name": "Hormel Foods",
+   "Sector": "Consumer Staples",
+   "Industry": "Packaged Foods \u0026 Meats",
+   "CIK": "0000048465"
+  },
+  {
+   "Symbol": "HST",
+   "Name": "Host Hotels \u0026 Resorts",
+   "Sector": "Real Estate",
+   "Industry": "Hotel \u0026 Resort REITs",
+   "CIK": "0001070750"
+  },
+  {
+   "Symbol": "HWM",
+   "Name": "Howmet Aerospace",
+   "Sector": "Industrials",
+   "Industry": "Aerospace \u0026 Defense",
+   "CIK": "0000004281"
+  },
+  {
+   "Symbol": "HPQ",
+   "Name": "HP Inc.",
+   "Sector": "Information Technology",
+   "Industry": "Technology Hardware, Storage \u0026 Peripherals",
+   "CIK": "0000047217"
+  },
+  {
+   "Symbol": "HUBB",
+   "Name": "Hubbell Incorporated",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0000048898"
+  },
+  {
+   "Symbol": "HUM",
+   "Name": "Humana",
+   "Sector": "Health Care",
+   "Industry": "Managed Health Care",
+   "CIK": "0000049071"
+  },
+  {
+   "Symbol": "HBAN",
+   "Name": "Huntington Bancshares",
+   "Sector": "Financials",
+   "Industry": "Regional Banks",
+   "CIK": "0000049196"
+  },
+  {
+   "Symbol": "HII",
+   "Name": "Huntington Ingalls Industries",
+   "Sector": "Industrials",
+   "Industry": "Aerospace \u0026 Defense",
+   "CIK": "0001501585"
+  },
+  {
+   "Symbol": "IBM",
+   "Name": "IBM",
+   "Sector": "Information Technology",
+   "Industry": "IT Consulting \u0026 Other Services",
+   "CIK": "0000051143"
+  },
+  {
+   "Symbol": "IEX",
+   "Name": "IDEX Corporation",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0000832101"
+  },
+  {
+   "Symbol": "IDXX",
+   "Name": "Idexx Laboratories",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0000874716"
+  },
+  {
+   "Symbol": "ITW",
+   "Name": "Illinois Tool Works",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0000049826"
+  },
+  {
+   "Symbol": "ILMN",
+   "Name": "Illumina, Inc.",
+   "Sector": "Health Care",
+   "Industry": "Life Sciences Tools \u0026 Services",
+   "CIK": "0001110803"
+  },
+  {
+   "Symbol": "INCY",
+   "Name": "Incyte",
+   "Sector": "Health Care",
+   "Industry": "Biotechnology",
+   "CIK": "0000879169"
+  },
+  {
+   "Symbol": "IR",
+   "Name": "Ingersoll Rand",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0001699150"
+  },
+  {
+   "Symbol": "PODD",
+   "Name": "Insulet Corporation",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0001145197"
+  },
+  {
+   "Symbol": "INTC",
+   "Name": "Intel",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0000050863"
+  },
+  {
+   "Symbol": "IBKR",
+   "Name": "Interactive Brokers",
+   "Sector": "Financials",
+   "Industry": "Investment Banking \u0026 Brokerage",
+   "CIK": "0001381197"
+  },
+  {
+   "Symbol": "ICE",
+   "Name": "Intercontinental Exchange",
+   "Sector": "Financials",
+   "Industry": "Financial Exchanges \u0026 Data",
+   "CIK": "0001571949"
+  },
+  {
+   "Symbol": "IFF",
+   "Name": "International Flavors \u0026 Fragrances",
+   "Sector": "Materials",
+   "Industry": "Specialty Chemicals",
+   "CIK": "0000051253"
+  },
+  {
+   "Symbol": "IP",
+   "Name": "International Paper",
+   "Sector": "Materials",
+   "Industry": "Paper \u0026 Plastic Packaging Products \u0026 Materials",
+   "CIK": "0000051434"
+  },
+  {
+   "Symbol": "INTU",
+   "Name": "Intuit",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0000896878"
+  },
+  {
+   "Symbol": "ISRG",
+   "Name": "Intuitive Surgical",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0001035267"
+  },
+  {
+   "Symbol": "IVZ",
+   "Name": "Invesco",
+   "Sector": "Financials",
+   "Industry": "Asset Management \u0026 Custody Banks",
+   "CIK": "0000914208"
+  },
+  {
+   "Symbol": "INVH",
+   "Name": "Invitation Homes",
+   "Sector": "Real Estate",
+   "Industry": "Single-Family Residential REITs",
+   "CIK": "0001687229"
+  },
+  {
+   "Symbol": "IQV",
+   "Name": "IQVIA",
+   "Sector": "Health Care",
+   "Industry": "Life Sciences Tools \u0026 Services",
+   "CIK": "0001478242"
+  },
+  {
+   "Symbol": "IRM",
+   "Name": "Iron Mountain",
+   "Sector": "Real Estate",
+   "Industry": "Other Specialized REITs",
+   "CIK": "0001020569"
+  },
+  {
+   "Symbol": "JBHT",
+   "Name": "J.B. Hunt",
+   "Sector": "Industrials",
+   "Industry": "Cargo Ground Transportation",
+   "CIK": "0000728535"
+  },
+  {
+   "Symbol": "JBL",
+   "Name": "Jabil",
+   "Sector": "Information Technology",
+   "Industry": "Electronic Manufacturing Services",
+   "CIK": "0000898293"
+  },
+  {
+   "Symbol": "JKHY",
+   "Name": "Jack Henry \u0026 Associates",
+   "Sector": "Financials",
+   "Industry": "Transaction \u0026 Payment Processing Services",
+   "CIK": "0000779152"
+  },
+  {
+   "Symbol": "J",
+   "Name": "Jacobs Solutions",
+   "Sector": "Industrials",
+   "Industry": "Construction \u0026 Engineering",
+   "CIK": "0000052988"
+  },
+  {
+   "Symbol": "JNJ",
+   "Name": "Johnson \u0026 Johnson",
+   "Sector": "Health Care",
+   "Industry": "Pharmaceuticals",
+   "CIK": "0000200406"
+  },
+  {
+   "Symbol": "JCI",
+   "Name": "Johnson Controls",
+   "Sector": "Industrials",
+   "Industry": "Building Products",
+   "CIK": "0000833444"
+  },
+  {
+   "Symbol": "JPM",
+   "Name": "JPMorgan Chase",
+   "Sector": "Financials",
+   "Industry": "Diversified Banks",
+   "CIK": "0000019617"
+  },
+  {
+   "Symbol": "KDP",
+   "Name": "Keurig Dr Pepper",
+   "Sector": "Consumer Staples",
+   "Industry": "Soft Drinks \u0026 Non-alcoholic Beverages",
+   "CIK": "0001418135"
+  },
+  {
+   "Symbol": "KEY",
+   "Name": "KeyCorp",
+   "Sector": "Financials",
+   "Industry": "Regional Banks",
+   "CIK": "0000091576"
+  },
+  {
+   "Symbol": "KEYS",
+   "Name": "Keysight Technologies",
+   "Sector": "Information Technology",
+   "Industry": "Electronic Equipment \u0026 Instruments",
+   "CIK": "0001601046"
+  },
+  {
+   "Symbol": "KMB",
+   "Name": "Kimberly-Clark",
+   "Sector": "Consumer Staples",
+   "Industry": "Household Products",
+   "CIK": "0000055785"
+  },
+  {
+   "Symbol": "KIM",
+   "Name": "Kimco Realty",
+   "Sector": "Real Estate",
+   "Industry": "Retail REITs",
+   "CIK": "0000879101"
+  },
+  {
+   "Symbol": "KMI",
+   "Name": "Kinder Morgan",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Storage \u0026 Transportation",
+   "CIK": "0001506307"
+  },
+  {
+   "Symbol": "KKR",
+   "Name": "KKR \u0026 Co.",
+   "Sector": "Financials",
+   "Industry": "Asset Management \u0026 Custody Banks",
+   "CIK": "0001404912"
+  },
+  {
+   "Symbol": "KLAC",
+   "Name": "KLA Corporation",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductor Materials \u0026 Equipment",
+   "CIK": "0000319201"
+  },
+  {
+   "Symbol": "KHC",
+   "Name": "Kraft Heinz",
+   "Sector": "Consumer Staples",
+   "Industry": "Packaged Foods \u0026 Meats",
+   "CIK": "0001637459"
+  },
+  {
+   "Symbol": "KR",
+   "Name": "Kroger",
+   "Sector": "Consumer Staples",
+   "Industry": "Food Retail",
+   "CIK": "0000056873"
+  },
+  {
+   "Symbol": "LHX",
+   "Name": "L3Harris",
+   "Sector": "Industrials",
+   "Industry": "Aerospace \u0026 Defense",
+   "CIK": "0000202058"
+  },
+  {
+   "Symbol": "LH",
+   "Name": "Labcorp",
+   "Sector": "Health Care",
+   "Industry": "Health Care Services",
+   "CIK": "0000920148"
+  },
+  {
+   "Symbol": "LRCX",
+   "Name": "Lam Research",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductor Materials \u0026 Equipment",
+   "CIK": "0000707549"
+  },
+  {
+   "Symbol": "LVS",
+   "Name": "Las Vegas Sands",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Casinos \u0026 Gaming",
+   "CIK": "0001300514"
+  },
+  {
+   "Symbol": "LDOS",
+   "Name": "Leidos",
+   "Sector": "Industrials",
+   "Industry": "Diversified Support Services",
+   "CIK": "0001336920"
+  },
+  {
+   "Symbol": "LEN",
+   "Name": "Lennar",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Homebuilding",
+   "CIK": "0000920760"
+  },
+  {
+   "Symbol": "LII",
+   "Name": "Lennox International",
+   "Sector": "Industrials",
+   "Industry": "Building Products",
+   "CIK": "0001069202"
+  },
+  {
+   "Symbol": "LLY",
+   "Name": "Lilly (Eli)",
+   "Sector": "Health Care",
+   "Industry": "Pharmaceuticals",
+   "CIK": "0000059478"
+  },
+  {
+   "Symbol": "LIN",
+   "Name": "Linde plc",
+   "Sector": "Materials",
+   "Industry": "Industrial Gases",
+   "CIK": "0001707925"
+  },
+  {
+   "Symbol": "LYV",
+   "Name": "Live Nation Entertainment",
+   "Sector": "Communication Services",
+   "Industry": "Movies \u0026 Entertainment",
+   "CIK": "0001335258"
+  },
+  {
+   "Symbol": "LMT",
+   "Name": "Lockheed Martin",
+   "Sector": "Industrials",
+   "Industry": "Aerospace \u0026 Defense",
+   "CIK": "0000936468"
+  },
+  {
+   "Symbol": "L",
+   "Name": "Loews Corporation",
+   "Sector": "Financials",
+   "Industry": "Multi-line Insurance",
+   "CIK": "0000060086"
+  },
+  {
+   "Symbol": "LOW",
+   "Name": "Lowe's",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Home Improvement Retail",
+   "CIK": "0000060667"
+  },
+  {
+   "Symbol": "LULU",
+   "Name": "Lululemon Athletica",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Apparel, Accessories \u0026 Luxury Goods",
+   "CIK": "0001397187"
+  },
+  {
+   "Symbol": "LITE",
+   "Name": "Lumentum",
+   "Sector": "Information Technology",
+   "Industry": "Communications Equipment",
+   "CIK": "0001633978"
+  },
+  {
+   "Symbol": "LYB",
+   "Name": "LyondellBasell",
+   "Sector": "Materials",
+   "Industry": "Specialty Chemicals",
+   "CIK": "0001489393"
+  },
+  {
+   "Symbol": "MTB",
+   "Name": "M\u0026T Bank",
+   "Sector": "Financials",
+   "Industry": "Regional Banks",
+   "CIK": "0000036270"
+  },
+  {
+   "Symbol": "MPC",
+   "Name": "Marathon Petroleum",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Refining \u0026 Marketing",
+   "CIK": "0001510295"
+  },
+  {
+   "Symbol": "MAR",
+   "Name": "Marriott International",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Hotels, Resorts \u0026 Cruise Lines",
+   "CIK": "0001048286"
+  },
+  {
+   "Symbol": "MRSH",
+   "Name": "Marsh McLennan",
+   "Sector": "Financials",
+   "Industry": "Insurance Brokers",
+   "CIK": "0000062709"
+  },
+  {
+   "Symbol": "MLM",
+   "Name": "Martin Marietta Materials",
+   "Sector": "Materials",
+   "Industry": "Construction Materials",
+   "CIK": "0000916076"
+  },
+  {
+   "Symbol": "MRVL",
+   "Name": "Marvell Technology",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0001835632"
+  },
+  {
+   "Symbol": "MAS",
+   "Name": "Masco",
+   "Sector": "Industrials",
+   "Industry": "Building Products",
+   "CIK": "0000062996"
+  },
+  {
+   "Symbol": "MA",
+   "Name": "Mastercard",
+   "Sector": "Financials",
+   "Industry": "Transaction \u0026 Payment Processing Services",
+   "CIK": "0001141391"
+  },
+  {
+   "Symbol": "MKC",
+   "Name": "McCormick \u0026 Company",
+   "Sector": "Consumer Staples",
+   "Industry": "Packaged Foods \u0026 Meats",
+   "CIK": "0000063754"
+  },
+  {
+   "Symbol": "MCD",
+   "Name": "McDonald's",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Restaurants",
+   "CIK": "0000063908"
+  },
+  {
+   "Symbol": "MCK",
+   "Name": "McKesson",
+   "Sector": "Health Care",
+   "Industry": "Health Care Distributors",
+   "CIK": "0000927653"
+  },
+  {
+   "Symbol": "MDT",
+   "Name": "Medtronic",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0001613103"
+  },
+  {
+   "Symbol": "MRK",
+   "Name": "Merck \u0026 Co.",
+   "Sector": "Health Care",
+   "Industry": "Pharmaceuticals",
+   "CIK": "0000310158"
+  },
+  {
+   "Symbol": "META",
+   "Name": "Meta Platforms",
+   "Sector": "Communication Services",
+   "Industry": "Interactive Media \u0026 Services",
+   "CIK": "0001326801"
+  },
+  {
+   "Symbol": "MET",
+   "Name": "MetLife",
+   "Sector": "Financials",
+   "Industry": "Life \u0026 Health Insurance",
+   "CIK": "0001099219"
+  },
+  {
+   "Symbol": "MTD",
+   "Name": "Mettler Toledo",
+   "Sector": "Health Care",
+   "Industry": "Life Sciences Tools \u0026 Services",
+   "CIK": "0001037646"
+  },
+  {
+   "Symbol": "MGM",
+   "Name": "MGM Resorts",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Casinos \u0026 Gaming",
+   "CIK": "0000789570"
+  },
+  {
+   "Symbol": "MCHP",
+   "Name": "Microchip Technology",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0000827054"
+  },
+  {
+   "Symbol": "MU",
+   "Name": "Micron Technology",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0000723125"
+  },
+  {
+   "Symbol": "MSFT",
+   "Name": "Microsoft",
+   "Sector": "Information Technology",
+   "Industry": "Systems Software",
+   "CIK": "0000789019"
+  },
+  {
+   "Symbol": "MAA",
+   "Name": "Mid-America Apartment Communities",
+   "Sector": "Real Estate",
+   "Industry": "Multi-Family Residential REITs",
+   "CIK": "0000912595"
+  },
+  {
+   "Symbol": "MRNA",
+   "Name": "Moderna",
+   "Sector": "Health Care",
+   "Industry": "Biotechnology",
+   "CIK": "0001682852"
+  },
+  {
+   "Symbol": "MDLZ",
+   "Name": "Mondelez International",
+   "Sector": "Consumer Staples",
+   "Industry": "Packaged Foods \u0026 Meats",
+   "CIK": "0001103982"
+  },
+  {
+   "Symbol": "MPWR",
+   "Name": "Monolithic Power Systems",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0001280452"
+  },
+  {
+   "Symbol": "MNST",
+   "Name": "Monster Beverage",
+   "Sector": "Consumer Staples",
+   "Industry": "Soft Drinks \u0026 Non-alcoholic Beverages",
+   "CIK": "0000865752"
+  },
+  {
+   "Symbol": "MCO",
+   "Name": "Moody's Corporation",
+   "Sector": "Financials",
+   "Industry": "Financial Exchanges \u0026 Data",
+   "CIK": "0001059556"
+  },
+  {
+   "Symbol": "MS",
+   "Name": "Morgan Stanley",
+   "Sector": "Financials",
+   "Industry": "Investment Banking \u0026 Brokerage",
+   "CIK": "0000895421"
+  },
+  {
+   "Symbol": "MSI",
+   "Name": "Motorola Solutions",
+   "Sector": "Information Technology",
+   "Industry": "Communications Equipment",
+   "CIK": "0000068505"
+  },
+  {
+   "Symbol": "MSCI",
+   "Name": "MSCI",
+   "Sector": "Financials",
+   "Industry": "Financial Exchanges \u0026 Data",
+   "CIK": "0001408198"
+  },
+  {
+   "Symbol": "NDAQ",
+   "Name": "Nasdaq, Inc.",
+   "Sector": "Financials",
+   "Industry": "Financial Exchanges \u0026 Data",
+   "CIK": "0001120193"
+  },
+  {
+   "Symbol": "NTAP",
+   "Name": "NetApp",
+   "Sector": "Information Technology",
+   "Industry": "Technology Hardware, Storage \u0026 Peripherals",
+   "CIK": "0001002047"
+  },
+  {
+   "Symbol": "NFLX",
+   "Name": "Netflix",
+   "Sector": "Communication Services",
+   "Industry": "Movies \u0026 Entertainment",
+   "CIK": "0001065280"
+  },
+  {
+   "Symbol": "NEM",
+   "Name": "Newmont",
+   "Sector": "Materials",
+   "Industry": "Gold",
+   "CIK": "0001164727"
+  },
+  {
+   "Symbol": "NWSA",
+   "Name": "News Corp (Class A)",
+   "Sector": "Communication Services",
+   "Industry": "Publishing",
+   "CIK": "0001564708"
+  },
+  {
+   "Symbol": "NWS",
+   "Name": "News Corp (Class B)",
+   "Sector": "Communication Services",
+   "Industry": "Publishing",
+   "CIK": "0001564708"
+  },
+  {
+   "Symbol": "NEE",
+   "Name": "NextEra Energy",
+   "Sector": "Utilities",
+   "Industry": "Multi-Utilities",
+   "CIK": "0000753308"
+  },
+  {
+   "Symbol": "NKE",
+   "Name": "Nike, Inc.",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Apparel, Accessories \u0026 Luxury Goods",
+   "CIK": "0000320187"
+  },
+  {
+   "Symbol": "NI",
+   "Name": "NiSource",
+   "Sector": "Utilities",
+   "Industry": "Multi-Utilities",
+   "CIK": "0001111711"
+  },
+  {
+   "Symbol": "NDSN",
+   "Name": "Nordson Corporation",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0000072331"
+  },
+  {
+   "Symbol": "NSC",
+   "Name": "Norfolk Southern",
+   "Sector": "Industrials",
+   "Industry": "Rail Transportation",
+   "CIK": "0000702165"
+  },
+  {
+   "Symbol": "NTRS",
+   "Name": "Northern Trust",
+   "Sector": "Financials",
+   "Industry": "Asset Management \u0026 Custody Banks",
+   "CIK": "0000073124"
+  },
+  {
+   "Symbol": "NOC",
+   "Name": "Northrop Grumman",
+   "Sector": "Industrials",
+   "Industry": "Aerospace \u0026 Defense",
+   "CIK": "0001133421"
+  },
+  {
+   "Symbol": "NCLH",
+   "Name": "Norwegian Cruise Line Holdings",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Hotels, Resorts \u0026 Cruise Lines",
+   "CIK": "0001513761"
+  },
+  {
+   "Symbol": "NRG",
+   "Name": "NRG Energy",
+   "Sector": "Utilities",
+   "Industry": "Independent Power Producers \u0026 Energy Traders",
+   "CIK": "0001013871"
+  },
+  {
+   "Symbol": "NUE",
+   "Name": "Nucor",
+   "Sector": "Materials",
+   "Industry": "Steel",
+   "CIK": "0000073309"
+  },
+  {
+   "Symbol": "NVDA",
+   "Name": "Nvidia",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0001045810"
+  },
+  {
+   "Symbol": "NVR",
+   "Name": "NVR, Inc.",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Homebuilding",
+   "CIK": "0000906163"
+  },
+  {
+   "Symbol": "NXPI",
+   "Name": "NXP Semiconductors",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0001413447"
+  },
+  {
+   "Symbol": "ORLY",
+   "Name": "O'Reilly Automotive",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Automotive Retail",
+   "CIK": "0000898173"
+  },
+  {
+   "Symbol": "OXY",
+   "Name": "Occidental Petroleum",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Exploration \u0026 Production",
+   "CIK": "0000797468"
+  },
+  {
+   "Symbol": "OKTA",
+   "Name": "Okta, Inc.",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0001660134"
+  },
+  {
+   "Symbol": "ODFL",
+   "Name": "Old Dominion",
+   "Sector": "Industrials",
+   "Industry": "Cargo Ground Transportation",
+   "CIK": "0000878927"
+  },
+  {
+   "Symbol": "OMC",
+   "Name": "Omnicom Group",
+   "Sector": "Communication Services",
+   "Industry": "Advertising",
+   "CIK": "0000029989"
+  },
+  {
+   "Symbol": "ON",
+   "Name": "ON Semiconductor",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0001097864"
+  },
+  {
+   "Symbol": "OKE",
+   "Name": "Oneok",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Storage \u0026 Transportation",
+   "CIK": "0001039684"
+  },
+  {
+   "Symbol": "ORCL",
+   "Name": "Oracle Corporation",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0001341439"
+  },
+  {
+   "Symbol": "OTIS",
+   "Name": "Otis Worldwide",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0001781335"
+  },
+  {
+   "Symbol": "PCAR",
+   "Name": "Paccar",
+   "Sector": "Industrials",
+   "Industry": "Construction Machinery \u0026 Heavy Transportation Equipment",
+   "CIK": "0000075362"
+  },
+  {
+   "Symbol": "PKG",
+   "Name": "Packaging Corporation of America",
+   "Sector": "Materials",
+   "Industry": "Paper \u0026 Plastic Packaging Products \u0026 Materials",
+   "CIK": "0000075677"
+  },
+  {
+   "Symbol": "PLTR",
+   "Name": "Palantir Technologies",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0001321655"
+  },
+  {
+   "Symbol": "PANW",
+   "Name": "Palo Alto Networks",
+   "Sector": "Information Technology",
+   "Industry": "Systems Software",
+   "CIK": "0001327567"
+  },
+  {
+   "Symbol": "PH",
+   "Name": "Parker Hannifin",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0000076334"
+  },
+  {
+   "Symbol": "PAYX",
+   "Name": "Paychex",
+   "Sector": "Industrials",
+   "Industry": "Human Resource \u0026 Employment Services",
+   "CIK": "0000723531"
+  },
+  {
+   "Symbol": "PYPL",
+   "Name": "PayPal",
+   "Sector": "Financials",
+   "Industry": "Transaction \u0026 Payment Processing Services",
+   "CIK": "0001633917"
+  },
+  {
+   "Symbol": "PNR",
+   "Name": "Pentair",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0000077360"
+  },
+  {
+   "Symbol": "PEP",
+   "Name": "PepsiCo",
+   "Sector": "Consumer Staples",
+   "Industry": "Soft Drinks \u0026 Non-alcoholic Beverages",
+   "CIK": "0000077476"
+  },
+  {
+   "Symbol": "PFE",
+   "Name": "Pfizer",
+   "Sector": "Health Care",
+   "Industry": "Pharmaceuticals",
+   "CIK": "0000078003"
+  },
+  {
+   "Symbol": "PCG",
+   "Name": "PG\u0026E Corporation",
+   "Sector": "Utilities",
+   "Industry": "Multi-Utilities",
+   "CIK": "0001004980"
+  },
+  {
+   "Symbol": "PM",
+   "Name": "Philip Morris International",
+   "Sector": "Consumer Staples",
+   "Industry": "Tobacco",
+   "CIK": "0001413329"
+  },
+  {
+   "Symbol": "PSX",
+   "Name": "Phillips 66",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Refining \u0026 Marketing",
+   "CIK": "0001534701"
+  },
+  {
+   "Symbol": "PNW",
+   "Name": "Pinnacle West Capital",
+   "Sector": "Utilities",
+   "Industry": "Multi-Utilities",
+   "CIK": "0000764622"
+  },
+  {
+   "Symbol": "PNC",
+   "Name": "PNC Financial Services",
+   "Sector": "Financials",
+   "Industry": "Diversified Banks",
+   "CIK": "0000713676"
+  },
+  {
+   "Symbol": "PPG",
+   "Name": "PPG Industries",
+   "Sector": "Materials",
+   "Industry": "Specialty Chemicals",
+   "CIK": "0000079879"
+  },
+  {
+   "Symbol": "PPL",
+   "Name": "PPL Corporation",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0000922224"
+  },
+  {
+   "Symbol": "PFG",
+   "Name": "Principal Financial Group",
+   "Sector": "Financials",
+   "Industry": "Life \u0026 Health Insurance",
+   "CIK": "0001126328"
+  },
+  {
+   "Symbol": "PG",
+   "Name": "Procter \u0026 Gamble",
+   "Sector": "Consumer Staples",
+   "Industry": "Personal Care Products",
+   "CIK": "0000080424"
+  },
+  {
+   "Symbol": "PGR",
+   "Name": "Progressive Corporation",
+   "Sector": "Financials",
+   "Industry": "Property \u0026 Casualty Insurance",
+   "CIK": "0000080661"
+  },
+  {
+   "Symbol": "PLD",
+   "Name": "Prologis",
+   "Sector": "Real Estate",
+   "Industry": "Industrial REITs",
+   "CIK": "0001045609"
+  },
+  {
+   "Symbol": "PRU",
+   "Name": "Prudential Financial",
+   "Sector": "Financials",
+   "Industry": "Life \u0026 Health Insurance",
+   "CIK": "0001137774"
+  },
+  {
+   "Symbol": "PTC",
+   "Name": "PTC Inc.",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0000857005"
+  },
+  {
+   "Symbol": "PEG",
+   "Name": "Public Service Enterprise Group",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0000788784"
+  },
+  {
+   "Symbol": "PSA",
+   "Name": "Public Storage",
+   "Sector": "Real Estate",
+   "Industry": "Self-Storage REITs",
+   "CIK": "0001393311"
+  },
+  {
+   "Symbol": "PHM",
+   "Name": "PulteGroup",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Homebuilding",
+   "CIK": "0000822416"
+  },
+  {
+   "Symbol": "Q",
+   "Name": "Qnity Electronics",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductor Materials \u0026 Equipment",
+   "CIK": "0002058873"
+  },
+  {
+   "Symbol": "QCOM",
+   "Name": "Qualcomm",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0000804328"
+  },
+  {
+   "Symbol": "PWR",
+   "Name": "Quanta Services",
+   "Sector": "Industrials",
+   "Industry": "Construction \u0026 Engineering",
+   "CIK": "0001050915"
+  },
+  {
+   "Symbol": "DGX",
+   "Name": "Quest Diagnostics",
+   "Sector": "Health Care",
+   "Industry": "Health Care Services",
+   "CIK": "0001022079"
+  },
+  {
+   "Symbol": "RL",
+   "Name": "Ralph Lauren Corporation",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Apparel, Accessories \u0026 Luxury Goods",
+   "CIK": "0001037038"
+  },
+  {
+   "Symbol": "RJF",
+   "Name": "Raymond James Financial",
+   "Sector": "Financials",
+   "Industry": "Investment Banking \u0026 Brokerage",
+   "CIK": "0000720005"
+  },
+  {
+   "Symbol": "RDDT",
+   "Name": "Reddit",
+   "Sector": "Communication Services",
+   "Industry": "Interactive Media \u0026 Services",
+   "CIK": "0001713445"
+  },
+  {
+   "Symbol": "O",
+   "Name": "Realty Income",
+   "Sector": "Real Estate",
+   "Industry": "Retail REITs",
+   "CIK": "0000726728"
+  },
+  {
+   "Symbol": "REG",
+   "Name": "Regency Centers",
+   "Sector": "Real Estate",
+   "Industry": "Retail REITs",
+   "CIK": "0000910606"
+  },
+  {
+   "Symbol": "REGN",
+   "Name": "Regeneron Pharmaceuticals",
+   "Sector": "Health Care",
+   "Industry": "Biotechnology",
+   "CIK": "0000872589"
+  },
+  {
+   "Symbol": "RF",
+   "Name": "Regions Financial Corporation",
+   "Sector": "Financials",
+   "Industry": "Regional Banks",
+   "CIK": "0001281761"
+  },
+  {
+   "Symbol": "RSG",
+   "Name": "Republic Services",
+   "Sector": "Industrials",
+   "Industry": "Environmental \u0026 Facilities Services",
+   "CIK": "0001060391"
+  },
+  {
+   "Symbol": "RMD",
+   "Name": "ResMed",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0000943819"
+  },
+  {
+   "Symbol": "RVTY",
+   "Name": "Revvity",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0000031791"
+  },
+  {
+   "Symbol": "HOOD",
+   "Name": "Robinhood Markets",
+   "Sector": "Financials",
+   "Industry": "Investment Banking \u0026 Brokerage",
+   "CIK": "0001783879"
+  },
+  {
+   "Symbol": "RKT",
+   "Name": "Rocket Companies",
+   "Sector": "Financials",
+   "Industry": "Commercial \u0026 Residential Mortgage Finance",
+   "CIK": "0001805284"
+  },
+  {
+   "Symbol": "ROK",
+   "Name": "Rockwell Automation",
+   "Sector": "Industrials",
+   "Industry": "Electrical Components \u0026 Equipment",
+   "CIK": "0001024478"
+  },
+  {
+   "Symbol": "ROIV",
+   "Name": "Roivant Sciences",
+   "Sector": "Health Care",
+   "Industry": "Biotechnology",
+   "CIK": "0001635088"
+  },
+  {
+   "Symbol": "ROL",
+   "Name": "Rollins, Inc.",
+   "Sector": "Industrials",
+   "Industry": "Environmental \u0026 Facilities Services",
+   "CIK": "0000084839"
+  },
+  {
+   "Symbol": "ROP",
+   "Name": "Roper Technologies",
+   "Sector": "Information Technology",
+   "Industry": "Electronic Equipment \u0026 Instruments",
+   "CIK": "0000882835"
+  },
+  {
+   "Symbol": "ROST",
+   "Name": "Ross Stores",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Apparel Retail",
+   "CIK": "0000745732"
+  },
+  {
+   "Symbol": "RCL",
+   "Name": "Royal Caribbean Group",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Hotels, Resorts \u0026 Cruise Lines",
+   "CIK": "0000884887"
+  },
+  {
+   "Symbol": "RTX",
+   "Name": "RTX Corporation",
+   "Sector": "Industrials",
+   "Industry": "Aerospace \u0026 Defense",
+   "CIK": "0000101829"
+  },
+  {
+   "Symbol": "SPGI",
+   "Name": "S\u0026P Global",
+   "Sector": "Financials",
+   "Industry": "Financial Exchanges \u0026 Data",
+   "CIK": "0000064040"
+  },
+  {
+   "Symbol": "CRM",
+   "Name": "Salesforce",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0001108524"
+  },
+  {
+   "Symbol": "SNDK",
+   "Name": "Sandisk",
+   "Sector": "Information Technology",
+   "Industry": "Technology Hardware, Storage \u0026 Peripherals",
+   "CIK": "0002023554"
+  },
+  {
+   "Symbol": "SBAC",
+   "Name": "SBA Communications",
+   "Sector": "Real Estate",
+   "Industry": "Telecom Tower REITs",
+   "CIK": "0001034054"
+  },
+  {
+   "Symbol": "SLB",
+   "Name": "Schlumberger",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Equipment \u0026 Services",
+   "CIK": "0000087347"
+  },
+  {
+   "Symbol": "STX",
+   "Name": "Seagate Technology",
+   "Sector": "Information Technology",
+   "Industry": "Technology Hardware, Storage \u0026 Peripherals",
+   "CIK": "0001137789"
+  },
+  {
+   "Symbol": "SRE",
+   "Name": "Sempra",
+   "Sector": "Utilities",
+   "Industry": "Multi-Utilities",
+   "CIK": "0001032208"
+  },
+  {
+   "Symbol": "NOW",
+   "Name": "ServiceNow",
+   "Sector": "Information Technology",
+   "Industry": "Systems Software",
+   "CIK": "0001373715"
+  },
+  {
+   "Symbol": "SN",
+   "Name": "SharkNinja",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Household Appliances",
+   "CIK": "0001957132"
+  },
+  {
+   "Symbol": "SHW",
+   "Name": "Sherwin-Williams",
+   "Sector": "Materials",
+   "Industry": "Specialty Chemicals",
+   "CIK": "0000089800"
+  },
+  {
+   "Symbol": "SPG",
+   "Name": "Simon Property Group",
+   "Sector": "Real Estate",
+   "Industry": "Retail REITs",
+   "CIK": "0001063761"
+  },
+  {
+   "Symbol": "SKYD",
+   "Name": "Skydance",
+   "Sector": "Communication Services",
+   "Industry": "Movies \u0026 Entertainment",
+   "CIK": "0002041610"
+  },
+  {
+   "Symbol": "SWKS",
+   "Name": "Skyworks Solutions",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0000004127"
+  },
+  {
+   "Symbol": "SJM",
+   "Name": "J.M. Smucker Company (The)",
+   "Sector": "Consumer Staples",
+   "Industry": "Packaged Foods \u0026 Meats",
+   "CIK": "0000091419"
+  },
+  {
+   "Symbol": "SW",
+   "Name": "Smurfit Westrock",
+   "Sector": "Materials",
+   "Industry": "Paper \u0026 Plastic Packaging Products \u0026 Materials",
+   "CIK": "0002005951"
+  },
+  {
+   "Symbol": "SNA",
+   "Name": "Snap-on",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0000091440"
+  },
+  {
+   "Symbol": "SOLV",
+   "Name": "Solventum",
+   "Sector": "Health Care",
+   "Industry": "Health Care Technology",
+   "CIK": "0001964738"
+  },
+  {
+   "Symbol": "SO",
+   "Name": "Southern Company",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0000092122"
+  },
+  {
+   "Symbol": "LUV",
+   "Name": "Southwest Airlines",
+   "Sector": "Industrials",
+   "Industry": "Passenger Airlines",
+   "CIK": "0000092380"
+  },
+  {
+   "Symbol": "SWK",
+   "Name": "Stanley Black \u0026 Decker",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0000093556"
+  },
+  {
+   "Symbol": "SBUX",
+   "Name": "Starbucks",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Restaurants",
+   "CIK": "0000829224"
+  },
+  {
+   "Symbol": "STT",
+   "Name": "State Street Corporation",
+   "Sector": "Financials",
+   "Industry": "Asset Management \u0026 Custody Banks",
+   "CIK": "0000093751"
+  },
+  {
+   "Symbol": "STLD",
+   "Name": "Steel Dynamics",
+   "Sector": "Materials",
+   "Industry": "Steel",
+   "CIK": "0001022671"
+  },
+  {
+   "Symbol": "STE",
+   "Name": "Steris",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0001757898"
+  },
+  {
+   "Symbol": "SYK",
+   "Name": "Stryker Corporation",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0000310764"
+  },
+  {
+   "Symbol": "SMCI",
+   "Name": "Supermicro",
+   "Sector": "Information Technology",
+   "Industry": "Technology Hardware, Storage \u0026 Peripherals",
+   "CIK": "0001375365"
+  },
+  {
+   "Symbol": "SYF",
+   "Name": "Synchrony Financial",
+   "Sector": "Financials",
+   "Industry": "Consumer Finance",
+   "CIK": "0001601712"
+  },
+  {
+   "Symbol": "SNPS",
+   "Name": "Synopsys",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0000883241"
+  },
+  {
+   "Symbol": "SYY",
+   "Name": "Sysco",
+   "Sector": "Consumer Staples",
+   "Industry": "Food Distributors",
+   "CIK": "0000096021"
+  },
+  {
+   "Symbol": "TMUS",
+   "Name": "T-Mobile US",
+   "Sector": "Communication Services",
+   "Industry": "Wireless Telecommunication Services",
+   "CIK": "0001283699"
+  },
+  {
+   "Symbol": "TROW",
+   "Name": "T. Rowe Price",
+   "Sector": "Financials",
+   "Industry": "Asset Management \u0026 Custody Banks",
+   "CIK": "0001113169"
+  },
+  {
+   "Symbol": "TTWO",
+   "Name": "Take-Two Interactive",
+   "Sector": "Communication Services",
+   "Industry": "Interactive Home Entertainment",
+   "CIK": "0000946581"
+  },
+  {
+   "Symbol": "TPR",
+   "Name": "Tapestry, Inc.",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Apparel, Accessories \u0026 Luxury Goods",
+   "CIK": "0001116132"
+  },
+  {
+   "Symbol": "TRGP",
+   "Name": "Targa Resources",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Storage \u0026 Transportation",
+   "CIK": "0001389170"
+  },
+  {
+   "Symbol": "TGT",
+   "Name": "Target Corporation",
+   "Sector": "Consumer Staples",
+   "Industry": "Consumer Staples Merchandise Retail",
+   "CIK": "0000027419"
+  },
+  {
+   "Symbol": "TEL",
+   "Name": "TE Connectivity",
+   "Sector": "Information Technology",
+   "Industry": "Electronic Manufacturing Services",
+   "CIK": "0001385157"
+  },
+  {
+   "Symbol": "TDY",
+   "Name": "Teledyne Technologies",
+   "Sector": "Information Technology",
+   "Industry": "Electronic Equipment \u0026 Instruments",
+   "CIK": "0001094285"
+  },
+  {
+   "Symbol": "TER",
+   "Name": "Teradyne",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductor Materials \u0026 Equipment",
+   "CIK": "0000097210"
+  },
+  {
+   "Symbol": "TSLA",
+   "Name": "Tesla, Inc.",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Automobile Manufacturers",
+   "CIK": "0001318605"
+  },
+  {
+   "Symbol": "TXN",
+   "Name": "Texas Instruments",
+   "Sector": "Information Technology",
+   "Industry": "Semiconductors",
+   "CIK": "0000097476"
+  },
+  {
+   "Symbol": "TPL",
+   "Name": "Texas Pacific Land Corporation",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Exploration \u0026 Production",
+   "CIK": "0001811074"
+  },
+  {
+   "Symbol": "TXT",
+   "Name": "Textron",
+   "Sector": "Industrials",
+   "Industry": "Aerospace \u0026 Defense",
+   "CIK": "0000217346"
+  },
+  {
+   "Symbol": "TMO",
+   "Name": "Thermo Fisher Scientific",
+   "Sector": "Health Care",
+   "Industry": "Life Sciences Tools \u0026 Services",
+   "CIK": "0000097745"
+  },
+  {
+   "Symbol": "TJX",
+   "Name": "TJX Companies",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Apparel Retail",
+   "CIK": "0000109198"
+  },
+  {
+   "Symbol": "TKO",
+   "Name": "TKO Group Holdings",
+   "Sector": "Communication Services",
+   "Industry": "Movies \u0026 Entertainment",
+   "CIK": "0001973266"
+  },
+  {
+   "Symbol": "TSCO",
+   "Name": "Tractor Supply",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Other Specialty Retail",
+   "CIK": "0000916365"
+  },
+  {
+   "Symbol": "TT",
+   "Name": "Trane Technologies",
+   "Sector": "Industrials",
+   "Industry": "Building Products",
+   "CIK": "0001466258"
+  },
+  {
+   "Symbol": "TDG",
+   "Name": "TransDigm Group",
+   "Sector": "Industrials",
+   "Industry": "Aerospace \u0026 Defense",
+   "CIK": "0001260221"
+  },
+  {
+   "Symbol": "TRV",
+   "Name": "Travelers Companies (The)",
+   "Sector": "Financials",
+   "Industry": "Property \u0026 Casualty Insurance",
+   "CIK": "0000086312"
+  },
+  {
+   "Symbol": "TRMB",
+   "Name": "Trimble Inc.",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0000864749"
+  },
+  {
+   "Symbol": "TFC",
+   "Name": "Truist Financial",
+   "Sector": "Financials",
+   "Industry": "Diversified Banks",
+   "CIK": "0000092230"
+  },
+  {
+   "Symbol": "TWLO",
+   "Name": "Twilio",
+   "Sector": "Information Technology",
+   "Industry": "Systems Software",
+   "CIK": "0001447669"
+  },
+  {
+   "Symbol": "TYL",
+   "Name": "Tyler Technologies",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0000860731"
+  },
+  {
+   "Symbol": "TSN",
+   "Name": "Tyson Foods",
+   "Sector": "Consumer Staples",
+   "Industry": "Packaged Foods \u0026 Meats",
+   "CIK": "0000100493"
+  },
+  {
+   "Symbol": "USB",
+   "Name": "U.S. Bancorp",
+   "Sector": "Financials",
+   "Industry": "Diversified Banks",
+   "CIK": "0000036104"
+  },
+  {
+   "Symbol": "UBER",
+   "Name": "Uber",
+   "Sector": "Industrials",
+   "Industry": "Passenger Ground Transportation",
+   "CIK": "0001543151"
+  },
+  {
+   "Symbol": "UDR",
+   "Name": "UDR, Inc.",
+   "Sector": "Real Estate",
+   "Industry": "Multi-Family Residential REITs",
+   "CIK": "0000074208"
+  },
+  {
+   "Symbol": "ULTA",
+   "Name": "Ulta Beauty",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Other Specialty Retail",
+   "CIK": "0001403568"
+  },
+  {
+   "Symbol": "UNP",
+   "Name": "Union Pacific Corporation",
+   "Sector": "Industrials",
+   "Industry": "Rail Transportation",
+   "CIK": "0000100885"
+  },
+  {
+   "Symbol": "UAL",
+   "Name": "United Airlines Holdings",
+   "Sector": "Industrials",
+   "Industry": "Passenger Airlines",
+   "CIK": "0000100517"
+  },
+  {
+   "Symbol": "UPS",
+   "Name": "United Parcel Service",
+   "Sector": "Industrials",
+   "Industry": "Air Freight \u0026 Logistics",
+   "CIK": "0001090727"
+  },
+  {
+   "Symbol": "URI",
+   "Name": "United Rentals",
+   "Sector": "Industrials",
+   "Industry": "Trading Companies \u0026 Distributors",
+   "CIK": "0001067701"
+  },
+  {
+   "Symbol": "UNH",
+   "Name": "UnitedHealth Group",
+   "Sector": "Health Care",
+   "Industry": "Managed Health Care",
+   "CIK": "0000731766"
+  },
+  {
+   "Symbol": "UHS",
+   "Name": "Universal Health Services",
+   "Sector": "Health Care",
+   "Industry": "Health Care Facilities",
+   "CIK": "0000352915"
+  },
+  {
+   "Symbol": "VLO",
+   "Name": "Valero Energy",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Refining \u0026 Marketing",
+   "CIK": "0001035002"
+  },
+  {
+   "Symbol": "VEEV",
+   "Name": "Veeva Systems",
+   "Sector": "Health Care",
+   "Industry": "Health Care Technology",
+   "CIK": "0001393052"
+  },
+  {
+   "Symbol": "VTR",
+   "Name": "Ventas",
+   "Sector": "Real Estate",
+   "Industry": "Health Care REITs",
+   "CIK": "0000740260"
+  },
+  {
+   "Symbol": "VLTO",
+   "Name": "Veralto",
+   "Sector": "Industrials",
+   "Industry": "Environmental \u0026 Facilities Services",
+   "CIK": "0001967680"
+  },
+  {
+   "Symbol": "VRSN",
+   "Name": "Verisign",
+   "Sector": "Information Technology",
+   "Industry": "Internet Services \u0026 Infrastructure",
+   "CIK": "0001014473"
+  },
+  {
+   "Symbol": "VRSK",
+   "Name": "Verisk Analytics",
+   "Sector": "Industrials",
+   "Industry": "Research \u0026 Consulting Services",
+   "CIK": "0001442145"
+  },
+  {
+   "Symbol": "VZ",
+   "Name": "Verizon",
+   "Sector": "Communication Services",
+   "Industry": "Integrated Telecommunication Services",
+   "CIK": "0000732712"
+  },
+  {
+   "Symbol": "VRTX",
+   "Name": "Vertex Pharmaceuticals",
+   "Sector": "Health Care",
+   "Industry": "Biotechnology",
+   "CIK": "0000875320"
+  },
+  {
+   "Symbol": "VRT",
+   "Name": "Vertiv",
+   "Sector": "Industrials",
+   "Industry": "Electrical Components \u0026 Equipment",
+   "CIK": "0001674101"
+  },
+  {
+   "Symbol": "VTRS",
+   "Name": "Viatris",
+   "Sector": "Health Care",
+   "Industry": "Pharmaceuticals",
+   "CIK": "0001792044"
+  },
+  {
+   "Symbol": "VICI",
+   "Name": "Vici Properties",
+   "Sector": "Real Estate",
+   "Industry": "Hotel \u0026 Resort REITs",
+   "CIK": "0001705696"
+  },
+  {
+   "Symbol": "V",
+   "Name": "Visa Inc.",
+   "Sector": "Financials",
+   "Industry": "Transaction \u0026 Payment Processing Services",
+   "CIK": "0001403161"
+  },
+  {
+   "Symbol": "VST",
+   "Name": "Vistra Corp.",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0001692819"
+  },
+  {
+   "Symbol": "VMRK",
+   "Name": "Vivmark Residential",
+   "Sector": "Real Estate",
+   "Industry": "Multi-Family Residential REITs",
+   "CIK": "0000906107"
+  },
+  {
+   "Symbol": "VMC",
+   "Name": "Vulcan Materials Company",
+   "Sector": "Materials",
+   "Industry": "Construction Materials",
+   "CIK": "0001396009"
+  },
+  {
+   "Symbol": "VYLR",
+   "Name": "Vylor",
+   "Sector": "Consumer Staples",
+   "Industry": "Agricultural Products \u0026 Services",
+   "CIK": "0002128626"
+  },
+  {
+   "Symbol": "WRB",
+   "Name": "W. R. Berkley Corporation",
+   "Sector": "Financials",
+   "Industry": "Property \u0026 Casualty Insurance",
+   "CIK": "0000011544"
+  },
+  {
+   "Symbol": "GWW",
+   "Name": "W. W. Grainger",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0000277135"
+  },
+  {
+   "Symbol": "WAB",
+   "Name": "Wabtec",
+   "Sector": "Industrials",
+   "Industry": "Construction Machinery \u0026 Heavy Transportation Equipment",
+   "CIK": "0000943452"
+  },
+  {
+   "Symbol": "WMT",
+   "Name": "Walmart",
+   "Sector": "Consumer Staples",
+   "Industry": "Consumer Staples Merchandise Retail",
+   "CIK": "0000104169"
+  },
+  {
+   "Symbol": "DIS",
+   "Name": "Walt Disney Company (The)",
+   "Sector": "Communication Services",
+   "Industry": "Movies \u0026 Entertainment",
+   "CIK": "0001744489"
+  },
+  {
+   "Symbol": "WM",
+   "Name": "Waste Management",
+   "Sector": "Industrials",
+   "Industry": "Environmental \u0026 Facilities Services",
+   "CIK": "0000823768"
+  },
+  {
+   "Symbol": "WAT",
+   "Name": "Waters Corporation",
+   "Sector": "Health Care",
+   "Industry": "Life Sciences Tools \u0026 Services",
+   "CIK": "0001000697"
+  },
+  {
+   "Symbol": "WEC",
+   "Name": "WEC Energy Group",
+   "Sector": "Utilities",
+   "Industry": "Electric Utilities",
+   "CIK": "0000783325"
+  },
+  {
+   "Symbol": "WFC",
+   "Name": "Wells Fargo",
+   "Sector": "Financials",
+   "Industry": "Diversified Banks",
+   "CIK": "0000072971"
+  },
+  {
+   "Symbol": "WELL",
+   "Name": "Welltower",
+   "Sector": "Real Estate",
+   "Industry": "Health Care REITs",
+   "CIK": "0000766704"
+  },
+  {
+   "Symbol": "WST",
+   "Name": "West Pharmaceutical Services",
+   "Sector": "Health Care",
+   "Industry": "Health Care Supplies",
+   "CIK": "0000105770"
+  },
+  {
+   "Symbol": "WDC",
+   "Name": "Western Digital",
+   "Sector": "Information Technology",
+   "Industry": "Technology Hardware, Storage \u0026 Peripherals",
+   "CIK": "0000106040"
+  },
+  {
+   "Symbol": "WY",
+   "Name": "Weyerhaeuser",
+   "Sector": "Real Estate",
+   "Industry": "Timber REITs",
+   "CIK": "0000106535"
+  },
+  {
+   "Symbol": "WSM",
+   "Name": "Williams-Sonoma, Inc.",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Homefurnishing Retail",
+   "CIK": "0000719955"
+  },
+  {
+   "Symbol": "WMB",
+   "Name": "Williams Companies",
+   "Sector": "Energy",
+   "Industry": "Oil \u0026 Gas Storage \u0026 Transportation",
+   "CIK": "0000107263"
+  },
+  {
+   "Symbol": "WTW",
+   "Name": "Willis Towers Watson",
+   "Sector": "Financials",
+   "Industry": "Insurance Brokers",
+   "CIK": "0001140536"
+  },
+  {
+   "Symbol": "WDAY",
+   "Name": "Workday, Inc.",
+   "Sector": "Information Technology",
+   "Industry": "Application Software",
+   "CIK": "0001327811"
+  },
+  {
+   "Symbol": "WYNN",
+   "Name": "Wynn Resorts",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Casinos \u0026 Gaming",
+   "CIK": "0001174922"
+  },
+  {
+   "Symbol": "XEL",
+   "Name": "Xcel Energy",
+   "Sector": "Utilities",
+   "Industry": "Multi-Utilities",
+   "CIK": "0000072903"
+  },
+  {
+   "Symbol": "XYL",
+   "Name": "Xylem Inc.",
+   "Sector": "Industrials",
+   "Industry": "Industrial Machinery \u0026 Supplies \u0026 Components",
+   "CIK": "0001524472"
+  },
+  {
+   "Symbol": "YUM",
+   "Name": "Yum! Brands",
+   "Sector": "Consumer Discretionary",
+   "Industry": "Restaurants",
+   "CIK": "0001041061"
+  },
+  {
+   "Symbol": "ZBRA",
+   "Name": "Zebra Technologies",
+   "Sector": "Information Technology",
+   "Industry": "Electronic Equipment \u0026 Instruments",
+   "CIK": "0000877212"
+  },
+  {
+   "Symbol": "ZBH",
+   "Name": "Zimmer Biomet",
+   "Sector": "Health Care",
+   "Industry": "Health Care Equipment",
+   "CIK": "0001136869"
+  },
+  {
+   "Symbol": "ZTS",
+   "Name": "Zoetis",
+   "Sector": "Health Care",
+   "Industry": "Pharmaceuticals",
+   "CIK": "0001555280"
+  }
+ ]
+}
