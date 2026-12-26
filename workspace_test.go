@@ -47,6 +47,9 @@ func checkAgenda(t *testing.T) {
 		t.Fatal("missing release")
 	}
 	result := requestTest(t, "GET", "agenda?month=2025-03&s=AAPL", "", 200)
+	if !strings.Contains(requestTest(t, "GET", "markers/AAPL", "", 200), "TSM") {
+		t.Fatal("missing calendar marker")
+	}
 	if !strings.Contains(result, "TSM") || strings.Contains(result, "XOM") {
 		t.Fatal("wrong scope")
 	}
@@ -111,6 +114,13 @@ func checkJournal(t *testing.T) {
 	// One share sold before averaging up, then a partial exit: cost 100+150.
 	mixed := `"id":1,"revision":3,"symbol":"AAPL","note":1,"bought":"2025-03-10T10:00","price":"100","qty":"2","purchases":[{"bought":"2025-03-11T10:00","price":"200","qty":"1","reason":"add"}],"sales":[{"sold":"2025-03-10T11:00","price":"120","qty":"1"},{"sold":"2025-03-12T10:00","price":"180","qty":"1"}]`
 	post(mixed, 200)
+	markers := requestTest(t, "GET", "markers/AAPL", "", 200)
+	if strings.Count(markers, `"buying":true`) != 2 || strings.Count(markers, `"buying":false`) != 2 || !strings.Contains(markers, `"note":1`) || !strings.Contains(markers, `"reason":"add"`) {
+		t.Fatal("missing trade markers")
+	}
+	if strings.Contains(requestTest(t, "GET", "markers/TSM", "", 200), `"buying"`) {
+		t.Fatal("wrong trade scope")
+	}
 	if scalar("select count(*) from trade_review where profit=50 and rate=20 and average=150 and remaining::numeric=1 and purchases->0->>'reason'='add'") != "1" {
 		t.Fatal("moving average")
 	}

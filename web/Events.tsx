@@ -19,7 +19,7 @@ export function Events({
   children,
 }: {
   s: string;
-  chart: (items: Entry[]) => React.ReactNode;
+  chart: (items: Entry[], revision: number) => React.ReactNode;
   children: React.ReactNode;
 }) {
   const blank: Entry = {
@@ -83,7 +83,7 @@ export function Events({
         <button onClick={() => change(blank)}>+ 이벤트 등록</button>
         <small>최근 {items.length}건 · 최대 200건</small>
       </div>
-      {chart(items)}
+      {chart(items, revision)}
       {children}
       <h3>이벤트 · 경쟁사 실적</h3>
       {type === "targets" && (

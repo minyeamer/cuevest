@@ -347,3 +347,67 @@ aside .worknav {
     padding: 10px;
   }
 }
+.plot svg {
+  overflow: visible;
+}
+.tradeMarker {
+  cursor: pointer;
+}
+.tradeMarker:hover,
+.tradeMarker:focus-visible {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.plotKey,
+.markerTools,
+.extraDates > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.plotKey {
+  font-size: 12px;
+  color: var(--link);
+}
+.scheduleSquare {
+  color: var(--trend);
+}
+.markerTools,
+.extraDates,
+.dayCard {
+  margin: 12px 0;
+}
+.extraDates > div {
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 6px;
+  max-height: 144px;
+  overflow: auto;
+}
+.extraDates button {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.extraDates button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--contrast);
+}
+.dayCard {
+  padding: 14px;
+  background: var(--info);
+  border-radius: 10px;
+}
+.dayItem {
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+  padding-top: 10px;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+.dayItem button {
+  text-align: left;
+}

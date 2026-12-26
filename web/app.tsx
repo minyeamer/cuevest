@@ -58,7 +58,15 @@ const indexes: Record<string, string> = {
   NDX: "Nasdaq-100",
   DJIA: "Dow 30",
 };
+import {
+  Symbols,
+  DayCard,
+  groupDates,
+  type Annotations,
+  type Dots,
+} from "./Markers";
 function Chart({
+  dots,
   bars,
   mode,
   large = false,
@@ -71,6 +79,7 @@ function Chart({
   large?: boolean;
   cursor?: number;
   markers?: Map<string, Entry[]>;
+  dots?: Dots;
   selectDay?: (i: number) => void;
 }) {
   if (!bars.length) return <span className="muted">시세 대기</span>;
@@ -85,7 +94,7 @@ function Chart({
   const color = bars.at(-1)!.c >= bars[0].c ? "var(--up)" : "var(--down)";
   return (
     <svg
-      viewBox={`0 0 ${w} ${large ? h + 26 : h}`}
+      viewBox={`0 0 ${w} ${large ? h + 86 : h}`}
       onClick={
         selectDay &&
         ((e) => {
@@ -150,17 +159,36 @@ function Chart({
               <circle
                 key={b.day}
                 cx={x(i)}
-                cy={h + 14}
+                cy={h + 72}
                 r={cursor === i ? 10 : 6}
                 fill="var(--link)"
               />
             ),
         )}
+      {dots &&
+        selectDay &&
+        bars.map((bar, i) => {
+          const items = dots.get(bar.day);
+          return (
+            items && (
+              <Symbols
+                key={bar.day}
+                day={bar.day}
+                items={items}
+                top={h + 2}
+                x={x(i)}
+                selected={i === cursor}
+                select={() => selectDay(i)}
+              />
+            )
+          );
+        })}
       {cursor != null && (
         <path
           stroke="var(--text)"
           strokeDasharray="4 3"
-          d={`M${x(cursor)} 0V${h + 23}`}
+          pointerEvents="none"
+          d={`M${x(cursor)} 0V${h}`}
         />
       )}
     </svg>
@@ -170,7 +198,10 @@ function Chart({
 const eastern = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "America/New_York",
 });
+type ChartLinks = { version: string; openNote: (id: number) => void };
 function History({
+  version,
+  openNote,
   symbol,
   bars,
   items,
@@ -178,10 +209,109 @@ function History({
   symbol: string;
   bars: Bar[];
   items: Entry[];
-}) {
+} & ChartLinks) {
   const [day, choose] = useState(""),
     [id, inspect] = useState(0);
-  if (!bars.length) return <p>일봉 대기 중</p>;
+  const [data, setData] = useState<Annotations>({ trades: [], dates: [] }),
+    [peers, include] = useState(false),
+    [failed, fail] = useState(false);
+  useEffect(() => {
+    let live = true;
+    api("markers/" + symbol)
+      .then((v) => {
+        if (live) {
+          setData(v);
+          fail(false);
+        }
+      })
+      .catch(() => {
+        if (live) fail(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [symbol, version]);
+  const dots = groupDates(data, symbol, peers);
+  const keys = [...dots.keys()].sort();
+  const observed = new Set(bars.map((b) => b.day));
+  const last = bars.at(-1)?.day ?? "";
+  const outside = keys.filter(
+    (k) =>
+      !observed.has(k) &&
+      (k > last || dots.get(k)!.trades.length || k >= bars[0]?.day),
+  );
+  const select = (date: string) => {
+    choose(date);
+    inspect(0);
+  };
+  const selected = day || last;
+  const details = dots.get(selected);
+  const extra = (
+    <>
+      {failed && <p role="alert">거래와 일정을 불러오지 못했습니다.</p>}
+      <div className="row markerTools">
+        <select
+          aria-label="매매일 선택"
+          value={dots.get(selected)?.trades.length ? selected : ""}
+          onChange={(e) => select(e.target.value)}
+        >
+          <option disabled value="">
+            매매일 선택
+          </option>
+          {keys
+            .filter((k) => dots.get(k)!.trades.length)
+            .reverse()
+            .map((k) => (
+              <option key={k} value={k}>
+                {k} · {dots.get(k)!.trades.length}건
+              </option>
+            ))}
+        </select>
+        <label className="agendaToggle">
+          <input
+            type="checkbox"
+            checked={peers}
+            onChange={(e) => include(e.target.checked)}
+          />
+          경쟁사 일정 포함
+        </label>
+      </div>
+      {outside.length > 0 && (
+        <div className="extraDates">
+          <small>일봉 범위 밖 · 예정 일정 및 거래</small>
+          <div>
+            {outside.map((k) => {
+              const v = dots.get(k)!;
+              return (
+                <button
+                  key={k}
+                  aria-pressed={k === selected}
+                  onClick={() => select(k)}
+                >
+                  {k} ·{" "}
+                  {v.trades.length
+                    ? "매매"
+                    : v.dates[0].symbol + " " + v.dates[0].title}
+                  {v.trades.length + v.dates.length > 1
+                    ? " 외 " + (v.trades.length + v.dates.length - 1) + "건"
+                    : ""}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {details && <DayCard day={selected} items={details} note={openNote} />}
+    </>
+  );
+  if (!bars.length)
+    return (
+      <>
+        <p>일봉 대기 중</p>
+        {extra}
+      </>
+    );
+
   const markers = new Map<string, Entry[]>();
   for (const item of items) {
     if (!item.stamp) continue;
@@ -192,18 +322,23 @@ function History({
   const pos = bars.findIndex((b) => b.day === day);
   const cursor = pos < 0 ? bars.length - 1 : pos;
   const bar = bars[cursor],
-    matches = markers.get(bar.day) ?? [];
+    matches = markers.get(selected) ?? [];
   const active = matches.find((m) => m.id === id);
   const jump = (i: number) => {
     choose(bars[i].day);
     inspect(0);
   };
-  const dates = bars.filter((b) => markers.has(b.day));
+  const dates = bars.filter(
+    (b) => markers.has(b.day) || dots.get(b.day)?.dates.length,
+  );
   return (
     <>
       <div className="plot">
         <div className="ohlc">
-          <b>{bar.day}</b>
+          <b>
+            {bar.day}
+            {selected !== bar.day ? " · 최근 종가" : ""}
+          </b>
           <span>시 {fmt(bar.o)}</span>
           <span>고 {fmt(bar.h)}</span>
           <span>저 {fmt(bar.l)}</span>
@@ -215,10 +350,17 @@ function History({
           bars={bars}
           mode="캔들"
           large
-          cursor={cursor}
+          dots={dots}
+          cursor={selected === bar.day ? cursor : undefined}
           markers={markers}
           selectDay={jump}
         />
+        <div className="plotKey">
+          <b className="up">▲ 매수</b>
+          <b className="down">▼ 매도</b>
+          <b className="scheduleSquare">■ 기업 일정</b>
+          <b>● 이벤트</b>
+        </div>
         <input
           aria-label="일봉 선택"
           aria-valuetext={bar.day}
@@ -232,11 +374,11 @@ function History({
           {bars[0].day} ~ {bars.at(-1)?.day} · 보라색 선은 최대 20일 평균
         </small>
         <div className="row eventDays">
-          <label htmlFor="eventDay">● 이벤트 발생일</label>
+          <label htmlFor="eventDay">이벤트·일정</label>
           <select
             id="eventDay"
             disabled={!dates.length}
-            value={matches.length ? bar.day : ""}
+            value={dates.some((b) => b.day === selected) ? selected : ""}
             onChange={(e) => {
               choose(e.target.value);
               inspect(0);
@@ -247,7 +389,8 @@ function History({
             </option>
             {dates.reverse().map((b) => (
               <option key={b.day} value={b.day}>
-                {b.day} · {markers.get(b.day)!.length}건
+                {b.day} ·{" "}
+                {dots.get(b.day)?.dates.length ? "기업 일정" : "이벤트"}
               </option>
             ))}
           </select>
@@ -257,6 +400,7 @@ function History({
           목록에서 확인하세요.
         </small>
       </div>
+      {extra}
       {matches.length > 0 && (
         <div className="eventMatches">
           {matches.map((m) => (
@@ -289,7 +433,12 @@ function History({
   );
 }
 
-function Detail({ s, reload }: { s: Stock; reload: () => void }) {
+function Detail({
+  s,
+  reload,
+  version,
+  openNote,
+}: { s: Stock; reload: () => void } & ChartLinks) {
   const [bars, set] = useState<Bar[]>([]),
     [count, range] = useState(90),
     [peers, update] = useState<string[]>([]),
@@ -340,8 +489,14 @@ function Detail({ s, reload }: { s: Stock; reload: () => void }) {
       <Events
         s={s.symbol}
         key={peers.join(",")}
-        chart={(items) => (
-          <History symbol={s.symbol} bars={bars.slice(-count)} items={items} />
+        chart={(items, revision) => (
+          <History
+            version={version + "/" + revision}
+            openNote={openNote}
+            symbol={s.symbol}
+            bars={bars.slice(-count)}
+            items={items}
+          />
         )}
       >
         <h3>주요 경쟁사</h3>
@@ -939,7 +1094,16 @@ function App() {
               </button>
             </div>
             <hr />
-            <Detail key={selected} s={stock} reload={reload} />
+            <Detail
+              key={selected}
+              s={stock}
+              reload={reload}
+              version={String(!!journal || book !== null)}
+              openNote={(id) => {
+                readNote(id);
+                notebook(stock.symbol);
+              }}
+            />
           </aside>
         </div>
       )}
