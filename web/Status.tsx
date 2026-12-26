@@ -2,7 +2,13 @@ import { useState, useEffect } from "react";
 import { api } from "./app";
 type StatusData = {
   keys: Record<string, boolean>;
-  progress: { src: string; total: number; done: number; unavailable: number; failed: number }[];
+  progress: {
+    src: string;
+    total: number;
+    done: number;
+    unavailable: number;
+    failed: number;
+  }[];
   unmapped: { symbol: string }[];
   jobs: {
     src: string;
@@ -61,7 +67,8 @@ export function Status() {
                   <b>{src}</b>
                   <span className="spacer" />
                   {done} / {total} {src.startsWith("SEC") ? "기업" : "종목"}
-                  {unavailable>0&&<em>미제공 {unavailable}</em>}{failed > 0 && <em className="failed">실패 {failed}</em>}
+                  {unavailable > 0 && <em>미제공 {unavailable}</em>}
+                  {failed > 0 && <em className="failed">실패 {failed}</em>}
                 </div>
                 <progress value={done} max={total} aria-label={src} />
               </article>
@@ -99,7 +106,15 @@ export function Status() {
                 <b>
                   {j.src} · {j.item}
                 </b>
-                <em className={j.status === "완료" ? "ok" : j.status.startsWith("미제공")?"":"failed"}>
+                <em
+                  className={
+                    j.status === "완료"
+                      ? "ok"
+                      : j.status.startsWith("미제공")
+                        ? ""
+                        : "failed"
+                  }
+                >
                   {j.status}
                 </em>
                 <br />

@@ -1,7 +1,13 @@
 import { useState, useEffect } from "react";
 import { api, fmt } from "./app";
 type Data = {
-  metrics: { cap_source:string; beta: number; cap: number; asof: string; yield: number }[];
+  metrics: {
+    cap_source: string;
+    beta: number;
+    cap: number;
+    asof: string;
+    yield: number;
+  }[];
   facts: {
     metric: string;
     period: string;
@@ -41,8 +47,9 @@ export function Finance({ s }: { s: string }) {
         <em>배당률 추정 (%) {fmt(m?.yield)}</em>
       </div>
       <small>
-        {m?.cap_source} {m?.cap_source?.startsWith("SEC")?"주식 수 기준일":"시총 조회일"} {m?.asof || "—"} · 252거래일 베타 · 최근 4분기 선언 배당
-        기준
+        {m?.cap_source}{" "}
+        {m?.cap_source?.startsWith("SEC") ? "주식 수 기준일" : "시총 조회일"}{" "}
+        {m?.asof || "—"} · 252거래일 베타 · 최근 4분기 선언 배당 기준
       </small>
       <details>
         <summary>Massive 분할·배당 내역 ({actions.length})</summary>
