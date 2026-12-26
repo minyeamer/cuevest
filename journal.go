@@ -3,15 +3,18 @@ package main
 import (
 	"net/http"
 	"regexp"
+	"sort"
 	"time"
 )
 
+type purchase struct{ Bought, Price, Qty, Reason string }
 type sale struct{ Sold, Price, Qty, Reason string }
 type trade struct {
 	ID, Revision                               int64
 	Note                                       *int64
 	Symbol, Bought, Price, Qty, Reason, Review string
 	Sales                                      []sale
+	Purchases                                  []purchase
 	Remove                                     bool
 }
 
@@ -32,7 +35,12 @@ func record(t trade) int64 {
 		check(db.QueryRow("delete from journal where id=$1 and revision=$2 returning id", t.ID, t.Revision).Scan(&id))
 		return id
 	}
-	bought := execution(t.Bought, t.Price, t.Qty)
+	buys := append([]purchase{{t.Bought, t.Price, t.Qty, t.Reason}}, t.Purchases...)
+	for _, b := range buys {
+		execution(b.Bought, b.Price, b.Qty)
+	}
+	sort.SliceStable(buys, func(i, j int) bool { return buys[i].Bought < buys[j].Bought })
+	t.Bought, t.Price, t.Qty, t.Reason = buys[0].Bought, buys[0].Price, buys[0].Qty, buys[0].Reason
 	tx, err := db.Begin()
 	check(err)
 	defer tx.Rollback()
@@ -42,19 +50,21 @@ func record(t trade) int64 {
 		check(tx.QueryRow(`update journal set note=$2,bought=$3,price=$4,qty=$5,reason=$6,review=$7,revision=revision+1 where symbol=$1 and id=$8 and revision=$9 returning id`, t.Symbol, t.Note, t.Bought, t.Price, t.Qty, t.Reason, t.Review, t.ID, t.Revision).Scan(&t.ID))
 		_, err = tx.Exec("delete from exits where trade=$1", t.ID)
 		check(err)
+		_, err = tx.Exec("delete from additions where trade=$1", t.ID)
+		check(err)
+	}
+	for i, b := range buys[1:] {
+		_, err = tx.Exec("insert into additions values($1,$2,$3,$4,$5,$6)", t.ID, i, b.Bought, b.Price, b.Qty, b.Reason)
+		check(err)
 	}
 	for i, e := range t.Sales {
-		if execution(e.Sold, e.Price, e.Qty).Before(bought) {
-			panic("sale before purchase")
-		}
+		execution(e.Sold, e.Price, e.Qty)
 		_, err = tx.Exec("insert into exits values($1,$2,$3,$4,$5,$6)", t.ID, i, e.Sold, e.Price, e.Qty, e.Reason)
 		check(err)
 	}
-	var oversold bool
-	check(tx.QueryRow("select coalesce(sum(qty),0)>$2::numeric from exits where trade=$1", t.ID, t.Qty).Scan(&oversold))
-	if oversold {
-		panic("oversold")
-	}
+	// Run the same chronological check used for the report before committing.
+	var remaining string
+	check(tx.QueryRow("select remaining::text from position_totals($1)", t.ID).Scan(&remaining))
 	check(tx.Commit())
 	return t.ID
 }

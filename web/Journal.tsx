@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { api, type Stock } from "./app";
 
 type Fill = { price: string; qty: string; reason: string };
+type Purchase = Fill & { bought: string };
 type Exit = Fill & { sold: string };
 type Trade = Fill & {
   id: number;
@@ -10,6 +11,7 @@ type Trade = Fill & {
   note: number | null;
   bought: string;
   review: string;
+  purchases: Purchase[];
   sales: Exit[];
 };
 type RecordRow = Trade & {
@@ -17,6 +19,7 @@ type RecordRow = Trade & {
   profit: number | null;
   rate: number | null;
   remaining: string;
+  average: number | null;
 };
 type Link = { id: number; symbol: string; title: string };
 const blank = { price: "", qty: "", reason: "" };
@@ -48,14 +51,12 @@ function Fields({
   stamp,
   change,
   side,
-  min,
 }: {
   value: Fill;
   update: (v: Fill) => void;
   stamp: string;
   change: (v: string) => void;
   side: string;
-  min?: string;
 }) {
   return (
     <div className="executions">
@@ -64,7 +65,6 @@ function Fields({
         <input
           type="datetime-local"
           required
-          min={min}
           value={stamp}
           onChange={(e) => change(e.target.value)}
         />
@@ -147,6 +147,21 @@ export function Journal({
     return () => window.removeEventListener("beforeunload", warn);
   }, [editing]);
   const leave = () => !draft || confirm("저장하지 않은 내용을 버릴까요?");
+  const buys: Purchase[] = draft
+    ? [
+        {
+          bought: draft.bought,
+          price: draft.price,
+          qty: draft.qty,
+          reason: draft.reason,
+        },
+        ...draft.purchases,
+      ]
+    : [];
+  function changeBuys(rows: Purchase[]) {
+    if (draft && rows.length)
+      edit({ ...draft, ...rows[0], purchases: rows.slice(1) });
+  }
   async function save(t: Trade, remove = false) {
     if (
       remove &&
@@ -154,22 +169,27 @@ export function Journal({
     )
       return;
     if (!remove) {
-      if (
-        [t, ...t.sales].some((f) => !(Number(f.price) > 0 && Number(f.qty) > 0))
-      ) {
-        fail("가격과 수량은 0보다 커야 합니다.");
-        return;
-      }
-      if (t.sales.some((x) => x.sold < t.bought)) {
-        fail("매도 시점은 매수 이후여야 합니다.");
-        return;
-      }
-      if (
-        t.sales.reduce((n, x) => n + Number(x.qty), 0) >
-        Number(t.qty) + 1e-8
-      ) {
-        fail("매도 수량이 매수 수량보다 많습니다.");
-        return;
+      const orders = [
+        ...buys.map((b) => ({ stamp: b.bought, buy: true, ...b })),
+        ...t.sales.map((e) => ({ stamp: e.sold, buy: false, ...e })),
+      ].sort((a, b) => a.stamp.localeCompare(b.stamp));
+      let balance = 0n;
+      for (const f of orders) {
+        if (!(Number(f.price) > 0 && Number(f.qty) > 0)) {
+          fail("가격과 수량은 0보다 커야 합니다.");
+          frame.current?.scrollTo(0, 0);
+          return;
+        }
+        const [units, part = ""] = f.qty.split(".");
+        balance += (f.buy ? 1n : -1n) * BigInt(units + part.padEnd(8, "0"));
+        if (balance < 0n) {
+          fail(
+            f.stamp.replace("T", " ") +
+              " 기준 보유 수량보다 많이 매도할 수 없습니다.",
+          );
+          frame.current?.scrollTo(0, 0);
+          return;
+        }
       }
     }
     wait(true);
@@ -184,6 +204,7 @@ export function Journal({
         qty,
         reason,
         review,
+        purchases,
         sales,
       } = t;
       await api("journal", {
@@ -196,6 +217,7 @@ export function Journal({
         qty,
         reason,
         review,
+        purchases,
         sales,
         remove,
       });
@@ -207,6 +229,7 @@ export function Journal({
       await load();
     } catch {
       fail("저장하지 못했습니다. 입력값과 다른 창의 수정 여부를 확인하세요.");
+      frame.current?.scrollTo(0, 0);
       wait(false);
     }
   }
@@ -287,13 +310,45 @@ export function Journal({
                     ))}
                 </select>
               </div>
-              <Fields
-                value={draft}
-                stamp={draft.bought}
-                side="매수"
-                change={(bought) => edit({ ...draft, bought })}
-                update={(f) => edit({ ...draft, ...f })}
-              />
+              {buys.map((x, i) => {
+                const update = (patch: Partial<Purchase>) =>
+                  changeBuys(
+                    buys.map((b, j) => (i === j ? { ...b, ...patch } : b)),
+                  );
+                return (
+                  <div key={i} className="exit">
+                    <div className="row">
+                      <b>매수 {i + 1}</b>
+                      <span className="spacer" />
+                      {buys.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            changeBuys(buys.filter((_, j) => i !== j))
+                          }
+                        >
+                          행 삭제
+                        </button>
+                      )}
+                    </div>
+                    <Fields
+                      value={x}
+                      stamp={x.bought}
+                      side="매수"
+                      change={(bought) => update({ bought })}
+                      update={update}
+                    />
+                  </div>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() =>
+                  changeBuys([...buys, { ...blank, bought: now() }])
+                }
+              >
+                ＋ 매수 추가
+              </button>{" "}
               {draft.sales.map((x, i) => {
                 const update = (p: Partial<Exit>) =>
                   edit({
@@ -323,7 +378,6 @@ export function Journal({
                       value={x}
                       side="매도"
                       stamp={x.sold}
-                      min={draft.bought}
                       change={(sold) => update({ sold })}
                       update={update}
                     />
@@ -400,6 +454,7 @@ export function Journal({
                     note: noteId ?? null,
                     bought: now(),
                     review: "",
+                    purchases: [],
                     sales: [],
                   })
                 }
@@ -416,7 +471,7 @@ export function Journal({
               </b>
             </div>
             <small>
-              수익률은 실현 손익을 매도한 주식의 매입 금액으로 나눈 값입니다.
+              매도 시점의 이동평균 매입 단가로 실현 손익과 수익률을 계산합니다.
               수수료·세금·환율은 제외합니다.
             </small>
             {!filtered.length && (
@@ -431,7 +486,10 @@ export function Journal({
                 <div className="row">
                   <b>{t.symbol}</b>
                   <em>{status(t)}</em>
-                  <small>잔량 {amount(+t.remaining)}주</small>
+                  <small>
+                    잔량 {amount(+t.remaining)}주{" "}
+                    {t.average != null && " · 평단 $" + amount(t.average)}
+                  </small>
                   <span className="spacer" />
                   {t.profit !== null && (
                     <b
@@ -443,17 +501,26 @@ export function Journal({
                     </b>
                   )}
                 </div>
-                {[{ ...t, sold: t.bought }, ...t.sales].map((f, i) => (
-                  <div className="fillRow" key={i}>
-                    <small>
-                      {i ? "매도" : "매수"} · {f.sold.replace("T", " ")}
-                    </small>{" "}
-                    <b>
-                      {amount(+f.qty)}주 × ${amount(+f.price)}
-                    </b>
-                    {f.reason && <div>{f.reason}</div>}
-                  </div>
-                ))}
+                {[
+                  ...[t, ...t.purchases].map((b) => ({
+                    ...b,
+                    sold: b.bought,
+                    side: "매수",
+                  })),
+                  ...t.sales.map((e) => ({ ...e, side: "매도" })),
+                ]
+                  .sort((a, b) => a.sold.localeCompare(b.sold))
+                  .map((f, i) => (
+                    <div className="fillRow" key={i}>
+                      <small>
+                        {f.side} · {f.sold.replace("T", " ")}
+                      </small>{" "}
+                      <b>
+                        {amount(+f.qty)}주 × ${amount(+f.price)}
+                      </b>
+                      {f.reason && <div>{f.reason}</div>}
+                    </div>
+                  ))}
                 {t.review && <p>{t.review}</p>}
                 <div className="row">
                   {t.note && (
@@ -463,7 +530,7 @@ export function Journal({
                   )}
                   <span className="spacer" />
                   <button disabled={busy} onClick={() => start(t)}>
-                    {+t.remaining > 0 ? "매도 · 수정" : "수정"}
+                    {+t.remaining > 0 ? "매수·매도 수정" : "수정"}
                   </button>
                   <button disabled={busy} onClick={() => save(t, true)}>
                     삭제

@@ -35,7 +35,7 @@ def verify():
             # Compare actual edits, manual entries and peer overrides without logging content.
             for table, where in [('edits','true'), ('events',"src='직접 입력'"), ('overrides','true'),
                                  ('watchlists','true'), ('watched','true'), ('notes','true'),
-                                 ('journal','true'), ('exits','true')]:
+                                 ('journal','true'), ('additions','true'), ('exits','true')]:
                 counts.append(f"(SELECT md5(string_agg(t::text,',' ORDER BY t::text)) FROM {table} t WHERE {where})")
             check = 'SELECT ' + ','.join(counts) + ';'
             before = query(check)
