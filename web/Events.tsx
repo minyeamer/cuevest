@@ -26,14 +26,55 @@ export function Events({ s }: { s: string }) {
   const [items, set] = useState<Entry[]>([]),
     [edit, change] = useState<Entry | null>(null),
     [picked, pick] = useState<Entry | null>(null);
-  const load = () => api("events/" + s).then(set);
+  const [type, filter] = useState("");
+  const [revision, refresh] = useState(0);
+  const [error, fail] = useState(false),
+    [loading, pending] = useState(true);
   useEffect(() => {
-    load();
-  }, [s]);
+    let active = true;
+    fail(false);
+    pending(true);
+    set([]);
+    pick(null);
+    api("events/" + s + "?type=" + type)
+      .then((v) => {
+        if (active) set(v);
+      })
+      .catch(() => {
+        if (active) fail(true);
+      })
+      .finally(() => {
+        if (active) pending(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [s, type, revision]);
   return (
     <>
       <h3>이벤트 · 경쟁사 실적</h3>
-      <button onClick={() => change(blank)}>+ 이벤트 등록</button>
+      <div className="row">
+        <select
+          value={type}
+          aria-label="이벤트 유형 필터"
+          onChange={(e) => filter(e.target.value)}
+        >
+          <option value="">전체 이벤트</option>
+          <option value="earnings">자사 실적</option>
+          <option value="peers">경쟁사 실적</option>
+          <option value="sec">자사 SEC 공시</option>
+          <option value="targets">목표가 변경</option>
+          <option value="manual">직접 등록·수정</option>
+        </select>
+        <button onClick={() => change(blank)}>+ 이벤트 등록</button>
+        <small>최근 {items.length}건 · 최대 200건</small>
+      </div>
+      {type === "targets" && (
+        <p>
+          ‘기사’ 표시는 제목이 밝힌 방향입니다. 기존 목표가와 변경 폭은 원문에서
+          확인하세요.
+        </p>
+      )}
       {edit && (
         <form
           key={edit.id}
@@ -43,7 +84,8 @@ export function Events({ s }: { s: string }) {
               await api("events", edit);
               change(null);
               pick(null);
-              load();
+              filter("manual");
+              refresh((v) => v + 1);
             } catch {
               alert("등록된 종목과 링크를 확인하세요.");
             }
@@ -67,6 +109,8 @@ export function Events({ s }: { s: string }) {
               "SEC",
               "목표가 상향",
               "목표가 하향",
+              "목표가 상향 기사",
+              "목표가 하향 기사",
               "뉴스",
             ].map((k) => (
               <option key={k}>{k}</option>
@@ -115,15 +159,22 @@ export function Events({ s }: { s: string }) {
         </form>
       )}
 
-      {!items.length && (
-        <p>
-          표시할 이벤트가 없습니다. 자동 수집 상태를 확인하거나 직접 등록하세요.
-        </p>
+      {loading ? (
+        <p>이벤트를 불러오는 중입니다.</p>
+      ) : error ? (
+        <p>이벤트를 불러오지 못했습니다.</p>
+      ) : (
+        !items.length && (
+          <p>
+            표시할 이벤트가 없습니다. 자동 수집 상태를 확인하거나 직접
+            등록하세요.
+          </p>
+        )
       )}
       {items.map((i) => (
         <article key={i.id}>
           <small>
-            {i.symbol} · {i.kind} · {i.src}
+            {i.symbol} · {i.kind}{i.src !== i.kind && " · " + i.src}
             {(i.copies ?? 0) > 1 ? " (동일 링크 통합)" : ""}
             {i.edited ? " (수정)" : ""} ·{" "}
             {i.stamp

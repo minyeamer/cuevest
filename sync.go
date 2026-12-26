@@ -189,7 +189,7 @@ func init() {
  union select 'SEC Filings',cik from universe where cik<>''
  union select 'SEC Facts',cik from universe where cik<>''
  ) select src,count(*) total,count(*) filter(where status='완료') done,count(*) filter(where status like '실패%') failed from targets left join jobs using(src,item) group by src order by src`)
-		return map[string]any{"keys": keys, "progress": progress, "unmapped": list("select symbol from universe where cik='' order by symbol"), "jobs": list("select * from ((select src,item,status,updated,due from jobs where src<>'Alpaca full' order by updated desc limit 30) union select src,item,status,updated,due from jobs where status like '실패%') a order by updated desc"), "coverage": list("select src,min(day),max(day),count(distinct symbol) symbols from bars group by src")}
+		return map[string]any{"keys": keys, "progress": progress, "unmapped": list("select symbol from universe where cik='' order by symbol"), "jobs": list("select * from ((select src,item,status,updated,due from jobs where src<>'Alpaca full' order by updated desc limit 30) union select src,item,status,updated,due from jobs where status like '실패%') a order by updated desc"), "coverage": list("select src,min(first_day) min,max(last_day) max,count(*) symbols from (select src,symbol,min(day) first_day,max(day) last_day from bars group by src,symbol) a group by src order by src")}
 	})
 	api("POST /api/retry", func(*http.Request) any {
 		exec("update jobs set due=now() where status like '실패%'")

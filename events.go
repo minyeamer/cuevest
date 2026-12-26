@@ -121,6 +121,22 @@ func init() {
 		return true
 	})
 	api("GET /api/events/{s}", func(r *http.Request) any {
-		return list(`select * from event_feed where symbol=$1 or symbol in(select peer from peers where symbol=$1) and (kind like '실적%' or title like '실적 관련%') or symbol in(select b.symbol from stocks a join stocks b using(cik) where a.symbol=$1 and a.cik<>'') order by stamp desc nulls first,id desc limit 200`, r.PathValue("s"))
+		return list(`with self as (
+ select $1::text as symbol union
+ select b.symbol from stocks a join stocks b using(cik) where a.symbol=$1 and a.cik<>''
+ ), relevant as (
+ select f.*,f.symbol not in(select symbol from self) competitor,
+ (kind like '실적%' or title like '실적 관련%') earnings
+ from event_feed f where f.symbol=any(array(select symbol from self union select peer from peers where symbol=$1))
+ )
+ select * from relevant where (not competitor or earnings) and
+ case $2::text
+ when 'earnings' then earnings and not competitor
+ when 'peers' then competitor
+ when 'sec' then kind='SEC' and not competitor
+ when 'targets' then kind like '목표가%'
+ when 'manual' then edited or src='직접 입력'
+ else true end
+ order by stamp desc nulls first,id desc limit 200`, r.PathValue("s"), r.URL.Query().Get("type"))
 	})
 }

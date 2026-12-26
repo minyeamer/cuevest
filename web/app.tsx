@@ -370,7 +370,9 @@ function App() {
                     </td>
                     <td>
                       {fmt(s.c)}
-                      <small>{s.day}</small>
+                      <small title={s.day}>
+                        {s.src} {s.day?.slice(5)}
+                      </small>
                     </td>
                     <td
                       className={
