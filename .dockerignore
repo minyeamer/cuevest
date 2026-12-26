@@ -1,6 +1,21 @@
-.git
-.env*
-node_modules
-dist
-*.dump
-cuevest
+# Build context allowlist
+**
+!Dockerfile
+!go.mod
+!go.sum
+!*.go
+!stocks.json
+!sql/
+!sql/*.sql
+!package.json
+!package-lock.json
+!tsconfig.json
+!web/
+!web/*.tsx
+!web/*.css
+!web/index.html
+**/.env*
+**/*.local
+**/*.key
+**/*.pem
+docs/draft/
