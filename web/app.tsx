@@ -1,3 +1,4 @@
+import { ThemePicker } from "./ThemePicker";
 import { Status } from "./Status";
 import { Events } from "./Events";
 import { Finance } from "./Finance";
@@ -65,7 +66,8 @@ function Chart({
     max = Math.max(...bars.map((b) => Math.max(b.h, b.ma))),
     y = (p: number) => h - 3 - ((h - 6) * (p - min)) / (max - min || 1),
     x = (i: number) => d * (i + 0.5);
-  const color = bars.at(-1)!.c >= bars[0].c ? "#db454c" : "#306fdb";
+  const trendPoints = bars.map((b, i) => x(i) + "," + y(b.ma)).join(" ");
+  const color = bars.at(-1)!.c >= bars[0].c ? "var(--up)" : "var(--down)";
   return (
     <svg
       viewBox={`0 0 ${w} ${h}`}
@@ -74,17 +76,19 @@ function Chart({
     >
       {mode === "캔들" ? (
         bars.map((b, i) => (
-          <g key={b.day} stroke={b.c >= b.o ? "#df5158" : "#306fdb"}>
+          <g key={b.day} stroke={b.c >= b.o ? "var(--up)" : "var(--down)"}>
             <title>
               {b.day} O {b.o} H {b.h} L {b.l} C {b.c} V {b.v}
             </title>
             <path d={`M${x(i)} ${y(b.h)}V${y(b.l)}`} />
             <path
-              strokeWidth={Math.max(1, d * 0.7)}
+              strokeWidth={Math.min(large ? 24 : 7, Math.max(1, d * 0.7))}
               d={`M${x(i)} ${y(b.o)}V${y(b.c) + 0.35}`}
             />
           </g>
         ))
+      ) : bars.length === 1 ? (
+        <circle cx={x(0)} cy={y(bars[0].c)} r="2.5" fill={color} />
       ) : (
         <polyline
           fill="none"
@@ -94,12 +98,18 @@ function Chart({
         />
       )}
       {(mode === "추세선" || large) && (
-        <polyline
-          stroke="#a67ae1"
-          strokeWidth="1.6"
-          fill="none"
-          points={bars.map((b, i) => x(i) + "," + y(b.ma)).join(" ")}
-        />
+        <g fill="none" pointerEvents="none">
+          <polyline
+            stroke="var(--inset)"
+            strokeWidth="4"
+            points={trendPoints}
+          />
+          <polyline
+            stroke="var(--trend)"
+            strokeWidth="2"
+            points={trendPoints}
+          />
+        </g>
       )}
     </svg>
   );
@@ -153,8 +163,8 @@ function Detail({ s, reload }: { s: Stock; reload: () => void }) {
       </div>
       <small>
         {bars.slice(-count)[0]?.day}　
-        {bars.length ? "~ " + bars.at(-1)?.day : ""}　·　보라색 선은 20일
-        이동평균
+        {bars.length ? "~ " + bars.at(-1)?.day : ""}
+        {bars.length > 1 && " · 보라색 선은 최근 최대 20거래일 평균"}
       </small>
       <h3>주요 경쟁사</h3>
       <div className="row">
@@ -251,6 +261,7 @@ function App() {
           <span className="nav">종목 탐색</span>
           <span className="spacer" />
           <small>●　LOCAL</small>
+          <ThemePicker />
           <Status />
         </div>
       </header>
@@ -344,11 +355,11 @@ function App() {
                   <tr key={s.symbol} onClick={() => open(s.symbol)}>
                     <td>
                       <b>{s.symbol}</b>
-                      <small>{s.name}</small>
+                      <small title={s.name}>{s.name}</small>
                     </td>
                     <td>
                       {s.sector}
-                      <small>{s.industry}</small>
+                      <small title={s.industry}>{s.industry}</small>
                     </td>
                     <td>
                       {s.indices
@@ -361,8 +372,14 @@ function App() {
                       {fmt(s.c)}
                       <small>{s.day}</small>
                     </td>
-                    <td className={(s.change ?? 0) > 0 ? "up" : "down"}>
-                      {s.change == null ? "—" : fmt(s.change) + "%"}
+                    <td
+                      className={
+                        !s.change ? "muted" : s.change > 0 ? "up" : "down"
+                      }
+                    >
+                      {s.change == null
+                        ? "—"
+                        : (s.change > 0 ? "+" : "") + fmt(s.change) + "%"}
                     </td>
                     <td>{fmt(s.v)}</td>
                     <td>

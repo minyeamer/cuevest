@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "build": "tsc --noEmit && esbuild web/app.tsx --bundle --minify --outfile=dist/app.js && cp web/index.html dist/"
+    "build": "tsc --noEmit && esbuild web/app.tsx web/theme.ts --bundle --minify --outdir=dist && cp web/index.html dist/"
   },
   "dependencies": {
     "react": "19.2.8",

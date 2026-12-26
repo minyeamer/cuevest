@@ -1,6 +1,6 @@
 # 무료 수집 경로 검증
 
-2026-12-26 로컬 네트워크에서 공개 URL을 요청했다. 인증 키가 없어 유료·로그인 데이터의 실제 범위와 장기 저장 권한은 미확인이다. 개인 저장 조건을 확인한 뒤에만 해당 키를 설정한다. 계좌 개설은 필요하지 않다.
+2026-12-26 로컬 네트워크에서 공개 URL을 요청했다. 최초 무인증 응답과 이후 인증 결과를 구분한다. 전체 과거 범위와 장기 저장 권한은 미확인이다. 개인 저장 조건을 확인한 뒤에만 해당 키를 설정한다. 계좌 개설은 필요하지 않다.
 
 |경로|관찰과 사용 기준|
 |---|---|
@@ -17,4 +17,4 @@
 
 세 공개 구성표의 실제 갱신을 확인했다. S&P 500은 초기 HTTP 403 이후 앱 식별 헤더를 적용하고 재시도해 성공했다. 원본 표의 날짜 차이, 지수 변경 공지와의 시차, 외부 티커의 수동 분류 오류가 있을 수 있다. stocks.json은 초기 관측본이다. S&P 회사명과 업종의 출처는 [Wikipedia 기여자](https://en.wikipedia.org/wiki/List_of_S%26P_500_companies)이며 [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/)에 따라 일부 열을 추출해 JSON으로 변환했다. 주식 클래스 구분을 유지한다.
 
-실제 개인 키 없이 시세·공시·뉴스 수집기의 인증 이후 동작은 검증하지 못했다. 테스트 데이터는 전용 PostgreSQL에만 넣어 확인했다. 현재 공개 표의 관측일을 기록하며 발표된 편입 효력일과 과거 티커 변동의 자동 대조는 지원하지 않는다. Massive를 설정하면 비조정 일봉과 [분할](https://massive.com/docs/rest/stocks/corporate-actions/splits)·[배당](https://massive.com/docs/rest/stocks/corporate-actions/dividends) 내역도 별도 보관한다. 월별 조회가 25페이지를 초과하면 불완전한 구간으로 표시한다. 분할 직후에는 기존 분할조정 일봉의 갱신이 끝날 때까지 시계열 비교에 주의한다.
+실제 연결 후 Massive 조정·비조정 일봉, Finnhub 뉴스, SEC 공시·재무 수집을 확인했다. Alpaca SIP는 미검증이다. 테스트 데이터는 전용 PostgreSQL에만 넣어 확인했다. 현재 공개 표의 관측일을 기록하며 발표된 편입 효력일과 과거 티커 변동의 자동 대조는 지원하지 않는다. Massive를 설정하면 비조정 일봉과 [분할](https://massive.com/docs/rest/stocks/corporate-actions/splits)·[배당](https://massive.com/docs/rest/stocks/corporate-actions/dividends) 내역도 별도 보관한다. 월별 조회가 25페이지를 초과하면 불완전한 구간으로 표시한다. 분할 직후에는 기존 분할조정 일봉의 갱신이 끝날 때까지 시계열 비교에 주의한다.

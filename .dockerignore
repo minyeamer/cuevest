@@ -12,6 +12,7 @@
 !tsconfig.json
 !web/
 !web/*.tsx
+!web/*.ts
 !web/*.css
 !web/index.html
 **/.env*

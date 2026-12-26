@@ -42,7 +42,10 @@ export function Status() {
             <h3>데이터 연결</h3>
             {Object.entries(v?.keys ?? {}).map(([k, value]) => (
               <article key={k}>
-                {k}　<em>{value ? "설정됨" : "미설정"}</em>
+                {k}　
+                <em className={value ? "ok" : ""}>
+                  {value ? "설정됨" : "미설정"}
+                </em>
               </article>
             ))}
             <p>
@@ -72,7 +75,9 @@ export function Status() {
                 <b>
                   {j.src} · {j.item}
                 </b>
-                　{j.status}
+                <em className={j.status === "완료" ? "ok" : "failed"}>
+                  {j.status}
+                </em>
                 <br />
                 <small>
                   실행 {new Date(j.updated).toLocaleString()} · 다음 예정{" "}
