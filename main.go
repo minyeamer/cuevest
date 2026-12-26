@@ -88,6 +88,7 @@ func main() {
 	for _, start := range starters {
 		start()
 	}
+	startSync()
 	api("GET /api/health", func(*http.Request) any { return scalar("select 'ok'") })
 	static, e := fs.Sub(files, "dist")
 	check(e)

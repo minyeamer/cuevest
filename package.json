@@ -1,1 +1,16 @@
-{"private":true,"scripts":{"build":"tsc --noEmit && esbuild web/app.tsx --bundle --minify --outfile=dist/app.js && cp web/index.html dist/"},"dependencies":{"react":"19.2.8","react-dom":"19.2.8"},"devDependencies":{"esbuild":"0.28.2","typescript":"5.9.3","@types/react":"19.2.18","@types/react-dom":"19.2.7"}}
+{
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit && esbuild web/app.tsx --bundle --minify --outfile=dist/app.js && cp web/index.html dist/"
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7"
+  }
+}

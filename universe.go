@@ -81,6 +81,7 @@ func applyIndex(k string, rows []Stock) {
 	run := func(q string, a ...any) { _, e := tx.Exec(q, a...); check(e) }
 	run(`create temporary table incoming on commit drop as select * from jsonb_to_recordset($1) as r("Symbol" text,"Name" text,"Sector" text,"Industry" text,"CIK" text)`, string(b))
 	run(`insert into stocks select "Symbol","Name","Sector","Industry","CIK" from incoming on conflict(symbol) do update set name=excluded.name,sector=excluded.sector,industry=excluded.industry,cik=excluded.cik where excluded.cik<>'' or stocks.sector=''`)
+	run(`insert into aliases(symbol,cik) select "Symbol","CIK" from incoming i where "CIK"<>'' and not exists(select from aliases where symbol=i."Symbol" and cik=i."CIK")`)
 	res, e := tx.Exec(`update membership set ended=now() where idx=$1 and ended is null and symbol not in(select "Symbol" from incoming)`, k)
 	check(e)
 	n, e := res.RowsAffected()

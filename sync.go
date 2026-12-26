@@ -95,7 +95,7 @@ func days(now time.Time) []string {
 	}
 	var out []string
 	for end := now.AddDate(-2, 0, 0); d.After(end); d = d.AddDate(0, 0, -1) {
-		if d.Weekday() != 0 && d.Weekday() != 6 {
+		if tradingDay(d) {
 			out = append(out, d.Format(time.DateOnly))
 		}
 	}
@@ -134,24 +134,25 @@ func syncAll() {
 		}
 	}
 }
-func init() {
-	starters = append(starters, func() {
-		go func() {
-			for {
-				syncAll()
-				select {
-				case <-wake:
-				case <-time.After(time.Minute):
-				}
+func startSync() {
+	go func() {
+		for {
+			syncAll()
+			select {
+			case <-wake:
+			case <-time.After(time.Minute):
 			}
-		}()
-	})
+		}
+	}()
+}
+func init() {
 	api("GET /api/status", func(*http.Request) any {
 		keys := map[string]bool{}
 		for _, k := range []string{"MASSIVE_KEY", "SEC_AGENT", "FINNHUB_KEY", "ALPACA_KEY"} {
 			keys[k] = os.Getenv(k) != ""
 		}
-		return map[string]any{"keys": keys, "jobs": list("select src,item,status,updated,due from jobs order by updated desc limit 30"), "coverage": list("select src,min(day),max(day),count(distinct symbol) symbols from bars group by src")}
+		keys["ALPACA_KEY"] = keys["ALPACA_KEY"] && os.Getenv("ALPACA_SECRET") != ""
+		return map[string]any{"keys": keys, "jobs": list("select * from ((select src,item,status,updated,due from jobs order by updated desc limit 30) union select src,item,status,updated,due from jobs where status like '실패%') a order by updated desc"), "coverage": list("select src,min(day),max(day),count(distinct symbol) symbols from bars group by src")}
 	})
 	api("POST /api/retry", func(*http.Request) any {
 		exec("update jobs set due=now() where status like '실패%'")

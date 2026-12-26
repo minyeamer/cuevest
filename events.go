@@ -85,7 +85,7 @@ func classify(title string) string {
 }
 func news(s string) {
 	now := time.Now().In(ny)
-	from := scalar(`select coalesce((select max(updated)::date-2 from jobs where src='Finnhub' and item=$1 and status='완료'),current_date-365)::text`, s)
+	from := scalar(`select greatest(current_date-365,coalesce((select max(stamp)::date-2 from events where src='Finnhub' and symbol=$1),current_date-365))::text`, s)
 	var rows []struct {
 		ID, Datetime  int64
 		Headline, URL string
@@ -122,6 +122,6 @@ func init() {
 		return true
 	})
 	api("GET /api/events/{s}", func(r *http.Request) any {
-		return list(`select * from timeline where symbol=$1 or symbol in(select peer from peers where symbol=$1) and (kind like '실적%' or title like '실적 관련%') or symbol in(select b.symbol from stocks a join stocks b using(cik) where a.symbol=$1 and a.cik<>'') order by stamp desc nulls last,id desc limit 200`, r.PathValue("s"))
+		return list(`select * from event_feed where symbol=$1 or symbol in(select peer from peers where symbol=$1) and (kind like '실적%' or title like '실적 관련%') or symbol in(select b.symbol from stocks a join stocks b using(cik) where a.symbol=$1 and a.cik<>'') order by stamp desc nulls first,id desc limit 200`, r.PathValue("s"))
 	})
 }

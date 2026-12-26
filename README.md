@@ -1,0 +1,64 @@
+# Cuevest
+
+미국 주식 스윙 투자 후보를 일봉과 기업 이벤트로 살펴보는 로컬 도구다. 주문과 사용자 계정 기능은 없다.
+
+## 실행
+
+Docker Desktop을 켜고 이 폴더에서 실행한다.
+
+```sh
+docker compose up -d --build
+docker compose ps
+```
+
+[종목 탐색](http://localhost:5760)을 연다. 종료할 때는 `docker compose stop`, 재시작할 때는 `docker compose start`를 쓴다. 소스 변경 시 다시 빌드한다. PostgreSQL은 전용 볼륨에 남는다. 볼륨 삭제 옵션은 사용하지 않는다.
+
+## 외부 데이터 연결
+
+기본 상태에서 세 지수의 공개 구성표를 갱신한다. 무료 제공처의 개인용 저장 조건과 권한을 확인한 다음 [.env.example](.env.example)을 같은 폴더의 .env로 복사해 필요한 항목만 입력한다. 기존 .env 파일이 있다면 직접 수정한다. 키는 채팅이나 Git에 남기지 않는다.
+
+|항목|용도|
+|---|---|
+|[MASSIVE_KEY](https://massive.com/pricing)|미국 주식 일봉. Stocks Basic의 2년 범위를 최근 완료일에서 과거 방향으로 수집한다.|
+|[ALPACA_KEY 및 ALPACA_SECRET](https://docs.alpaca.markets/docs/market-data-faq)|선택 사항. 과거 SIP 권한이 있는 경우 1970년부터 제공 가능한 범위를 페이지 조회한다. 권한 오류 시 IEX로 대체하지 않는다.|
+|[SEC_AGENT](https://www.sec.gov/about/developer-resources)|SEC 요청의 User-Agent로 사용할 앱 이름, 실제 이름과 연락 가능한 이메일. SEC에 전송된다.|
+|[FINNHUB_KEY](https://finnhub.io/pricing)|회사별 뉴스. 최초 최대 365일을 요청한다. 공급자가 반환하는 기사 수와 무료 이력에는 제한이 있다.|
+
+설정 변경 후 `docker compose up -d`로 반영한다. 오른쪽 위 **수집 상태**에서 실제 성공 여부, 보유 날짜, 재시도 예정 시각을 확인한다. API 키가 없어도 지수 탐색, 경쟁사 편집과 직접 이벤트 등록이 가능하다. 키가 없을 때 시세나 실적을 생성하지 않는다.
+
+## 화면 사용
+
+1. 티커나 기업명, 세부 업종으로 검색하고 지수와 섹터를 선택한다. 거래량·등락률 헤더를 누르면 큰 값부터 정렬한다. 최근 90거래일 차트 종류를 바꿀 수 있다.
+2. 행을 누르면 주식 클래스별 상세 화면이 열린다. 경쟁사는 같은 세부 업종에서 가져오며 개별 기업마다 추가·제외한다. 추가한 외부 티커는 별도 업종·CIK 정보가 없으면 SEC 수집에서 빠진다.
+3. 이벤트를 등록할 때 컴퓨터 현지 시각을 입력한다. 시각을 모르면 비운다. 기사 게시와 SEC 접수 시각은 실제 발표와 다를 수 있다. 수정 시 원본을 유지하며 같은 종목과 동일한 원문 URL의 이벤트는 한 건으로 묶는다. 최근 이벤트 최대 200개를 표시한다.
+4. 수익률 버튼을 누르면 선택한 종목의 두 진입 기준과 시장·섹터·경쟁사 비교가 열린다. 가격을 확보하지 못한 값은 대시로 표시한다. [계산 기준](docs/metrics.md)과 [데이터 검증 기록](docs/sources.md)을 함께 확인한다.
+
+## 운영과 복구
+
+Go 프로세스가 시작 시와 각 순회 종료 1분 후 작업 기한을 검사한다. 지수는 하루, SEC는 기업별 하루, 뉴스는 종목별 12시간, Alpaca는 종목별 18시간 간격이다. 실제 완료 시간은 실행 시간과 요청량에 달려 있다. Massive는 순회당 최대 4일을 13초 간격으로 처리한다. 종목·일자·출처 키로 중복을 방지한다. 재시작하면 완료하지 못한 작업을 다시 실행한다. 중단 중 제공 기간이 지난 뉴스는 복원되지 않을 수 있다.
+
+백업과 복구 연습은 아래처럼 별도 DB를 사용한다. 복구 대상 이름은 기존에 없는 이름을 선택한다.
+
+```sh
+docker compose exec -T db pg_dump -U cuevest -Fc cuevest > cuevest-backup.dump
+docker compose exec -T db createdb -U cuevest cuevest_restore
+docker compose exec -T db pg_restore --exit-on-error -U cuevest -d cuevest_restore < cuevest-backup.dump
+docker compose exec -T db psql -U cuevest -d cuevest_restore -c 'select count(*) from universe'
+```
+
+복구본으로 전환하려면 앱을 중지하고 compose.yaml의 앱 DATABASE_URL 마지막 DB 이름을 cuevest_restore로 변경한 뒤 앱을 다시 기동한다. 덤프에는 개인 편집 내용이 포함된다. 별도 안전한 위치에 보관한다.
+
+접속은 127.0.0.1:5760과 localhost:5760만 허용한다. DB 포트는 호스트에 공개하지 않는다. 로그인 없는 개인용이므로 인터넷 포트 포워딩을 하지 않는다. 원격 접속이 필요하면 인증된 사설망에서 SSH 로컬 포워딩으로 같은 주소를 사용한다. 공유 컴퓨터에서는 로컬 사용자도 접근할 수 있다.
+
+## 개발
+
+Go 1.26, Node 24 이상에서 다음 순서로 실행한다. 정적 파일을 Go 바이너리에 포함하므로 프론트엔드를 먼저 빌드한다.
+
+```sh
+npm ci
+npm run build
+go test ./...
+go vet ./...
+```
+
+별도 빈 PostgreSQL에 대한 연결 문자열을 CUEVEST_TEST_DATABASE에 지정하면 통합 테스트가 실행된다. 운영 DB를 사용하지 않는다. 마이그레이션은 sql/에 새 번호 파일로 추가한다.

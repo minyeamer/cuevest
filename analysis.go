@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"net/http"
 	"strconv"
 	"time"
@@ -49,8 +48,7 @@ func init() {
 		}
 		var stamp time.Time
 		check(db.QueryRow("select stamp from timeline where id=$1", r.PathValue("id")).Scan(&stamp))
-		var dates []string
-		check(json.Unmarshal([]byte(scalar(`select coalesce(json_agg(day order by day),'[]') from prices where symbol='SPY' and day>=($1::timestamptz at time zone 'America/New_York')::date-14`, stamp)), &dates))
+		dates := sessions(stamp, n)
 		w := window(stamp, n, dates)
 		result := map[string]any{"dates": w}
 		if w.Same != "" && w.Before != "" {

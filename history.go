@@ -4,20 +4,24 @@ import (
 	"encoding/json"
 	"net/url"
 	"os"
-	"strings"
+
 	"time"
 )
 
 // Keep each provider separate. Use one series per symbol to avoid a splice across split bases.
 func history(symbol, key, secret string) {
-	args := url.Values{"timeframe": {"1Day"}, "feed": {"sip"}, "adjustment": {"split"}, "start": {"1970-01-01"}, "end": {time.Now().In(ny).AddDate(0, 0, -1).Format(time.DateOnly)}, "limit": {"10000"}, "sort": {"desc"}}
+	args := url.Values{"timeframe": {"1Day"}, "feed": {"sip"}, "adjustment": {"split"}, "start": {"1970-01-01"}, "end": {time.Now().Add(-20 * time.Minute).UTC().Format(time.RFC3339)}, "limit": {"10000"}, "sort": {"desc"}}
+	now := time.Now().In(ny)
+	if now.Hour() < 20 {
+		args.Set("end", time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, ny).Add(-time.Second).UTC().Format(time.RFC3339))
+	}
 	var all []json.RawMessage
 	for {
 		var data struct {
 			Bars []json.RawMessage
 			Next string `json:"next_page_token"`
 		}
-		get("https://data.alpaca.markets/v2/stocks/"+strings.ReplaceAll(symbol, ".", "-")+"/bars?"+args.Encode(), map[string]string{"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret}, &data)
+		get("https://data.alpaca.markets/v2/stocks/"+symbol+"/bars?"+args.Encode(), map[string]string{"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret}, &data)
 		all = append(all, data.Bars...)
 		if data.Next == "" {
 			break
