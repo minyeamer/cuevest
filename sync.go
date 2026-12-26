@@ -12,8 +12,7 @@ import (
 
 var ny, _ = time.LoadLocation("America/New_York")
 var client = http.Client{Timeout: 25 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-var wake = make(chan bool, 1)
-var extra []func()
+var workers []chan struct{}
 
 func fetch(address string, headers map[string]string, consume func(io.Reader)) {
 	req, e := http.NewRequest("GET", address, nil)
@@ -115,26 +114,22 @@ func days(now time.Time) []string {
 	}
 	return out
 }
-func syncAll() {
-	defer func() {
-		if recover() != nil {
-			log.Print("sync interrupted")
-		}
-	}()
+func syncIndexes() {
 	for k, u := range urls {
 		if due("Index", k) {
 			job("Index", k, 24*time.Hour, func() { fetch(u, nil, func(r io.Reader) { applyIndex(k, parseIndex(k, r)) }) })
 		}
 	}
-	for _, fn := range extra {
-		fn()
-	}
+}
+func syncMassive() {
 	if key := os.Getenv("MASSIVE_KEY"); key != "" {
+		var scheduled map[string]bool
+		check(json.Unmarshal([]byte(scalar("select coalesce(json_object_agg(src||item,true),'{}') from jobs where src in ('Massive','Massive Raw') and due>now()")), &scheduled))
 		n := 0
 	outer:
 		for i, d := range days(time.Now()) {
 			for _, source := range []string{"Massive", "Massive Raw"} {
-				if !due(source, d) {
+				if scheduled[source+d] {
 					continue
 				}
 				ttl := 30 * 24 * time.Hour
@@ -152,16 +147,34 @@ func syncAll() {
 		actionBatch(key)
 	}
 }
-func startSync() {
+
+// Each provider has one loop. Retries wake that loop without overlapping a running batch.
+func schedule(name string, delay time.Duration, run func()) {
+	wake := make(chan struct{}, 1)
+	workers = append(workers, wake)
 	go func() {
 		for {
-			syncAll()
+			func() {
+				defer func() {
+					if recover() != nil {
+						log.Print(name, " sync interrupted")
+					}
+				}()
+				run()
+			}()
 			select {
 			case <-wake:
-			case <-time.After(time.Minute):
+			case <-time.After(delay):
 			}
 		}
 	}()
+}
+func startSync() {
+	schedule("index", time.Minute, syncIndexes)
+	schedule("Massive", 10*time.Second, syncMassive)
+	schedule("SEC", 2*time.Second, func() { syncIdentifiers(); secBatch("SEC Filings", filings); secBatch("SEC Facts", facts) })
+	schedule("Finnhub", 3*time.Second, syncNews)
+	schedule("Alpaca", time.Second, syncHistory)
 }
 func init() {
 	api("GET /api/status", func(*http.Request) any {
@@ -170,13 +183,21 @@ func init() {
 			keys[k] = os.Getenv(k) != ""
 		}
 		keys["ALPACA_KEY"] = keys["ALPACA_KEY"] && os.Getenv("ALPACA_SECRET") != ""
-		return map[string]any{"keys": keys, "jobs": list("select * from ((select src,item,status,updated,due from jobs order by updated desc limit 30) union select src,item,status,updated,due from jobs where status like '실패%') a order by updated desc"), "coverage": list("select src,min(day),max(day),count(distinct symbol) symbols from bars group by src")}
+		progress := list(`with targets as (
+ select 'Alpaca' src,symbol item from universe union select 'Alpaca','SPY'
+ union select 'Finnhub',symbol from universe
+ union select 'SEC Filings',cik from universe where cik<>''
+ union select 'SEC Facts',cik from universe where cik<>''
+ ) select src,count(*) total,count(*) filter(where status='완료') done,count(*) filter(where status like '실패%') failed from targets left join jobs using(src,item) group by src order by src`)
+		return map[string]any{"keys": keys, "progress": progress, "unmapped": list("select symbol from universe where cik='' order by symbol"), "jobs": list("select * from ((select src,item,status,updated,due from jobs where src<>'Alpaca full' order by updated desc limit 30) union select src,item,status,updated,due from jobs where status like '실패%') a order by updated desc"), "coverage": list("select src,min(day),max(day),count(distinct symbol) symbols from bars group by src")}
 	})
 	api("POST /api/retry", func(*http.Request) any {
 		exec("update jobs set due=now() where status like '실패%'")
-		select {
-		case wake <- true:
-		default:
+		for _, wake := range workers {
+			select {
+			case wake <- struct{}{}:
+			default:
+			}
 		}
 		return true
 	})

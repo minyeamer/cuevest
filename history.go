@@ -2,9 +2,10 @@ package main
 
 import (
 	"encoding/json"
+	"log"
 	"net/url"
 	"os"
-
+	"sync"
 	"time"
 )
 
@@ -15,12 +16,21 @@ func history(symbol, key, secret string) {
 	if now.Hour() < 20 {
 		args.Set("end", time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, ny).Add(-time.Second).UTC().Format(time.RFC3339))
 	}
+	// Refresh a short overlap. Periodically re-read the full history for adjustments.
+	var last string
+	check(db.QueryRow("select coalesce(max(day)::text,'') from bars where symbol=$1 and src='Alpaca'", symbol).Scan(&last))
+	if last != "" && !due("Alpaca full", symbol) {
+		day, e := time.Parse(time.DateOnly, last)
+		check(e)
+		args.Set("start", day.AddDate(0, 0, -10).Format(time.DateOnly))
+	}
 	var all []json.RawMessage
 	for {
 		var data struct {
 			Bars []json.RawMessage
 			Next string `json:"next_page_token"`
 		}
+		<-alpacaRate.C
 		get("https://data.alpaca.markets/v2/stocks/"+symbol+"/bars?"+args.Encode(), map[string]string{"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret}, &data)
 		all = append(all, data.Bars...)
 		if data.Next == "" {
@@ -36,6 +46,9 @@ func history(symbol, key, secret string) {
 	check(e)
 	exec(`insert into bars select $1,(t at time zone 'America/New_York')::date,'Alpaca',o,h,l,c,v from jsonb_to_recordset($2) as a(t timestamptz,o float8,h float8,l float8,c float8,v float8)
  on conflict(symbol,day,src) do update set o=excluded.o,h=excluded.h,l=excluded.l,c=excluded.c,v=excluded.v`, symbol, string(b))
+	if args.Get("start") == "1970-01-01" {
+		exec(`insert into jobs values('Alpaca full',$1,'완료',now(),now()+interval '7 days') on conflict(src,item) do update set updated=now(),due=excluded.due,status=excluded.status`, symbol)
+	}
 }
 func pending(src string, n int) []string {
 	var out []string
@@ -43,17 +56,30 @@ func pending(src string, n int) []string {
 	return out
 }
 func listSymbols(src string, n int) []byte {
-	return []byte(scalar(`select coalesce(json_agg(symbol),'[]') from (select u.symbol from (select symbol from universe union select 'SPY') u left join jobs j on j.src=$1 and j.item=u.symbol where j.due is null or j.due<=now() order by (u.symbol='SPY') desc,j.updated nulls first,u.symbol limit $2) a`, src, n))
+	return []byte(scalar(`select coalesce(json_agg(symbol),'[]') from (select u.symbol from (select symbol from universe union select 'SPY' where $1='Alpaca') u left join jobs j on j.src=$1 and j.item=u.symbol where j.due is null or j.due<=now() order by (u.symbol='SPY') desc,j.updated nulls first,u.symbol limit $2) a`, src, n))
 }
-func init() {
-	extra = append(extra, func() {
-		key, secret := os.Getenv("ALPACA_KEY"), os.Getenv("ALPACA_SECRET")
-		if key == "" || secret == "" {
-			return
-		}
-		for _, s := range pending("Alpaca", 10) {
+
+// Share the request budget across symbols and pagination.
+var alpacaRate = time.NewTicker(450 * time.Millisecond)
+
+func syncHistory() {
+	key, secret := os.Getenv("ALPACA_KEY"), os.Getenv("ALPACA_SECRET")
+	if key == "" || secret == "" {
+		return
+	}
+	var wg sync.WaitGroup
+	slots := make(chan struct{}, 4)
+	for _, s := range pending("Alpaca", 24) {
+		slots <- struct{}{}
+		wg.Go(func() {
+			defer func() {
+				<-slots
+				if recover() != nil {
+					log.Print("Alpaca job interrupted")
+				}
+			}()
 			job("Alpaca", s, 18*time.Hour, func() { history(s, key, secret) })
-			time.Sleep(500 * time.Millisecond)
-		}
-	})
+		})
+	}
+	wg.Wait()
 }

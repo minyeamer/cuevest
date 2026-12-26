@@ -66,7 +66,7 @@ func secBatch(src string, fn func(string)) {
 	}
 }
 func init() {
-	extra = append(extra, func() { secBatch("SEC Facts", facts) })
+
 	api("GET /api/finance/{s}", func(r *http.Request) any {
 		s := r.PathValue("s")
 		return map[string]any{

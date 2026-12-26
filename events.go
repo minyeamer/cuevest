@@ -103,18 +103,17 @@ func news(s string) {
 		event(Event{0, s, classify(n.Headline), n.Headline, n.URL, t}, "Finnhub", fmt.Sprint(n.ID))
 	}
 }
-func init() {
-	extra = append(extra, func() {
-		secBatch("SEC Filings", filings)
-		if os.Getenv("FINNHUB_KEY") != "" {
-			for _, s := range pending("Finnhub", 10) {
-				if s != "SPY" {
-					job("Finnhub", s, 12*time.Hour, func() { news(s) })
-					time.Sleep(1100 * time.Millisecond)
-				}
+func syncNews() {
+	if os.Getenv("FINNHUB_KEY") != "" {
+		for _, s := range pending("Finnhub", 10) {
+			if s != "SPY" {
+				job("Finnhub", s, 12*time.Hour, func() { news(s) })
+				time.Sleep(1100 * time.Millisecond)
 			}
 		}
-	})
+	}
+}
+func init() {
 	api("POST /api/events", func(r *http.Request) any {
 		var e Event
 		body(r, &e)

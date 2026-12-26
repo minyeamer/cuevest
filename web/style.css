@@ -422,3 +422,9 @@ main .down {
     max-width: 135px;
   }
 }
+
+progress {
+  width: 100%;
+  height: 9px;
+  accent-color: var(--accent);
+}

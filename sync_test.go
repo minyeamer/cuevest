@@ -24,3 +24,10 @@ func TestGroupedBarTickerAndTimestamp(t *testing.T) {
 		t.Fatal(bar, err)
 	}
 }
+
+func TestTickerMapping(t *testing.T) {
+	m := tickerMap(map[string]issuer{"a": {Ticker: "BRK-B", CIK: 1}, "b": {Ticker: "DUP", CIK: 2}, "c": {Ticker: "DUP", CIK: 3}, "d": {Ticker: "DUP", CIK: 4}})
+	if m["BRK.B"].CIK != 1 || m["DUP"].CIK != 0 {
+		t.Fatal(m)
+	}
+}

@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { api } from "./app";
 type StatusData = {
   keys: Record<string, boolean>;
+  progress: { src: string; total: number; done: number; failed: number }[];
+  unmapped: { symbol: string }[];
   jobs: {
     src: string;
     item: string;
@@ -52,6 +54,28 @@ export function Status() {
               로컬 .env에 시세 키와 SEC 연락처 등을 설정한 뒤 Docker Compose를
               다시 실행하세요. 키 설정 여부와 실제 수집 결과는 다를 수 있습니다.
             </p>
+            <h3>대상별 수집 진행률</h3>
+            {v?.progress.map(({ src, total, done, failed }) => (
+              <article key={src}>
+                <div className="row">
+                  <b>{src}</b>
+                  <span className="spacer" />
+                  {done} / {total} {src.startsWith("SEC") ? "기업" : "종목"}
+                  {failed > 0 && <em className="failed">실패 {failed}</em>}
+                </div>
+                <progress value={done} max={total} aria-label={src} />
+              </article>
+            ))}
+            <small>
+              최근 요청이 성공한 대상 기준입니다. Alpaca에는 비교용 SPY가
+              포함됩니다.
+            </small>
+            {!!v?.unmapped.length && (
+              <p>
+                SEC 기업 번호 미확인 ·{" "}
+                {v.unmapped.map((x) => x.symbol).join(", ")}
+              </p>
+            )}
             <h3>일봉 보유 구간</h3>
             {v?.coverage.length
               ? v.coverage.map((c) => (
