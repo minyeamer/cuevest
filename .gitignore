@@ -34,3 +34,10 @@ node_modules/
 dist/
 /cuevest
 .DS_Store
+# Local database exports and audit reports
+/*.sql
+/*.csv
+/*.pgdump
+/*.bundle
+gitleaks-report.*
+__pycache__/

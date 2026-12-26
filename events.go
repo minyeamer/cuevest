@@ -74,7 +74,10 @@ func classify(title string) string {
 }
 func news(s string) {
 	now := time.Now().In(ny)
-	from := scalar(`select greatest(current_date-365,coalesce((select max(stamp)::date-2 from events where src='Finnhub' and symbol=$1),current_date-365))::text`, s)
+	today := now.Format(time.DateOnly)
+	from := scalar(`select greatest($2::date-365,coalesce((select (max(stamp) at time zone 'America/New_York')::date-2 from events where src='Finnhub' and symbol=$1),$2::date-365))::text`, s, today)
+	// Record a known outage before a new response advances the watermark.
+	exec(`insert into news_gaps select symbol,checked+1,$2::date-366 from news_checked where symbol=$1 and checked+1 <= $2::date-366 on conflict(symbol,first_day) do update set last_day=excluded.last_day`, s, today)
 	var rows []struct {
 		ID, Datetime  int64
 		Headline, URL string
@@ -91,6 +94,7 @@ func news(s string) {
 		}
 		event(Event{0, s, classify(n.Headline), n.Headline, n.URL, t}, "Finnhub", fmt.Sprint(n.ID))
 	}
+	exec(`insert into news_checked values($1,$2) on conflict(symbol) do update set checked=excluded.checked`, s, today)
 }
 func syncNews() {
 	if os.Getenv("FINNHUB_KEY") != "" {

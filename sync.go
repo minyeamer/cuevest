@@ -197,7 +197,7 @@ func init() {
 		return map[string]any{"keys": keys, "progress": progress, "unmapped": list("select symbol from universe where cik='' order by symbol"), "jobs": list("select * from ((select src,item,status,updated,due from jobs where src<>'Alpaca full' order by updated desc limit 30) union select src,item,status,updated,due from jobs where status like '실패%' or status like '미제공%') a order by updated desc"), "coverage": list("select src,min(first_day) min,max(last_day) max,count(*) symbols from (select src,symbol,min(day) first_day,max(day) last_day from bars group by src,symbol) a group by src order by src")}
 	})
 	api("POST /api/retry", func(*http.Request) any {
-		exec("update jobs set due=now() where status like '실패%'")
+		exec("update jobs set due=now() where status like '실패%' and not (src in ('Massive','Massive Raw') and item<=$1)", time.Now().In(ny).AddDate(-2, 0, 0).Format(time.DateOnly))
 		for _, wake := range workers {
 			select {
 			case wake <- struct{}{}:

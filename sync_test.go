@@ -41,3 +41,12 @@ func TestProfileUSD(t *testing.T) {
 		t.Fatal("wrong currency")
 	}
 }
+
+func TestSessionGaps(t *testing.T) {
+	if g := missing("A", "2025-01-08", "2025-01-10"); g.Count != 0 {
+		t.Fatal(g)
+	}
+	if g := missing("A", "2025-07-03", "2025-07-09"); g.Count != 2 || g.First != "2025-07-07" || g.Last != "2025-07-08" {
+		t.Fatal(g)
+	}
+}

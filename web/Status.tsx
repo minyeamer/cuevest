@@ -91,6 +91,7 @@ export function Status() {
                   </article>
                 ))
               : "수집된 일봉 없음"}
+            <GapCheck enabled={!!v?.keys.ALPACA_KEY} />
             <h3>최근 작업과 실패 내역</h3>
             <button
               disabled={sent}
@@ -126,6 +127,92 @@ export function Status() {
             ))}
           </aside>
         </section>
+      )}
+    </>
+  );
+}
+
+type Audit = {
+  gaps: { symbol: string; first: string; last: string; count: number }[];
+  absent: { symbol: string }[];
+  expired: { src: string; item: string }[];
+  news: { symbol: string; first_day: string; last_day: string }[];
+};
+function GapCheck({ enabled }: { enabled: boolean }) {
+  const [report, set] = useState<Audit>(),
+    [busy, wait] = useState(false),
+    [error, fail] = useState(false),
+    [queued, queue] = useState<string[]>([]);
+  async function run(symbol?: string) {
+    wait(true);
+    fail(false);
+    try {
+      if (symbol) {
+        await api("gaps/" + symbol, {});
+        queue((prev) => [...prev, symbol]);
+      } else {
+        set(await api("gaps"));
+        queue([]);
+      }
+    } catch {
+      fail(true);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <>
+      <h3>과거 데이터 누락 점검</h3>
+      <button disabled={busy} onClick={() => run()}>
+        {busy ? "처리 중…" : "누락 구간 검사"}
+      </button>
+      {error && <p role="alert">요청을 처리하지 못했습니다.</p>}
+      {report && (
+        <>
+          <p>
+            Alpaca 일봉 누락 후보 {report.gaps.length}구간 · 일봉 없음{" "}
+            {report.absent.length}종목
+          </p>
+          <small>
+            첫 일봉부터 미국 동부 20시가 지난 거래일까지 검사합니다. 거래 정지나
+            티커 변경도 포함될 수 있습니다. 재조회는 백그라운드에서 진행됩니다.
+          </small>
+          {report.absent.length > 0 && (
+            <details>
+              <summary>일봉 없는 종목</summary>
+              {report.absent.map((g) => g.symbol).join(", ")}
+            </details>
+          )}
+          {report.gaps.map((g) => (
+            <article key={g.symbol + g.first}>
+              <b>{g.symbol}</b> · {g.first} ~ {g.last} ({g.count}일){" "}
+              <button
+                disabled={!enabled || busy || queued.includes(g.symbol)}
+                onClick={() => run(g.symbol)}
+              >
+                {queued.includes(g.symbol) ? "요청됨" : "전체 기간 재조회"}
+              </button>
+            </article>
+          ))}
+          <p>
+            조회 기한이 지난 기록 {report.expired.length + report.news.length}건
+          </p>
+          <small>
+            Massive 2년 범위를 벗어난 미완료 작업과 Finnhub의 365일 조회 범위를
+            벗어난 수집 중단 기록입니다. 기사 수 제한에 따른 누락은 판별할 수
+            없습니다.
+          </small>
+          {report.expired.map((g) => (
+            <article key={g.src + g.item}>
+              {g.src} · {g.item}
+            </article>
+          ))}
+          {report.news.map((g) => (
+            <article key={g.symbol + g.first_day}>
+              Finnhub · {g.symbol} · {g.first_day} ~ {g.last_day}
+            </article>
+          ))}
+        </>
       )}
     </>
   );

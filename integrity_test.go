@@ -73,7 +73,7 @@ func TestIntegration(t *testing.T) {
 	event(Event{Symbol: "AAPL", Kind: "뉴스", Title: "Broker Raises Price Target to $123", Stamp: &stamp}, "Finnhub", "test-target")
 	event(Event{Symbol: "TSM", Kind: "실적 발표", Title: "Results", Stamp: &stamp}, "직접 입력", "test-peer")
 	exec(`insert into events(src,ref,symbol,kind,title,stamp,link) select 'Finnhub',i::text,'AAPL','뉴스','headline',now(),'' from generate_series(1,205) i`)
-	for _, path := range []string{"/api/events/AAPL?type=peers", "/api/events/AAPL?type=targets", "/api/events/AAPL?type=earnings", "/api/screen", "/api/chart?s=AAPL", "/api/events/AAPL", "/api/finance/AAPL", "/api/analysis/AAPL/1?n=1", "/api/status"} {
+	for _, path := range []string{"/api/events/AAPL?type=peers", "/api/events/AAPL?type=targets", "/api/events/AAPL?type=earnings", "/api/screen", "/api/chart?s=AAPL", "/api/events/AAPL", "/api/finance/AAPL", "/api/analysis/AAPL/1?n=1", "/api/status", "/api/gaps"} {
 		req := httptest.NewRequest("GET", "http://localhost:5760"+path, nil)
 		w := httptest.NewRecorder()
 		guard(mux).ServeHTTP(w, req)
