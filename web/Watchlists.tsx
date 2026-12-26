@@ -86,18 +86,21 @@ export function Watchlists({
   const matches = rows.filter((r) =>
     (r.symbol + " " + r.name).toLowerCase().includes(q.trim().toLowerCase()),
   );
+  const dismiss = () => {
+    if (!busy && (!draft || confirm("편집을 취소하고 닫을까요?"))) close();
+  };
   return (
-    <div className="mask workspace">
+    <div
+      className="mask workspace"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) dismiss();
+      }}
+    >
       <div role="dialog" className="sheet" aria-label="관심종목 관리">
         <div className="row">
           <h2>{stock ? stock + " · " : ""}관심종목 그룹</h2>
           <span className="spacer" />
-          <button
-            disabled={busy}
-            onClick={() => {
-              if (!draft || confirm("편집을 취소하고 닫을까요?")) close();
-            }}
-          >
+          <button disabled={busy} onClick={dismiss}>
             닫기 ×
           </button>
         </div>

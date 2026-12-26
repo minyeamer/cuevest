@@ -83,7 +83,12 @@ export function Calendar({
   const details = items.filter((i) => !day || day === i.day);
   const sync = v?.sync[0];
   return (
-    <div className="mask workspace">
+    <div
+      className="mask workspace"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
       <div className="sheet" role="dialog" aria-label="일정 캘린더">
         <div className="row">
           <h2>

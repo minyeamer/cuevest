@@ -172,19 +172,22 @@ export function Notebook({
   const results = notes.filter((n) =>
     (n.symbol + " " + n.title).toLowerCase().includes(q.toLowerCase()),
   );
+  const dismiss = () => {
+    if (leave()) close();
+  };
   return (
-    <div className="mask workspace">
+    <div
+      className="mask workspace"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) dismiss();
+      }}
+    >
       <div role="dialog" aria-label="분석 노트" className="sheet">
         <div className="row">
           <h2>분석 노트</h2>
           <small>내 컴퓨터에만 저장</small>
           <span className="spacer" />
-          <button
-            disabled={busy}
-            onClick={() => {
-              if (leave()) close();
-            }}
-          >
+          <button disabled={busy} onClick={dismiss}>
             닫기 ×
           </button>
         </div>

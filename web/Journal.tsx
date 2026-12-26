@@ -245,19 +245,23 @@ export function Journal({
   const pnl = filtered.reduce((v, t) => v + (t.profit ?? 0), 0);
   const linked = notes.find((n) => n.id === noteId);
   const options = symbols.map((k) => <option key={k}>{k}</option>);
+  const dismiss = () => {
+    if (!busy && leave()) close();
+  };
   return (
-    <div className="mask workspace" ref={frame}>
+    <div
+      className="mask workspace"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) dismiss();
+      }}
+      ref={frame}
+    >
       <div role="dialog" aria-label="매매 복기" className="sheet journal">
         <div className="row">
           <h2>매매 복기</h2>
           <small>미국 동부 시간 · USD</small>
           <span className="spacer" />
-          <button
-            disabled={busy}
-            onClick={() => {
-              if (leave()) close();
-            }}
-          >
+          <button disabled={busy} onClick={dismiss}>
             닫기 ×
           </button>
         </div>
