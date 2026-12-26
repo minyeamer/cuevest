@@ -1,0 +1,74 @@
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"strings"
+	"time"
+)
+
+type profile struct {
+	Ticker, Currency     string
+	MarketCapitalization float64
+}
+
+func (p profile) usd(symbol string) float64 {
+	if p.Currency != "USD" || p.MarketCapitalization <= 0 || strings.ReplaceAll(p.Ticker, "-", ".") != symbol {
+		return 0
+	}
+	return p.MarketCapitalization * 1e6
+}
+func valuation(symbol, key string) {
+	var p profile
+	get("https://finnhub.io/api/v1/stock/profile2?symbol="+symbol, map[string]string{"X-Finnhub-Token": key}, &p)
+	value := p.usd(symbol)
+	if value == 0 {
+		panic("USD 시총 미제공")
+	}
+	exec("insert into valuations(symbol,usd) values($1,$2) on conflict(symbol) do update set usd=excluded.usd,fetched=now(),provider='Finnhub'", symbol, value)
+}
+
+// Use the same serial queue and request interval as company news.
+func syncValuations() {
+	key := os.Getenv("FINNHUB_KEY")
+	if key == "" {
+		return
+	}
+	var symbols []string
+	check(json.Unmarshal([]byte(scalar(`select coalesce(json_agg(symbol),'[]') from (
+ select q.symbol from quotes q left join jobs j on j.item=q.symbol and j.src='Finnhub Cap'
+ where j.due is null or j.due<=now()
+ order by (q.cap is null) desc,j.updated nulls first,q.cap desc nulls last,q.symbol limit 10
+ ) a`)), &symbols))
+	for _, s := range symbols {
+		job("Finnhub Cap", s, 24*time.Hour, func() { valuation(s, key) })
+		time.Sleep(1100 * time.Millisecond)
+	}
+}
+
+// A foreign issuer's profile may contain its home listing, not the US ADR.
+func massiveValuation(key string) {
+	var pending []struct{ Symbol, Cik string }
+	check(json.Unmarshal(list(`select q.symbol,q.cik from quotes q join jobs j on j.item=q.symbol and j.src='Finnhub Cap'
+ left join jobs m on m.item=q.symbol and m.src='Massive Cap'
+ where j.status like '미제공%' and (m.due is null or m.due<=now())
+ order by (q.cap is null) desc,q.symbol limit 3`), &pending))
+	for _, s := range pending {
+		job("Massive Cap", s.Symbol, 24*time.Hour, func() {
+			var response struct {
+				Results struct {
+					Ticker, Cik string
+					Currency    string  `json:"currency_name"`
+					Cap         float64 `json:"market_cap"`
+				}
+			}
+			get("https://api.massive.com/v3/reference/tickers/"+s.Symbol, map[string]string{"Authorization": "Bearer " + key}, &response)
+			r := response.Results
+			if r.Ticker != s.Symbol || !strings.EqualFold(r.Currency, "usd") || r.Cap <= 0 || (s.Cik != "" && r.Cik != "" && r.Cik != s.Cik) {
+				panic("USD 시총 미제공")
+			}
+			exec(`insert into valuations(symbol,usd,provider) values($1,$2,'Massive') on conflict(symbol) do update set usd=excluded.usd,provider=excluded.provider,fetched=now()`, s.Symbol, r.Cap)
+		})
+		time.Sleep(13 * time.Second)
+	}
+}

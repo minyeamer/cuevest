@@ -47,6 +47,13 @@ func TestIntegration(t *testing.T) {
 	if scalar("select count(*) from prices") != "4" {
 		t.Fatal("duplicate bars")
 	}
+	exec("insert into valuations(symbol,usd) values('GOOG',1000000)")
+	if scalar("select count(*) from quotes where symbol in ('GOOG','GOOGL') and cap=1000000") != "2" {
+		t.Fatal("class valuation missing")
+	}
+	if scalar("select count(*) from quotes where symbol='TSM' and cap is null") != "1" {
+		t.Fatal("unsafe ADR valuation")
+	}
 	stamp := time.Date(2025, 3, 10, 17, 0, 0, 0, ny)
 	entry := Event{0, "AAPL", "실적 발표", "initial", "https://example.org/event", &stamp}
 	event(entry, "직접 입력", "test")

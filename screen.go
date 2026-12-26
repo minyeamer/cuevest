@@ -4,7 +4,7 @@ import "net/http"
 
 func init() {
 	api("GET /api/screen", func(*http.Request) any {
-		return list(`select u.*,p.day,p.c,p.v,p.src,p.change from universe u left join lateral (select day,c,v,src,100*(c/lead(c) over(order by day desc)-1) change from prices where symbol=u.symbol order by day desc limit 1)p on true order by symbol`)
+		return list("select * from quotes order by cap desc nulls last,symbol")
 	})
 	api("GET /api/chart", func(r *http.Request) any {
 		symbols := r.URL.Query()["s"]

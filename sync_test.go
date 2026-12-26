@@ -31,3 +31,13 @@ func TestTickerMapping(t *testing.T) {
 		t.Fatal(m)
 	}
 }
+func TestProfileUSD(t *testing.T) {
+	p := profile{"BRK-B", "USD", 1500.5}
+	if p.usd("BRK.B") != 1500500000 || p.usd("AAPL") != 0 {
+		t.Fatal(p)
+	}
+	p.Currency = "EUR"
+	if p.usd("BRK.B") != 0 {
+		t.Fatal("wrong currency")
+	}
+}

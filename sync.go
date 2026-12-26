@@ -40,10 +40,14 @@ func job(src, item string, ttl time.Duration, fn func()) {
 		if x := recover(); x != nil {
 			status = "실패"
 			ttl = 30 * time.Minute
+			if x == "no facts" || x == "USD 시총 미제공" {
+				status = "미제공"
+				ttl = 24 * time.Hour
+			}
 			if x == "휴장 또는 미제공" {
 				ttl = 7 * 24 * time.Hour
 			}
-			if s, ok := x.(string); ok {
+			if s, ok := x.(string); ok && status == "실패" {
 				status += " " + s
 			}
 			log.Println(src, item, status)
@@ -123,6 +127,7 @@ func syncIndexes() {
 }
 func syncMassive() {
 	if key := os.Getenv("MASSIVE_KEY"); key != "" {
+		massiveValuation(key)
 		var scheduled map[string]bool
 		check(json.Unmarshal([]byte(scalar("select coalesce(json_object_agg(src||item,true),'{}') from jobs where src in ('Massive','Massive Raw') and due>now()")), &scheduled))
 		n := 0
@@ -173,7 +178,7 @@ func startSync() {
 	schedule("index", time.Minute, syncIndexes)
 	schedule("Massive", 10*time.Second, syncMassive)
 	schedule("SEC", 2*time.Second, func() { syncIdentifiers(); secBatch("SEC Filings", filings); secBatch("SEC Facts", facts) })
-	schedule("Finnhub", 3*time.Second, syncNews)
+	schedule("Finnhub", 3*time.Second, func() { syncValuations(); syncNews() })
 	schedule("Alpaca", time.Second, syncHistory)
 }
 func init() {
@@ -185,11 +190,11 @@ func init() {
 		keys["ALPACA_KEY"] = keys["ALPACA_KEY"] && os.Getenv("ALPACA_SECRET") != ""
 		progress := list(`with targets as (
  select 'Alpaca' src,symbol item from universe union select 'Alpaca','SPY'
- union select 'Finnhub',symbol from universe
+ union select 'Finnhub',symbol from universe union select 'Finnhub Cap',symbol from universe
  union select 'SEC Filings',cik from universe where cik<>''
  union select 'SEC Facts',cik from universe where cik<>''
- ) select src,count(*) total,count(*) filter(where status='완료') done,count(*) filter(where status like '실패%') failed from targets left join jobs using(src,item) group by src order by src`)
-		return map[string]any{"keys": keys, "progress": progress, "unmapped": list("select symbol from universe where cik='' order by symbol"), "jobs": list("select * from ((select src,item,status,updated,due from jobs where src<>'Alpaca full' order by updated desc limit 30) union select src,item,status,updated,due from jobs where status like '실패%') a order by updated desc"), "coverage": list("select src,min(first_day) min,max(last_day) max,count(*) symbols from (select src,symbol,min(day) first_day,max(day) last_day from bars group by src,symbol) a group by src order by src")}
+ ) select src,count(*) total,count(*) filter(where status='완료') done,count(*) filter(where status like '실패%') failed,count(*) filter(where status like '미제공%') unavailable from targets left join jobs using(src,item) group by src order by src`)
+		return map[string]any{"keys": keys, "progress": progress, "unmapped": list("select symbol from universe where cik='' order by symbol"), "jobs": list("select * from ((select src,item,status,updated,due from jobs where src<>'Alpaca full' order by updated desc limit 30) union select src,item,status,updated,due from jobs where status like '실패%' or status like '미제공%') a order by updated desc"), "coverage": list("select src,min(first_day) min,max(last_day) max,count(*) symbols from (select src,symbol,min(day) first_day,max(day) last_day from bars group by src,symbol) a group by src order by src")}
 	})
 	api("POST /api/retry", func(*http.Request) any {
 		exec("update jobs set due=now() where status like '실패%'")
