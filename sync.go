@@ -1,0 +1,163 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"os"
+	"time"
+)
+
+var ny, _ = time.LoadLocation("America/New_York")
+var client = http.Client{Timeout: 25 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+var wake = make(chan bool, 1)
+var extra []func()
+
+func fetch(address string, headers map[string]string, consume func(io.Reader)) {
+	req, e := http.NewRequest("GET", address, nil)
+	check(e)
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
+	res, e := client.Do(req)
+	if e != nil {
+		panic("network")
+	}
+	defer res.Body.Close()
+	if res.StatusCode != 200 {
+		panic(fmt.Sprintf("HTTP %d", res.StatusCode))
+	}
+	consume(io.LimitReader(res.Body, 64<<20))
+}
+func get(address string, h map[string]string, v any) {
+	fetch(address, h, func(r io.Reader) { check(json.NewDecoder(r).Decode(v)) })
+}
+func job(src, item string, ttl time.Duration, fn func()) {
+	status := "완료"
+	defer func() {
+		if x := recover(); x != nil {
+			status = "실패"
+			ttl = 30 * time.Minute
+			if x == "휴장 또는 미제공" {
+				ttl = 7 * 24 * time.Hour
+			}
+			if s, ok := x.(string); ok {
+				status += " " + s
+			}
+			log.Println(src, item, status)
+		}
+		exec(`insert into jobs values($1,$2,$3,now(),now()+$4*interval '1 second') on conflict(src,item) do update set status=excluded.status,updated=now(),due=excluded.due`, src, item, status, ttl.Seconds())
+	}()
+	fn()
+}
+func due(src, item string) bool {
+	return scalar("select count(*) from jobs where src=$1 and item=$2 and due>now()", src, item) == "0"
+}
+
+type Bar struct {
+	T             string
+	O, H, L, C, V float64
+}
+
+func saveBars(src string, rows []Bar, day string) {
+	if len(rows) == 0 {
+		panic("empty")
+	}
+	data, e := json.Marshal(rows)
+	check(e)
+	exec(`insert into bars select "T",$1,$2,"O","H","L","C","V" from jsonb_to_recordset($3) as t("T" text,"O" float8,"H" float8,"L" float8,"C" float8,"V" float8) where "T" in(select symbol from universe) or "T"='SPY'
+ on conflict(symbol,day,src) do update set o=excluded.o,h=excluded.h,l=excluded.l,c=excluded.c,v=excluded.v`, day, src, string(data))
+}
+func massive(day, key string) {
+	var d struct {
+		Results []Bar
+		Status  string
+	}
+	get("https://api.massive.com/v2/aggs/grouped/locale/us/market/stocks/"+day+"?adjusted=true", map[string]string{"Authorization": "Bearer " + key}, &d)
+	if len(d.Results) == 0 && d.Status == "OK" {
+		panic("휴장 또는 미제공")
+	}
+	for _, r := range d.Results {
+		if r.T == "SPY" {
+			saveBars("Massive", d.Results, day)
+			return
+		}
+	}
+	panic("incomplete")
+}
+func days(now time.Time) []string {
+	d := now.In(ny)
+	if d.Hour() < 20 {
+		d = d.AddDate(0, 0, -1)
+	}
+	var out []string
+	for end := now.AddDate(-2, 0, 0); d.After(end); d = d.AddDate(0, 0, -1) {
+		if d.Weekday() != 0 && d.Weekday() != 6 {
+			out = append(out, d.Format(time.DateOnly))
+		}
+	}
+	return out
+}
+func syncAll() {
+	defer func() {
+		if recover() != nil {
+			log.Print("sync interrupted")
+		}
+	}()
+	for k, u := range urls {
+		if due("Index", k) {
+			job("Index", k, 24*time.Hour, func() { fetch(u, nil, func(r io.Reader) { applyIndex(k, parseIndex(k, r)) }) })
+		}
+	}
+	for _, fn := range extra {
+		fn()
+	}
+	if key := os.Getenv("MASSIVE_KEY"); key != "" {
+		n := 0
+		for i, d := range days(time.Now()) {
+			if !due("Massive", d) {
+				continue
+			}
+			ttl := 30 * 24 * time.Hour
+			if i < 3 {
+				ttl = 12 * time.Hour
+			}
+			job("Massive", d, ttl, func() { massive(d, key) })
+			n++
+			time.Sleep(13 * time.Second)
+			if n == 4 {
+				break
+			}
+		}
+	}
+}
+func init() {
+	starters = append(starters, func() {
+		go func() {
+			for {
+				syncAll()
+				select {
+				case <-wake:
+				case <-time.After(time.Minute):
+				}
+			}
+		}()
+	})
+	api("GET /api/status", func(*http.Request) any {
+		keys := map[string]bool{}
+		for _, k := range []string{"MASSIVE_KEY", "SEC_AGENT", "FINNHUB_KEY", "ALPACA_KEY"} {
+			keys[k] = os.Getenv(k) != ""
+		}
+		return map[string]any{"keys": keys, "jobs": list("select src,item,status,updated,due from jobs order by updated desc limit 30"), "coverage": list("select src,min(day),max(day),count(distinct symbol) symbols from bars group by src")}
+	})
+	api("POST /api/retry", func(*http.Request) any {
+		exec("update jobs set due=now() where status like '실패%'")
+		select {
+		case wake <- true:
+		default:
+		}
+		return true
+	})
+}

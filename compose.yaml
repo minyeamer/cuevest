@@ -17,6 +17,8 @@ services:
       BIND: 0.0.0.0
       DATABASE_URL: postgres://cuevest:${DB_PASSWORD:?Set DB_PASSWORD in .env}@db/cuevest?sslmode=disable
       MASSIVE_KEY: ${MASSIVE_KEY:-}
+      ALPACA_KEY: ${ALPACA_KEY:-}
+      ALPACA_SECRET: ${ALPACA_SECRET:-}
       SEC_AGENT: ${SEC_AGENT:-}
       FINNHUB_KEY: ${FINNHUB_KEY:-}
     depends_on:
