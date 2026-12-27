@@ -94,3 +94,17 @@
     font-size: 15px;
   }
 }
+.storyFocus,
+.storyReturns {
+  padding: 12px 14px;
+  margin: 12px 0;
+  border-radius: 10px;
+  background: var(--inset);
+  overflow-wrap: anywhere;
+}
+.storyFocus {
+  border-left: 3px solid var(--news-gold);
+}
+.storyReturns > .row:first-child {
+  margin-bottom: 10px;
+}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { api } from "../../shared/api";
+import type { Story } from "../../shared/news/story";
 import type { Bar } from "../../shared/market";
 import { fmt } from "../../shared/format";
 import { Headline } from "../../shared/news/Headline";
@@ -21,12 +22,18 @@ export function History({
   symbol,
   bars,
   items,
+  anchor,
+  latest,
+  article,
 }: {
+  latest?: string;
+  anchor: string;
+  article?: Story;
   symbol: string;
   bars: Bar[];
   items: Entry[];
 } & ChartLinks) {
-  const [day, choose] = useState(""),
+  const [day, choose] = useState(anchor),
     [id, inspect] = useState(0);
   const [data, setData] = useState<Annotations>({ trades: [], dates: [] }),
     [peers, include] = useState(true),
@@ -148,7 +155,7 @@ export function History({
     if (item.stars === 3) {
       if (date < bars[0].day) continue;
       if (date > last) {
-        pending.push(item);
+        if (date > (latest ?? last)) pending.push(item);
         continue;
       }
       if (!observed.has(date)) date = bars.find((b) => b.day > date)!.day;
@@ -156,6 +163,16 @@ export function History({
     }
     if (!markers.has(date)) markers.set(date, []);
     markers.get(date)!.push(item);
+  }
+  if (article && anchor) {
+    // The selected story can be outside the latest 200 or below the default rating.
+    const existing = (markers.get(anchor) ?? []).filter(
+      (i) => i.id !== article.id && i.title !== article.title,
+    );
+    markers.set(anchor, [
+      { ...article, symbol, src: "Finnhub", kind: "선택한 뉴스" },
+      ...existing,
+    ]);
   }
   const pos = bars.findIndex((b) => b.day === day);
   const cursor = pos < 0 ? bars.length - 1 : pos;
@@ -191,6 +208,7 @@ export function History({
           markers={markers}
           news={news}
           selectDay={jump}
+          anchor={anchor}
         />
         <div className="plotKey">
           <b className="up">▲ 매수</b>
@@ -261,6 +279,19 @@ export function History({
           </p>
         )}
       </div>
+      {article && anchor && (
+        <div className="storyReturns">
+          <div className="row">
+            <b>기사 이후 수익률</b>
+            {selected !== anchor && (
+              <button onClick={() => select(anchor)}>
+                기사 날짜로 · {anchor}
+              </button>
+            )}
+          </div>
+          <Analysis s={symbol} id={article.id} />
+        </div>
+      )}
       {extra}
       {pending.length > 0 && (
         <details>
@@ -288,7 +319,7 @@ export function History({
               onClick={() => inspect(id === m.id ? 0 : m.id)}
             >
               <b>
-                {m.stars ? "★★★ " : ""}
+                {m.stars ? "★".repeat(m.stars) + " " : ""}
                 {m.symbol} · {m.kind} · 상세·수익률
               </b>
               <br />
@@ -307,7 +338,9 @@ export function History({
               원문 ↗
             </a>
           )}
-          <Analysis key={active.id} s={symbol} id={active.id} />
+          {article?.id !== active.id && (
+            <Analysis key={active.id} s={symbol} id={active.id} />
+          )}
         </article>
       )}
     </>

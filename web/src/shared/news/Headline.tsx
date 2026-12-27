@@ -25,11 +25,18 @@ function translation(
       requests.delete(item.title);
     },
   );
+  if (requests.size >= 256) requests.delete(requests.keys().next().value!);
   requests.set(item.title, request);
   return request;
 }
 
-export function Headline({ item }: { item: HeadlineData }) {
+export function Headline({
+  item,
+  onSelect,
+}: {
+  item: HeadlineData;
+  onSelect?: () => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [ko, set] = useState("");
   const [error, fail] = useState(false);
@@ -61,7 +68,17 @@ export function Headline({ item }: { item: HeadlineData }) {
   return (
     <>
       <div ref={ref} className="headline">
-        {ko || item.title}
+        {onSelect ? (
+          <button
+            className="headlineLink"
+            onClick={onSelect}
+            title="기사 날짜의 차트 보기"
+          >
+            {ko || item.title}
+          </button>
+        ) : (
+          ko || item.title
+        )}
       </div>
       {ko && (
         <details className="original">

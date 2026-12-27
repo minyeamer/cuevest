@@ -7,6 +7,7 @@ export function Chart({
   mode,
   large = false,
   cursor,
+  anchor,
   markers,
   news,
   selectDay,
@@ -15,6 +16,7 @@ export function Chart({
   mode: string;
   large?: boolean;
   cursor?: number;
+  anchor?: string;
   news?: ReadonlyMap<string, string>;
   markers?: { has(day: string): boolean };
   dots?: Dots;
@@ -48,6 +50,7 @@ export function Chart({
               Number(a.i === cursor) - Number(b.i === cursor),
           )
       : [];
+  const focus = anchor ? bars.findIndex((b) => b.day === anchor) : -1;
   const trendPoints = bars.map((b, i) => x(i) + "," + y(b.ma)).join(" ");
   const color = bars.at(-1)!.c >= bars[0].c ? "var(--up)" : "var(--down)";
   return (
@@ -125,7 +128,25 @@ export function Chart({
             select={() => selectDay(m.i)}
           />
         ))}
-      {cursor != null && (
+      {focus >= 0 && (
+        <g pointerEvents="none" fill="var(--news-gold)">
+          <rect
+            x={x(focus) - Math.max(4, d / 2)}
+            y="0"
+            width={Math.max(8, d)}
+            height={h}
+            opacity=".18"
+          />
+          <path
+            d={`M${x(focus)} 0v${h}`}
+            stroke="var(--news-gold)"
+            strokeWidth="2"
+            strokeDasharray="4 3"
+          />
+          <path d={`M${x(focus) - 6} -4h12l-6 8Z`} />
+        </g>
+      )}
+      {cursor != null && cursor !== focus && (
         <path
           stroke="var(--text)"
           strokeDasharray="4 3"

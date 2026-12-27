@@ -5,16 +5,23 @@ import { fmt } from "../../shared/format";
 import { Events } from "./Events";
 import { Finance } from "./Finance";
 import { History, type ChartLinks } from "./History";
+import { publicationTime, newsDay, type Story } from "../../shared/news/story";
+import { Headline } from "../../shared/news/Headline";
+import { chartWindow } from "./chartWindow";
 export function Detail({
+  article,
   s,
   reload,
   version,
   openNote,
-}: { s: Stock; reload: () => void } & ChartLinks) {
+}: { s: Stock; reload: () => void; article?: Story } & ChartLinks) {
   const [bars, set] = useState<Bar[]>([]),
     [count, range] = useState(90),
     [peers, update] = useState<string[]>([]),
     [value, input] = useState("");
+  const [center, focus] = useState(!!article);
+  const published = article && newsDay(article.stamp);
+  const chart = chartWindow(bars, count, center ? published : undefined);
   const load = () =>
     api("peers/" + s.symbol).then((rows) =>
       update(rows.map((r: { peer: string }) => r.peer)),
@@ -57,7 +64,35 @@ export function Detail({
             </option>
           ))}
         </select>
+        {article && (
+          <button onClick={() => focus(!center)}>
+            {center ? "최근 일봉 보기" : "기사 날짜로"}
+          </button>
+        )}
       </div>
+      {article && (
+        <div className="storyFocus">
+          <small>
+            선택한 뉴스 · {publicationTime(article.stamp).et} ·{" "}
+            {publicationTime(article.stamp).kst}
+            {center &&
+              bars.length > 0 &&
+              (!chart.anchor
+                ? published! > bars[bars.length - 1].day
+                  ? " · 발표 후 일봉 대기 중"
+                  : " · 해당 기간 일봉 없음"
+                : chart.anchor !== published
+                  ? " → 다음 일봉 " + chart.anchor
+                  : "")}
+          </small>
+          <Headline item={{ ...article, src: "Finnhub" }} />
+          {article.link && (
+            <a href={article.link} target="_blank" rel="noreferrer">
+              원문 ↗
+            </a>
+          )}
+        </div>
+      )}
       <Events
         s={s.symbol}
         key={peers.join(",")}
@@ -66,7 +101,11 @@ export function Detail({
             version={version + "/" + revision}
             openNote={openNote}
             symbol={s.symbol}
-            bars={bars.slice(-count)}
+            key={chart.anchor + ":" + count + ":" + center}
+            bars={chart.bars}
+            latest={bars.at(-1)?.day}
+            anchor={chart.anchor}
+            article={center ? article : undefined}
             items={items}
           />
         )}

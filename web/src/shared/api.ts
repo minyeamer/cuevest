@@ -1,4 +1,4 @@
-export async function api(path: string, data?: unknown) {
+export async function api(path: string, data?: unknown, signal?: AbortSignal) {
   const r = await fetch(
     "/api/" + path,
     data
@@ -7,7 +7,7 @@ export async function api(path: string, data?: unknown) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
         }
-      : {},
+      : { signal },
   );
   if (!r.ok) throw Error("요청 실패");
   return r.json();

@@ -13,6 +13,7 @@ import "../features/portfolio/portfolio.css";
 import { ThemePicker } from "../theme/ThemePicker";
 import "../shared/news/news.css";
 import "../features/news/feed.css";
+import type { Story } from "../shared/news/story";
 import { News } from "../features/news/News";
 import { Status } from "../features/status/Status";
 import { useState, useEffect } from "react";
@@ -51,11 +52,17 @@ function App() {
     peers,
     groups,
     selected,
-    open,
+    open: selectStock,
     stock,
     reload,
   } = explorer;
+  const [article, setArticle] = useState<Story>();
+  function open(symbol: string, story?: Story) {
+    setArticle(story);
+    selectStock(symbol);
+  }
   function focusOn(symbol: string) {
+    setArticle(undefined);
     navigate("stocks");
     explorer.focusOn(symbol);
   }
@@ -252,6 +259,7 @@ function App() {
             <Detail
               key={selected}
               s={stock}
+              article={article}
               reload={reload}
               version={String(!!journal || book !== null)}
               openNote={(id) => {
