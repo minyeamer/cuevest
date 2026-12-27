@@ -13,6 +13,7 @@ import (
 )
 
 type story struct {
+	Returns *changes  `json:"returns"`
 	ID      int64     `json:"id"`
 	Symbol  string    `json:"symbol"`
 	Title   string    `json:"title"`
@@ -95,6 +96,7 @@ select id,symbol,title,link,stamp,edited from filtered f
  order by stamp desc,id desc`
 
 func registerFeed(router *httpapi.Router, db store.DB) {
+	var ranks feedRanks
 	router.JSON("GET /api/news", func(r *http.Request) any {
 		q := r.URL.Query()
 		start, end := feedDates(q.Get("from"), q.Get("to"))
@@ -102,6 +104,9 @@ func registerFeed(router *httpapi.Router, db store.DB) {
 		symbols := make([]string, 0, len(owners))
 		for s := range owners {
 			symbols = append(symbols, s)
+		}
+		if q.Get("days") != "" {
+			return ranks.ranked(r.Context(), db, q, owners, matchers, symbols, start, end)
 		}
 		// A server cursor bounds network traffic even when the selected star rating is rare.
 		ctx := r.Context()
@@ -130,20 +135,8 @@ func registerFeed(router *httpapi.Router, db store.DB) {
 				}
 				a.Symbol = owners[a.Symbol]
 				a.Stars, a.Reason = matchers[a.Symbol].score(a.Title)
-				switch q.Get("stars") {
-				case "all":
-				case "1":
-					if a.Stars != 1 {
-						continue
-					}
-				case "2":
-					if a.Stars != 2 {
-						continue
-					}
-				default:
-					if a.Stars != 3 {
-						continue
-					}
+				if !acceptRating(q.Get("stars"), a.Stars) {
+					continue
 				}
 				key := a.Stamp.Format(time.RFC3339Nano) + strings.ToLower(strings.TrimSpace(a.Title))
 				if !a.Edited {
@@ -166,6 +159,8 @@ func registerFeed(router *httpapi.Router, db store.DB) {
 				break
 			}
 		}
+		platform.Check(tx.Rollback())
+		attachChanges(ctx, db, items)
 		return map[string]any{"items": items, "next": next}
 	})
 }

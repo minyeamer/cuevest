@@ -162,4 +162,5 @@ func TestIntegration(t *testing.T) {
 		t.Fatal("cache")
 	}
 	env.checkNewsSearch(t, group)
+	env.checkNewsReturns(t)
 }

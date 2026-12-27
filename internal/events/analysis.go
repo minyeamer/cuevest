@@ -13,17 +13,20 @@ import (
 
 type Window struct{ Before, Open, End, Same string }
 
+func sessionTimes(d string) (time.Time, time.Time) {
+	day, e := time.ParseInLocation(time.DateOnly, d, market.NY)
+	platform.Check(e)
+	closeHour := 16
+	if (day.Month() == 11 && day.Weekday() == time.Friday && day.Day() >= 23 && day.Day() <= 29) || d[5:] == "07-03" || d[5:] == "12-24" {
+		closeHour = 13
+	}
+	return day.Add(9*time.Hour + 30*time.Minute), day.Add(time.Duration(closeHour) * time.Hour)
+}
+
 func window(stamp time.Time, n int, days []string) Window {
 	var w Window
 	for _, d := range days {
-		day, e := time.ParseInLocation(time.DateOnly, d, market.NY)
-		platform.Check(e)
-		open := day.Add(9*time.Hour + 30*time.Minute)
-		closeHour := 16
-		if (day.Month() == 11 && day.Weekday() == time.Friday && day.Day() >= 23 && day.Day() <= 29) || d[5:] == "07-03" || d[5:] == "12-24" {
-			closeHour = 13
-		}
-		closeTime := day.Add(time.Duration(closeHour) * time.Hour)
+		open, closeTime := sessionTimes(d)
 		if !stamp.Before(closeTime) {
 			w.Before = d
 			continue
