@@ -1,0 +1,177 @@
+.portfolio section {
+  padding: 20px;
+}
+.portfolio h2 {
+  font-size: 19px;
+}
+.portfolio h3 {
+  font-size: 16px;
+  margin: 18px 0;
+}
+.portfolio details {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.portfolio summary {
+  cursor: pointer;
+}
+.pfMetrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 18px;
+}
+.pfMetrics > div {
+  background: var(--inset);
+  border-radius: 10px;
+  padding: 15px;
+  overflow-wrap: anywhere;
+}
+.pfMetrics b {
+  display: block;
+  font-size: clamp(18px, 2vw, 25px);
+  letter-spacing: -0.5px;
+  margin: 4px 0;
+}
+.pfRow {
+  display: grid;
+  grid-template-columns: 1fr 1.42fr 1fr 1fr 1fr 1fr 1fr;
+  gap: 14px;
+  text-align: right;
+  border-top: 1px solid var(--line);
+  padding: 14px 6px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.pfRow.holdings {
+  grid-template-columns: 1.5fr 1fr 1fr 1.2fr 1.2fr 1fr 1fr;
+}
+.pfRow > :first-child {
+  text-align: left;
+  justify-self: start;
+}
+.pfRow small,
+.pfRow svg,
+.pfRow progress {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+}
+.pfRow progress {
+  height: 7px;
+  accent-color: var(--accent);
+}
+.pfRow button {
+  font-weight: 700;
+  color: var(--link);
+  background: var(--badge);
+  border: 0;
+  padding: 5px 9px;
+}
+.pfHead {
+  color: var(--head);
+  font-size: 12px;
+  font-weight: 600;
+}
+.pfFilters {
+  align-items: end;
+  padding: 10px 0;
+}
+.pfFilters label {
+  font-size: 12px;
+  color: var(--secondary);
+  min-width: 0;
+}
+.pfFilters label > * {
+  display: block;
+  color: var(--text);
+  margin-top: 4px;
+  width: 100%;
+  min-width: 0;
+}
+.pfTable {
+  max-height: 540px;
+  overflow: auto;
+}
+.pfHead {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.worknav button[aria-pressed="true"] {
+  color: var(--contrast);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+@media (max-width: 1000px) {
+  .pfMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pfRow,
+  .pfRow.holdings {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    text-align: left;
+    align-items: start;
+  }
+  .pfRow > :first-child {
+    grid-column: 1/-1;
+  }
+  .pfRow div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pfRow div:first-child small {
+    width: auto;
+    margin: 0;
+  }
+  .pfRow span:before {
+    content: attr(data-name);
+    display: block;
+    font-size: 12px;
+    color: var(--secondary);
+    font-weight: 400;
+  }
+  .pfHead {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .portfolio section {
+    padding: 12px;
+  }
+  .pfMetrics > div {
+    padding: 10px;
+  }
+  .pfMetrics b {
+    font-size: 17px;
+  }
+  .pfFilters {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .pfFilters label:first-child {
+    grid-column: 1/-1;
+  }
+  .pfFilters label {
+    grid-column: span 3;
+  }
+  .pfFilters button {
+    grid-column: span 2;
+    padding-inline: 3px;
+  }
+  .pfRow,
+  .pfRow.holdings {
+    font-size: 13px;
+    gap: 12px 8px;
+    padding-inline: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pfTable {
+    max-height: none;
+  }
+}

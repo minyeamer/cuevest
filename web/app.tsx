@@ -528,7 +528,10 @@ function Detail({
 }
 import { GroupSelect, Watchlists, type Watch } from "./Watchlists";
 import { Journal } from "./Journal";
+import { Portfolio } from "./Portfolio";
 function App() {
+  const [portfolio, showPortfolio] = useState(false);
+
   const [journal, review] = useState<{
     symbol: string;
     noteId?: number;
@@ -561,6 +564,7 @@ function App() {
   const schedule = (symbol: string, economic = false) =>
     showCalendar({ symbol, economic });
   function focusOn(symbol: string) {
+    showPortfolio(false);
     compare(symbol);
     updatePeers([]);
     choose("");
@@ -662,7 +666,8 @@ function App() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / 25)),
     current = Math.min(page, pageCount - 1);
   const visible = filtered.slice(current * 25, current * 25 + 25);
-  const params = map ? "" : visible.map((s) => "s=" + s.symbol).join("&");
+  const params =
+    portfolio || map ? "" : visible.map((s) => "s=" + s.symbol).join("&");
   const sectors = [
     ...new Set(rows.map((s) => s.sector).filter(Boolean)),
   ].sort();
@@ -726,7 +731,7 @@ function App() {
         <div>
           <span className="mark">⌁</span>
           <strong>Cuevest</strong>
-          <span className="nav">종목 탐색</span>
+          <span className="nav">{portfolio ? "포트폴리오" : "종목 탐색"}</span>
           <span className="spacer" />
           <small>●　LOCAL</small>
           <ThemePicker />
@@ -735,13 +740,21 @@ function App() {
       </header>
       <main>
         <nav className="worknav">
+          <button
+            aria-pressed={portfolio}
+            onClick={() => showPortfolio(!portfolio)}
+          >
+            {portfolio ? "← 종목 탐색" : "포트폴리오"}
+          </button>
           <button onClick={() => notebook("")}>분석 노트</button>
           <button onClick={() => review({ symbol: "" })}>매매 복기</button>
           <button onClick={() => schedule(focus)}>
             {focus ? focus + " · 경쟁사 일정" : "기업 일정"}
           </button>
           <button onClick={() => schedule("", true)}>경제 캘린더</button>
-          <GroupSelect lists={lists} id={group} onChange={pickGroup} />
+          {!portfolio && (
+            <GroupSelect lists={lists} id={group} onChange={pickGroup} />
+          )}
           <button onClick={() => manage("")}>★ 관심 그룹</button>
         </nav>
         {manager !== null && (
@@ -809,265 +822,285 @@ function App() {
             }}
           />
         )}
-        <div className="row heading">
-          <h1>미국 주식</h1>
-          <small>
-            {all.length}개 기업 · {rows.length}개 종목
-          </small>
-          <span className="spacer" />
-          <input
-            type="search"
-            aria-label="종목 검색"
-            placeholder="티커, 기업명, 세부 업종 검색"
-            value={q}
-            onChange={(e) => {
-              search(e.target.value);
-              go(0);
-            }}
+        {portfolio ? (
+          <Portfolio
+            active={!journal && !book && !stock}
+            journal={(symbol) => review({ symbol })}
+            open={(s) =>
+              rows.some((r) => r.symbol === s) ? open(s) : review({ symbol: s })
+            }
           />
-        </div>
-        {error ? (
-          <p>서버 연결 실패</p>
-        ) : rows.length && !rows.some((s) => s.c) ? (
-          <p>
-            아직 수집된 일봉이 없습니다. 데이터 연결 전에도 기업과 경쟁사를
-            탐색할 수 있습니다.
-          </p>
-        ) : null}
-        <section className="explore">
-          <div className="toolbar">
-            <div className="tabs" aria-label="보기 방식">
-              <button aria-pressed={!map} onClick={() => view(false)}>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"
-                  />
-                </svg>
-                목록
-              </button>
-              <button aria-pressed={map} onClick={() => view(true)}>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  aria-hidden="true"
-                >
-                  <path
-                    fill="currentColor"
-                    d="M1 1h6v14H1zM8.5 1H15v8H8.5zM8.5 10.5H15V15H8.5z"
-                  />
-                </svg>
-                섹터 맵
-              </button>
+        ) : (
+          <>
+            <div className="row heading">
+              <h1>미국 주식</h1>
+              <small>
+                {all.length}개 기업 · {rows.length}개 종목
+              </small>
+              <span className="spacer" />
+              <input
+                type="search"
+                aria-label="종목 검색"
+                placeholder="티커, 기업명, 세부 업종 검색"
+                value={q}
+                onChange={(e) => {
+                  search(e.target.value);
+                  go(0);
+                }}
+              />
             </div>
-            <small>{filtered.length}개 기업</small>
-            <span className="spacer" />
-            <div className="indices">
-              {Object.entries({ "": "전체", ...indexes }).map(([k, v]) => (
-                <button
-                  key={k}
-                  aria-pressed={idx === k}
-                  onClick={() => {
-                    choose(k);
-                    go(0);
-                  }}
-                >
-                  {v}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="filters">
-            <select
-              aria-label="섹터"
-              value={sector}
-              onChange={(e) => chooseSector(e.target.value)}
-            >
-              <option value="">전체 섹터</option>
-              {sectors.map((k) => (
-                <option value={k} key={k}>
-                  {sectorLabel(k)}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="세부 업종"
-              value={industry}
-              onChange={(e) => {
-                sub(e.target.value);
-                go(0);
-              }}
-            >
-              <option value="">전체 업종</option>
-              {industries.map((k) => (
-                <option key={k}>{k}</option>
-              ))}
-            </select>
-            {!map && (
-              <>
+            {error ? (
+              <p>서버 연결 실패</p>
+            ) : rows.length && !rows.some((s) => s.c) ? (
+              <p>
+                아직 수집된 일봉이 없습니다. 데이터 연결 전에도 기업과 경쟁사를
+                탐색할 수 있습니다.
+              </p>
+            ) : null}
+            <section className="explore">
+              <div className="toolbar">
+                <div className="tabs" aria-label="보기 방식">
+                  <button aria-pressed={!map} onClick={() => view(false)}>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"
+                      />
+                    </svg>
+                    목록
+                  </button>
+                  <button aria-pressed={map} onClick={() => view(true)}>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill="currentColor"
+                        d="M1 1h6v14H1zM8.5 1H15v8H8.5zM8.5 10.5H15V15H8.5z"
+                      />
+                    </svg>
+                    섹터 맵
+                  </button>
+                </div>
+                <small>{filtered.length}개 기업</small>
+                <span className="spacer" />
+                <div className="indices">
+                  {Object.entries({ "": "전체", ...indexes }).map(([k, v]) => (
+                    <button
+                      key={k}
+                      aria-pressed={idx === k}
+                      onClick={() => {
+                        choose(k);
+                        go(0);
+                      }}
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="filters">
                 <select
-                  value={sort}
-                  aria-label="정렬 기준"
-                  onChange={(e) => sortBy(e.target.value as keyof typeof sorts)}
+                  aria-label="섹터"
+                  value={sector}
+                  onChange={(e) => chooseSector(e.target.value)}
                 >
-                  {Object.entries(sorts).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}순
+                  <option value="">전체 섹터</option>
+                  {sectors.map((k) => (
+                    <option value={k} key={k}>
+                      {sectorLabel(k)}
                     </option>
                   ))}
                 </select>
-                <button
-                  className="direction"
-                  aria-label={
-                    asc
-                      ? "오름차순, 내림차순으로 전환"
-                      : "내림차순, 오름차순으로 전환"
-                  }
-                  onClick={() => {
-                    direction(!asc);
+                <select
+                  aria-label="세부 업종"
+                  value={industry}
+                  onChange={(e) => {
+                    sub(e.target.value);
                     go(0);
                   }}
                 >
-                  {asc ? "↑" : "↓"}
-                </button>
-                <select
-                  aria-label="차트 종류"
-                  value={mode}
-                  onChange={(e) => chart(e.target.value)}
-                >
-                  {["스파크", "캔들", "추세선"].map((v) => (
-                    <option key={v}>{v}</option>
+                  <option value="">전체 업종</option>
+                  {industries.map((k) => (
+                    <option key={k}>{k}</option>
                   ))}
                 </select>
-              </>
-            )}
-            {(idx || sector || industry || q || group > 0) && (
-              <button
-                onClick={() => {
-                  pickGroup(0);
-                  choose("");
-                  chooseSector("");
-                  search("");
-                }}
-              >
-                초기화
-              </button>
-            )}
-          </div>
-          {!filtered.length ? (
-            <p>
-              {!rows.length
-                ? "종목 데이터를 확인하고 있습니다."
-                : "조건에 맞는 기업이 없습니다."}
-            </p>
-          ) : map ? (
-            <MarketMap
-              rows={filtered}
-              open={open}
-              focus={chooseSector}
-              sector={sector}
-            />
-          ) : (
-            <>
-              <div className="scroll">
-                <table className="stocks">
-                  <thead>
-                    <tr>
-                      {column("symbol")}
-                      <th>섹터 / 세부 업종</th>
-                      <th>소속 지수</th>
-                      {column("cap")}
-                      {column("c")}
-                      {column("change")}
-                      {column("v")}
-                      <th>최근 90거래일</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visible.map((s) => (
-                      <tr key={s.symbol} onClick={() => open(s.symbol)}>
-                        <td>
-                          <button
-                            className="ticker"
-                            aria-label={s.symbol + " 상세"}
-                          >
-                            {s.symbol}
-                          </button>
-                          <small title={s.name}>{s.name}</small>
-                        </td>
-                        <td>
-                          {sectorLabel(s.sector)}
-                          <small title={s.industry}>{s.industry}</small>
-                        </td>
-                        <td>
-                          {s.indices
-                            ? s.indices
-                                .split(",")
-                                .map((k) => <em key={k}>{indexes[k]}</em>)
-                            : "경쟁사"}
-                        </td>
-                        <td
-                          data-label="시가총액"
-                          title={
-                            s.cap_source
-                              ? s.cap_source + " · " + s.cap_date
-                              : "시총 미확인"
-                          }
-                        >
-                          {capLabel(s.cap)}
-                        </td>
-                        <td data-label="종가">
-                          {s.c == null ? "—" : "$" + fmt(s.c)}
-                          <small title={s.day}>
-                            {s.src} {s.day?.slice(5)}
-                          </small>
-                        </td>
-                        <td
-                          className={
-                            !s.change ? "muted" : s.change > 0 ? "up" : "down"
-                          }
-                        >
-                          {s.change == null
-                            ? "—"
-                            : (s.change > 0 ? "+" : "") + fmt(s.change) + "%"}
-                        </td>
-                        <td data-label="거래량">
-                          {s.v === null ? "—" : fmt(Math.round(s.v))}
-                        </td>
-                        <td>
-                          <Chart
-                            bars={bars.filter((b) => b.symbol === s.symbol)}
-                            mode={mode}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                {!map && (
+                  <>
+                    <select
+                      value={sort}
+                      aria-label="정렬 기준"
+                      onChange={(e) =>
+                        sortBy(e.target.value as keyof typeof sorts)
+                      }
+                    >
+                      {Object.entries(sorts).map(([k, v]) => (
+                        <option key={k} value={k}>
+                          {v}순
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      className="direction"
+                      aria-label={
+                        asc
+                          ? "오름차순, 내림차순으로 전환"
+                          : "내림차순, 오름차순으로 전환"
+                      }
+                      onClick={() => {
+                        direction(!asc);
+                        go(0);
+                      }}
+                    >
+                      {asc ? "↑" : "↓"}
+                    </button>
+                    <select
+                      aria-label="차트 종류"
+                      value={mode}
+                      onChange={(e) => chart(e.target.value)}
+                    >
+                      {["스파크", "캔들", "추세선"].map((v) => (
+                        <option key={v}>{v}</option>
+                      ))}
+                    </select>
+                  </>
+                )}
+                {(idx || sector || industry || q || group > 0) && (
+                  <button
+                    onClick={() => {
+                      pickGroup(0);
+                      choose("");
+                      chooseSector("");
+                      search("");
+                    }}
+                  >
+                    초기화
+                  </button>
+                )}
               </div>
-              <footer>
-                {filtered.length}개 기업 <span className="spacer" />
-                <button disabled={!current} onClick={() => go(current - 1)}>
-                  이전
-                </button>
-                {current + 1} / {pageCount}
-                <button
-                  disabled={current + 1 >= pageCount}
-                  onClick={() => go(current + 1)}
-                >
-                  다음
-                </button>
-              </footer>
-            </>
-          )}
-        </section>
+              {!filtered.length ? (
+                <p>
+                  {!rows.length
+                    ? "종목 데이터를 확인하고 있습니다."
+                    : "조건에 맞는 기업이 없습니다."}
+                </p>
+              ) : map ? (
+                <MarketMap
+                  rows={filtered}
+                  open={open}
+                  focus={chooseSector}
+                  sector={sector}
+                />
+              ) : (
+                <>
+                  <div className="scroll">
+                    <table className="stocks">
+                      <thead>
+                        <tr>
+                          {column("symbol")}
+                          <th>섹터 / 세부 업종</th>
+                          <th>소속 지수</th>
+                          {column("cap")}
+                          {column("c")}
+                          {column("change")}
+                          {column("v")}
+                          <th>최근 90거래일</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {visible.map((s) => (
+                          <tr key={s.symbol} onClick={() => open(s.symbol)}>
+                            <td>
+                              <button
+                                className="ticker"
+                                aria-label={s.symbol + " 상세"}
+                              >
+                                {s.symbol}
+                              </button>
+                              <small title={s.name}>{s.name}</small>
+                            </td>
+                            <td>
+                              {sectorLabel(s.sector)}
+                              <small title={s.industry}>{s.industry}</small>
+                            </td>
+                            <td>
+                              {s.indices
+                                ? s.indices
+                                    .split(",")
+                                    .map((k) => <em key={k}>{indexes[k]}</em>)
+                                : "경쟁사"}
+                            </td>
+                            <td
+                              data-label="시가총액"
+                              title={
+                                s.cap_source
+                                  ? s.cap_source + " · " + s.cap_date
+                                  : "시총 미확인"
+                              }
+                            >
+                              {capLabel(s.cap)}
+                            </td>
+                            <td data-label="종가">
+                              {s.c == null ? "—" : "$" + fmt(s.c)}
+                              <small title={s.day}>
+                                {s.src} {s.day?.slice(5)}
+                              </small>
+                            </td>
+                            <td
+                              className={
+                                !s.change
+                                  ? "muted"
+                                  : s.change > 0
+                                    ? "up"
+                                    : "down"
+                              }
+                            >
+                              {s.change == null
+                                ? "—"
+                                : (s.change > 0 ? "+" : "") +
+                                  fmt(s.change) +
+                                  "%"}
+                            </td>
+                            <td data-label="거래량">
+                              {s.v === null ? "—" : fmt(Math.round(s.v))}
+                            </td>
+                            <td>
+                              <Chart
+                                bars={bars.filter((b) => b.symbol === s.symbol)}
+                                mode={mode}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <footer>
+                    {filtered.length}개 기업 <span className="spacer" />
+                    <button disabled={!current} onClick={() => go(current - 1)}>
+                      이전
+                    </button>
+                    {current + 1} / {pageCount}
+                    <button
+                      disabled={current + 1 >= pageCount}
+                      onClick={() => go(current + 1)}
+                    >
+                      다음
+                    </button>
+                  </footer>
+                </>
+              )}
+            </section>
+          </>
+        )}
       </main>
       {stock && (
         <div className="mask" onClick={() => open("")}>
