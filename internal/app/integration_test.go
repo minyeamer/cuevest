@@ -161,4 +161,5 @@ func TestIntegration(t *testing.T) {
 	if !strings.Contains(env.request(t, "POST", "events/translate", `{"id":`+id+`}`, 200), "구글 실적 발표") {
 		t.Fatal("cache")
 	}
+	env.checkNewsSearch(t, group)
 }
