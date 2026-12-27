@@ -107,4 +107,23 @@ func checkCash(t *testing.T) {
 		t.Fatal("cash-only valuation after removing a trade", string(list("select * from portfolio_days")))
 	}
 	exec("delete from cash_entries")
+	post(`{"day":"2025-03-10","kind":"deposit","amount":"2000000","currency":"KRW"}`, 200)
+	id = post(`{"day":"2025-03-10","kind":"fx_buy","amount":"1000","rate":"1350.25","commission":"500","clock":"09:30"}`, 200)
+	sale := post(`{"day":"2025-03-11","kind":"fx_sell","amount":"200","rate":"1400","commission":"300"}`, 200)
+	balances := func(dollars, won string) {
+		t.Helper()
+		if scalar("select sum(amount)=$1::numeric and sum(krw)=$2::numeric from cash_ledger", dollars, won) != "true" {
+			t.Fatal("incorrect currency balances")
+		}
+	}
+	balances("800", "928950")
+	post(`{"day":"2025-03-10","kind":"fx_buy","amount":"1000","rate":"1351","commission":"500","revision":1,"id":`+id+`}`, 200)
+	balances("800", "928200")
+	post(`{"id":`+sale+`,"revision":1,"remove":true}`, 200)
+	balances("1000", "648500")
+	post(`{"day":"2025-03-11","kind":"fx_buy","amount":"1"}`, 400)
+	post(`{"day":"2025-03-11","kind":"fx_sell","amount":"1","rate":"1200","commission":"1200"}`, 400)
+	post(`{"day":"2025-03-11","kind":"deposit","amount":"1","currency":"EUR"}`, 400)
+	post(`{"day":"2025-03-11","kind":"fx_buy","amount":"1","rate":"1200","commission":"-1"}`, 400)
+	exec("delete from cash_entries")
 }

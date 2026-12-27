@@ -19,7 +19,9 @@ func init() {
 			panic("invalid portfolio filter")
 		}
 		return map[string]any{
-			"cash":      list(`select id,revision,day,kind,symbol,memo,amount::text amount,sum(amount) over(order by day) balance from cash_ledger order by day desc,id desc nulls last,kind,symbol`),
+			"cash": list(`select id,revision,day,kind,symbol,memo,amount::text amount,krw::text krw,currency,to_char(clock,'HH24:MI') clock,
+ rate::text rate,commission::text commission,sum(amount) over(order by day) balance,sum(krw) over(order by day) won_balance
+ from cash_ledger order by day desc,clock desc,id desc nulls last,kind,symbol`),
 			"rates":     list("select * from portfolio_rates order by day"),
 			"history":   list("select * from portfolio_days order by day"),
 			"positions": list("select * from current_positions order by value desc nulls last,symbol"),
