@@ -1,7 +1,7 @@
 // Run with Node 24+ using node --test scripts/currency.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inWon, rateOn } from "../web/currency.ts";
+import { valueAccount, rateOn } from "../web/currency.ts";
 
 const a = "2025-01-03",
   b = "2025-01-06",
@@ -40,7 +40,7 @@ const input = {
   history: [day(a, 100, 900), day(b, 110, 958), day(c, 0, 1068)],
 };
 test("Daily price gains, FX on cash and equity, income, and costs reconcile", () => {
-  const r = inWon(input, 0);
+  const r = valueAccount(input, 0);
   assert.equal(r.cash, 1068 * 1200);
   assert.equal(r.net, 1000000 + 50 * 1100);
   assert.equal(r.price, 10 * 1100);
@@ -56,11 +56,11 @@ test("Daily price gains, FX on cash and equity, income, and costs reconcile", ()
 });
 test("No lookahead and no default conversion for missing history", () => {
   assert.equal(rateOn(rates, "2025-01-05").day, a);
-  assert.equal(inWon({ ...input, rates: rates.slice(1) }, 0), null);
-  assert.equal(inWon({ ...input, rates: [] }, 0), null);
+  assert.equal(valueAccount({ ...input, rates: rates.slice(1) }, 0), null);
+  assert.equal(valueAccount({ ...input, rates: [] }, 0), null);
 });
 test("Missing close preserves intermediate flows and the index series", () => {
-  const r = inWon(
+  const r = valueAccount(
     {
       ...input,
       history: [day(a, 100, 900), day(b, null, 958), day(c, 0, 1068)],
@@ -76,7 +76,7 @@ test("Missing close preserves intermediate flows and the index series", () => {
   assert.equal(r.price, 10 * 1200);
 });
 test("Weekend funding earns only the subsequent FX movement", () => {
-  const r = inWon(
+  const r = valueAccount(
     {
       rates,
       today: b,
@@ -88,4 +88,98 @@ test("Weekend funding earns only the subsequent FX movement", () => {
   assert.equal(r.exchange, 10000);
   assert.equal(r.price, 0);
   assert.equal(r.history[1].factor, 1.1);
+});
+
+const fxEvent = (
+  id,
+  day,
+  kind,
+  amount,
+  krw,
+  commission,
+  balance,
+  won_balance,
+) => ({
+  ...movement(day, kind, amount, balance),
+  id,
+  krw: String(krw),
+  commission: String(commission),
+  won_balance,
+  clock: "09:00",
+});
+const dual = {
+  rates,
+  today: c,
+  cash: [
+    fxEvent(4, c, "fx_sell", -50, 64900, 100, 150, 354600),
+    fxEvent(3, b, "fx_buy", 100, -110200, 200, 200, 289700),
+    fxEvent(2, a, "fx_buy", 100, -100100, 100, 100, 399900),
+    fxEvent(1, a, "deposit", 0, 500000, 0, 100, 399900),
+  ],
+  history: [day(a, 0, 100), day(b, 0, 200), day(c, 0, 150)],
+};
+test("Conversion costs enter average basis and net proceeds exactly once", () => {
+  const r = valueAccount(dual, 0);
+  assert.equal(r.cash, 534600);
+  assert.equal(r.net, 500000);
+  assert.equal(r.fees, 400);
+  assert.equal(r.fxCash.average, 1051.5);
+  assert.equal(r.fxCash.realized, 12325);
+  assert.equal(r.fxCash.sales.get(4), 12325);
+  assert.equal(r.fxCash.unrealized, 22275);
+  assert.equal(r.fxCash.realized + r.fxCash.unrealized, r.exchange);
+  assert.equal(r.profit, 34600);
+  assert.equal(r.history[0].factor, 499900 / 500000);
+  assert.equal(r.history[1].factor, 509700 / 499900);
+  const usd = valueAccount(dual, 0, false);
+  assert.equal(usd.cash, 445.5);
+  assert.equal(usd.net, 500);
+  assert.equal(usd.profit, -54.5);
+  assert.equal(usd.fxCash.average, 1051.5);
+});
+test("Full conversion clears basis, then a new purchase starts fresh", () => {
+  const sold = fxEvent(5, c, "fx_sell", -150, 180000, 0, 0, 534600);
+  const flat = valueAccount(
+    { ...dual, cash: [sold, ...dual.cash], history: [] },
+    0,
+  );
+  assert.equal(flat.fxCash.average, null);
+  assert.equal(flat.fxCash.unrealized, 0);
+  assert.equal(flat.fxCash.realized, 34600);
+  const next = fxEvent(6, c, "fx_buy", 100, -125000, 0, 100, 409600);
+  assert.equal(
+    valueAccount({ ...dual, cash: [next, sold, ...dual.cash], history: [] }, 0)
+      .fxCash.average,
+    1250,
+  );
+});
+test("Buying stock consumes cash basis and selling stock acquires new dollars at spot", () => {
+  const buy = {
+    ...movement(b, "buy", -100, 0),
+    clock: "10:00",
+    won_balance: 399900,
+  };
+  const sell = {
+    ...movement(c, "sell", 120, 120),
+    clock: "11:00",
+    won_balance: 399900,
+  };
+  const r = valueAccount(
+    {
+      ...dual,
+      cash: [sell, buy, ...dual.cash.slice(2)],
+      history: [day(a, 0, 100), day(b, 100, 0), day(c, 0, 120)],
+    },
+    0,
+  );
+  assert.equal(r.fxCash.average, 1200);
+  assert.equal(r.fxCash.realized, 9900);
+  assert.equal(r.fxCash.saleProfit, 0);
+  assert.equal(r.price, 24000);
+  assert.equal(r.exchange, 19900);
+});
+test("Insufficient USD prevents misleading moving averages", () => {
+  const r = valueAccount({ ...dual, cash: dual.cash.slice(0, 1) }, 0);
+  assert.equal(r.shortDay, c);
+  assert.equal(r.fxCash, null);
 });

@@ -4,6 +4,7 @@ import { usd, percent, krw, quote } from "./portfolioFormat";
 
 export type Daily = {
   fx?: Rate;
+  negative?: boolean;
   day: string;
   value: number | null;
   factor: number | null;
@@ -170,7 +171,10 @@ export function Performance({
   const choose = (i: number) => setDate(rows[i]?.day ?? "");
   let growth = 1;
   const invalid = rows.some(
-    (r, i) => r.cash < 0 || (i > 0 && r.value != null && r.factor == null),
+    (r, i) =>
+      r.negative ||
+      r.cash < 0 ||
+      (i > 0 && r.value != null && r.factor == null),
   );
   const mine: Line = {
     label: "내 포트폴리오",
@@ -348,10 +352,10 @@ export function Performance({
               평가일까지 합산합니다.
             </p>
             <p>
-              매매는 주식과 현금 간 이동입니다. 포트폴리오는 기록한
-              배당금·수수료·세금을 포함하며 비교 지수는 배당을 제외합니다. 주식
-              분할은 자동 반영하지 않습니다. 시작일 지수가 없으면 더 짧은 기간을
-              선택해 주세요.
+              매매와 환전은 내부 이동입니다. 원화와 달러 현금을 모두 포함합니다.
+              포트폴리오는 기록한 배당금·수수료·세금을 포함하며 비교 지수는
+              배당을 제외합니다. 주식 분할은 자동 반영하지 않습니다. 시작일
+              지수가 없으면 더 짧은 기간을 선택해 주세요.
             </p>
           </details>
         </>

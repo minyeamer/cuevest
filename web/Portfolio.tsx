@@ -1,4 +1,4 @@
-import { inWon, type Rate } from "./currency";
+import { valueAccount, type Rate } from "./currency";
 import { Cash, type Movement } from "./Cash";
 import { usd, percent, type Value } from "./portfolioFormat";
 import { Performance, type Daily } from "./Performance";
@@ -183,11 +183,14 @@ export function Portfolio({
       : holdings.reduce((sum, h) => sum + h.value!, 0);
   const stockValue = missing ? null : (total ?? 0);
   const converted = useMemo(
-    () => (data ? inWon(data, stockValue) : null),
-    [data, stockValue],
+    () => (data ? valueAccount(data, stockValue, preferWon) : null),
+    [data, stockValue, preferWon],
   );
   const won = preferWon ? converted : null;
-  const history = won?.history ?? data?.history ?? [];
+  const unavailable =
+    !converted && !!data?.cash.some((e) => Number(e.krw) !== 0);
+  const history =
+    converted?.history ?? (unavailable ? [] : data?.history) ?? [];
   const pnl = total === null ? null : total - cost;
   const result = data?.stats.find((s) => s.scope === "total");
   const periods = data?.stats.filter((s) => s.scope === "period") ?? [];
@@ -241,11 +244,13 @@ export function Portfolio({
         <>
           {!converted && (
             <p role="status">
-              기록에 필요한 원달러 환율이 부족해 달러로 표시합니다. 수집
-              상태에서 FRED를 확인하세요.
+              기록에 필요한 환율이 부족합니다. 원화 잔고가 있으면 합산 평가를
+              보류합니다. 수집 상태에서 FRED를 확인하세요.
             </p>
           )}
           <Cash
+            account={converted}
+            unavailable={unavailable}
             won={won}
             entries={data.cash}
             today={today}
