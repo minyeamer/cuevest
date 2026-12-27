@@ -75,3 +75,45 @@ func (svc *Service) massiveValuation(key string) {
 		time.Sleep(13 * time.Second)
 	}
 }
+
+type fundamentals struct {
+	Symbol string
+	Metric map[string]any
+}
+
+func (f fundamentals) numbers(symbol string) []byte {
+	values := map[string]float64{}
+	if strings.ReplaceAll(f.Symbol, "-", ".") == symbol {
+		for k, v := range f.Metric {
+			if n, ok := v.(float64); ok {
+				values[k] = n
+			}
+		}
+	}
+	if len(values) == 0 {
+		panic("no facts")
+	}
+	data, err := json.Marshal(values)
+	platform.Check(err)
+	return data
+}
+
+// Share the serial Finnhub queue with news and market caps.
+func (svc *Service) syncMetrics() {
+	key := os.Getenv("FINNHUB_KEY")
+	if key == "" {
+		return
+	}
+	var pending []struct{ Symbol string }
+	platform.Check(json.Unmarshal(svc.db.List(`select q.symbol from quotes q left join jobs j on j.src='Finnhub Metrics' and j.item=q.symbol
+ where j.due is null or j.due<=now() order by j.updated nulls first,q.cap desc nulls last,q.symbol limit 10`), &pending))
+	for _, s := range pending {
+		svc.job("Finnhub Metrics", s.Symbol, 24*time.Hour, func() {
+			var f fundamentals
+			get("https://finnhub.io/api/v1/stock/metric?symbol="+s.Symbol+"&metric=all", map[string]string{"X-Finnhub-Token": key}, &f)
+			svc.db.Run(`insert into screening_metrics(symbol,metrics) values($1,$2)
+ on conflict(symbol) do update set metrics=excluded.metrics,fetched=now()`, s.Symbol, f.numbers(s.Symbol))
+		})
+		time.Sleep(1100 * time.Millisecond)
+	}
+}

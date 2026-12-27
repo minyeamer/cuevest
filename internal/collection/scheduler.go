@@ -37,6 +37,6 @@ func (svc *Service) Start() {
 		svc.secBatch("SEC Filings", svc.filings)
 		svc.secBatch("SEC Facts", svc.facts)
 	})
-	svc.schedule("Finnhub", 3*time.Second, func() { svc.syncEarnings(); svc.syncValuations(); svc.syncNews() })
+	svc.schedule("Finnhub", 3*time.Second, func() { svc.syncEarnings(); svc.syncValuations(); svc.syncMetrics(); svc.syncNews() })
 	svc.schedule("Alpaca", time.Second, svc.syncHistory)
 }
