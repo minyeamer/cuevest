@@ -1,0 +1,75 @@
+.screener {
+  padding: 16px 18px;
+  display: grid;
+  gap: 12px;
+  background: var(--inset);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.screener .row {
+  gap: 8px;
+}
+.screener .templates button {
+  font-size: 12px;
+  background-color: var(--badge);
+  color: var(--link);
+  border: none;
+}
+.screener .templates button:hover {
+  background-color: var(--accent);
+  color: var(--contrast);
+}
+.screener label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.screener input[type="number"] {
+  width: 110px;
+}
+.screener label input[type="number"] {
+  width: 78px;
+}
+.criterion {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.criterion .picker:first-child {
+  width: 245px;
+}
+.criterion [aria-pressed="true"],
+.filters [aria-expanded="true"]:not(.picker) {
+  background: var(--accent);
+  color: var(--contrast);
+}
+.screener [role="alert"] {
+  color: var(--up);
+}
+.stocks td small.measurement {
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin-top: 4px;
+  color: var(--link);
+}
+.stocks td small.measurement[data-match="false"] {
+  color: var(--secondary);
+}
+@media (max-width: 600px) {
+  .screener {
+    padding: 12px;
+  }
+  .criterion .picker:first-child {
+    width: 100%;
+  }
+  .screener input[type="number"] {
+    width: 88px;
+  }
+  .screener .templates button {
+    padding: 6px;
+  }
+  .screener > small {
+    line-height: 1.6;
+  }
+}

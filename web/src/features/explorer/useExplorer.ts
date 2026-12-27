@@ -1,3 +1,4 @@
+import { useScreening } from "./useScreening";
 import { useState, useEffect } from "react";
 import { api } from "../../shared/api";
 import type { Stock, Bar } from "../../shared/market";
@@ -6,6 +7,7 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
   const [focus, compare] = useState(""),
     [peers, updatePeers] = useState<string[]>([]);
   function focusOn(symbol: string) {
+    screen.update([], false);
     compare(symbol);
     updatePeers([]);
     choose("");
@@ -29,6 +31,7 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
     [selected, open] = useState(""),
     [bars, draw] = useState<Bar[]>([]),
     [error, fail] = useState(false);
+  const screen = useScreening(rows, go);
   const reload = () =>
     api("screen")
       .then((data) => {
@@ -78,6 +81,7 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
     };
   });
   const filtered = all
+    .filter(screen.accepts)
     .filter(
       (s) =>
         (!watch || watch.symbols.includes(s.symbol)) &&
@@ -91,6 +95,8 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
           .includes(q.trim().toLowerCase()),
     )
     .sort((a, b) => {
+      if (screen.rank !== null)
+        return screen.compare(a, b) || a.symbol.localeCompare(b.symbol);
       const av = a[sort],
         bv = b[sort];
       if (av == null || bv == null)
@@ -131,6 +137,7 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
     symbol: "기업",
   };
   function sortBy(k: keyof typeof sorts) {
+    screen.sort(null);
     direction(k === sort ? !asc : k === "symbol");
     order(k);
     go(0);
@@ -147,6 +154,7 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
   }, [params, rows]);
   const stock = rows.find((s) => s.symbol === selected);
   return {
+    screen,
     rows,
     all,
     q,

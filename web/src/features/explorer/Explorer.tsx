@@ -1,3 +1,4 @@
+import { Screener, Measurements } from "./Screener";
 import { Select } from "../../shared/ui/Controls";
 import { fmt } from "../../shared/format";
 import { MarketMap } from "./MarketMap";
@@ -19,6 +20,7 @@ export function Explorer({
   pickGroup: (id: number) => void;
 }) {
   const {
+    screen,
     rows,
     all,
     q,
@@ -51,9 +53,18 @@ export function Explorer({
   } = model;
   function column(k: keyof typeof sorts) {
     return (
-      <th aria-sort={sort === k ? (asc ? "ascending" : "descending") : "none"}>
+      <th
+        aria-sort={
+          screen.rank === null && sort === k
+            ? asc
+              ? "ascending"
+              : "descending"
+            : "none"
+        }
+      >
         <button className="sortButton" onClick={() => sortBy(k)}>
-          {sorts[k]} {sort === k ? (asc ? "↑" : "↓") : "↕"}
+          {sorts[k]}{" "}
+          {screen.rank === null && sort === k ? (asc ? "↑" : "↓") : "↕"}
         </button>
       </th>
     );
@@ -164,10 +175,15 @@ export function Explorer({
           {!map && (
             <>
               <Select
-                value={sort}
+                value={screen.rank === null ? sort : "custom"}
                 aria-label="정렬 기준"
                 onChange={(e) => sortBy(e.target.value as keyof typeof sorts)}
               >
+                {screen.rank !== null && (
+                  <option value="custom" disabled>
+                    상세 조건순
+                  </option>
+                )}
                 {Object.entries(sorts).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}순
@@ -177,16 +193,20 @@ export function Explorer({
               <button
                 className="direction"
                 aria-label={
-                  asc
+                  (screen.rank === null ? asc : screen.ascending)
                     ? "오름차순, 내림차순으로 전환"
                     : "내림차순, 오름차순으로 전환"
                 }
                 onClick={() => {
+                  if (screen.rank !== null) {
+                    screen.rankBy(screen.rank);
+                    return;
+                  }
                   direction(!asc);
                   go(0);
                 }}
               >
-                {asc ? "↑" : "↓"}
+                {(screen.rank === null ? asc : screen.ascending) ? "↑" : "↓"}
               </button>
               <Select
                 aria-label="차트 종류"
@@ -199,9 +219,21 @@ export function Explorer({
               </Select>
             </>
           )}
-          {(idx || sector || industry || q || group > 0) && (
+          <button
+            aria-expanded={screen.expanded}
+            onClick={() => screen.toggle(!screen.expanded)}
+          >
+            상세 필터{screen.rules.length ? " · " + screen.rules.length : ""}
+          </button>
+          {(screen.rules.length > 0 ||
+            idx ||
+            sector ||
+            industry ||
+            q ||
+            group > 0) && (
             <button
               onClick={() => {
+                screen.update([], false);
                 pickGroup(0);
                 choose("");
                 chooseSector("");
@@ -212,7 +244,22 @@ export function Explorer({
             </button>
           )}
         </div>
-        {!filtered.length ? (
+        <Screener m={screen} />
+        {(screen.expanded || screen.rules.length > 0) && screen.error && (
+          <p role="alert">
+            상세 지표 갱신 실패{" "}
+            <button onClick={screen.retry}>다시 시도</button>
+          </p>
+        )}
+        {screen.rules.length > 0 && (!screen.ready || screen.loading) ? (
+          <p>
+            {!screen.ready
+              ? "상세 필터 입력을 확인하세요."
+              : screen.error
+                ? "지표를 불러올 수 없습니다."
+                : "지표를 불러오는 중입니다."}
+          </p>
+        ) : !filtered.length ? (
           <p>
             {!rows.length
               ? "종목 데이터를 확인하고 있습니다."
@@ -252,6 +299,7 @@ export function Explorer({
                           {s.symbol}
                         </button>
                         <small title={s.name}>{s.name}</small>
+                        <Measurements m={screen} symbol={s.symbol} />
                       </td>
                       <td>
                         {sectorLabel(s.sector)}

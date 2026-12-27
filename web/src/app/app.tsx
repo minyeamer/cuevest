@@ -274,3 +274,4 @@ function App() {
 }
 createRoot(document.getElementById("root")!).render(<App />);
 import "../shared/ui/controls.css";
+import "../features/explorer/screener.css";
