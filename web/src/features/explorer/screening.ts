@@ -30,6 +30,8 @@ export const sections = {
     streak: "연속 상승일 (+) / 하락일 (−)",
   },
   "추세 · 모멘텀": {
+    smaPrice: "이동평균 가격 ($)",
+    emaPrice: "지수이동평균 가격 ($)",
     ma: "이동평균선 이격률 (%)",
     ema: "지수이동평균선 이격률 (%)",
     gold: "골든크로스",
@@ -158,6 +160,8 @@ export const dual = (k: string) => cross(k) || k === "spread";
 export const period = (k: string) =>
   dual(k) ||
   [
+    "smaPrice",
+    "emaPrice",
     "ma",
     "ema",
     "rsi",
@@ -289,6 +293,10 @@ function compute(r: Rule, s: Stock, d: History) {
         count++;
       return count * sign;
     }
+    case "smaPrice":
+      return avg(c.slice(0, n));
+    case "emaPrice":
+      return exponential(c, n)[0];
     case "ma":
       return distance(p, avg(c.slice(0, n)));
     case "ema":
