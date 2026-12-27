@@ -87,7 +87,8 @@ func registerAgenda(router *httpapi.Router, db store.DB) {
 			"trades": db.List(`select j.id,j.note,n.title,f.buying,to_char(f.stamp,'YYYY-MM-DD"T"HH24:MI') stamp,
  f.price::text price,f.qty::text qty,f.reason from journal j join fills f on j.id=f.trade
  left join notes n on n.id=j.note where j.symbol=$1 order by f.stamp,f.buying desc,f.trade,f.seq`, s),
-			"dates": db.List(calendarDays, s, "Finnhub Calendar", "1900-01-01", "9999-12-31"),
+			"coverage": db.List(`select min(stamp at time zone 'America/New_York')::date as first,max(stamp at time zone 'America/New_York')::date as last,count(*) from events where src='Finnhub' and stamp is not null and (symbol=$1 or symbol in (select symbol from stocks where cik=(select cik from stocks where symbol=$1 and cik<>'')))`, s),
+			"dates":    db.List(calendarDays, s, "Finnhub Calendar", "1900-01-01", "9999-12-31"),
 		}
 	})
 

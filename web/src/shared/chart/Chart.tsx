@@ -1,4 +1,5 @@
 import type { Bar } from "../market";
+import { markerPriority } from "./priority";
 import { Symbols, type Dots } from "./Markers";
 export function Chart({
   dots,
@@ -27,27 +28,31 @@ export function Chart({
     max = Math.max(...bars.map((b) => Math.max(b.h, b.ma))),
     y = (p: number) => h - 3 - ((h - 6) * (p - min)) / (max - min || 1),
     x = (i: number) => d * (i + 0.5);
-  // Stagger neighboring headlines while keeping their trading-day x coordinates.
-  const laneEnds: number[] = [];
-  const lanes =
-    news &&
-    bars.map((bar, i) => {
-      if (!news.has(bar.day)) return 0;
-      const free = laneEnds.findIndex((end) => end <= x(i));
-      const lane =
-        free >= 0
-          ? free
-          : laneEnds.length < 4
-            ? laneEnds.length
-            : laneEnds.indexOf(Math.min(...laneEnds));
-      laneEnds[lane] = x(i) + 22;
-      return lane;
-    });
+  const marks =
+    large && selectDay
+      ? bars
+          .map((bar, i) => {
+            const items = dots?.get(bar.day);
+            const headline = news?.get(bar.day);
+            const priority = markerPriority(
+              items,
+              !!headline,
+              !!markers?.has(bar.day),
+            );
+            return { i, day: bar.day, items, headline, priority };
+          })
+          .filter((m) => m.priority >= 0)
+          .sort(
+            (a, b) =>
+              b.priority - a.priority ||
+              Number(a.i === cursor) - Number(b.i === cursor),
+          )
+      : [];
   const trendPoints = bars.map((b, i) => x(i) + "," + y(b.ma)).join(" ");
   const color = bars.at(-1)!.c >= bars[0].c ? "var(--up)" : "var(--down)";
   return (
     <svg
-      viewBox={`0 0 ${w} ${large ? h + 108 + Math.max(0, laneEnds.length - 1) * 22 : h}`}
+      viewBox={`0 0 ${w} ${large ? h + 32 : h}`}
       onClick={
         selectDay &&
         ((e) => {
@@ -105,80 +110,21 @@ export function Chart({
           />
         </g>
       )}
-      {markers &&
-        bars.map(
-          (b, i) =>
-            markers.has(b.day) &&
-            !news?.has(b.day) && (
-              <circle
-                key={b.day}
-                cx={x(i)}
-                cy={h + 91}
-                r={cursor === i ? 10 : 6}
-                fill="var(--link)"
-              />
-            ),
-        )}
-      {news &&
-        selectDay &&
-        bars.map((bar, i) => {
-          const title = news.get(bar.day);
-          if (!title) return null;
-          const label = bar.day + " 주요 뉴스 · " + title;
-          return (
-            <g
-              key={bar.day}
-              className="tradeMarker"
-              role="button"
-              tabIndex={0}
-              aria-label={label}
-              transform={`translate(${x(i)} ${h + 91 + (lanes?.[i] ?? 0) * 22})`}
-              onClick={(e) => {
-                e.stopPropagation();
-                selectDay(i);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  selectDay(i);
-                }
-              }}
-            >
-              <title>{label}</title>
-              <rect
-                x="-10"
-                y="-10"
-                width="20"
-                height="20"
-                fill="transparent"
-                stroke="none"
-              />
-              <path
-                d="M0 -10 L3 -3 L10 -3 L5 2 L6 9 L0 5 L-6 9 L-5 2 L-10 -3 L-3 -3 Z"
-                fill="var(--news-gold)"
-                stroke={cursor === i ? "var(--text)" : "var(--inset)"}
-              />
-            </g>
-          );
-        })}
-      {dots &&
-        selectDay &&
-        bars.map((bar, i) => {
-          const items = dots.get(bar.day);
-          return (
-            items && (
-              <Symbols
-                key={bar.day}
-                day={bar.day}
-                items={items}
-                top={h + 2}
-                x={x(i)}
-                selected={i === cursor}
-                select={() => selectDay(i)}
-              />
-            )
-          );
-        })}
+      {selectDay &&
+        marks.map((m) => (
+          <Symbols
+            key={m.day}
+            day={m.day}
+            items={m.items}
+            headline={m.headline}
+            width={Math.min(19, d)}
+            priority={m.priority}
+            x={x(m.i)}
+            top={h + 17}
+            selected={m.i === cursor}
+            select={() => selectDay(m.i)}
+          />
+        ))}
       {cursor != null && (
         <path
           stroke="var(--text)"

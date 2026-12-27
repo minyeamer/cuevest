@@ -48,6 +48,7 @@ export function History({
       live = false;
     };
   }, [symbol, version]);
+  const coverage = data.coverage?.[0];
   const dots = groupDates(data, symbol, peers);
   const keys = [...dots.keys()].sort();
   const observed = new Set(bars.map((b) => b.day));
@@ -165,9 +166,7 @@ export function History({
     choose(bars[i].day);
     inspect(0);
   };
-  const dates = bars.filter(
-    (b) => markers.has(b.day) || dots.get(b.day)?.dates.length,
-  );
+  const dates = bars.filter((b) => markers.has(b.day) || dots.has(b.day));
   return (
     <>
       <div className="plot">
@@ -231,7 +230,8 @@ export function History({
               <option key={b.day} value={b.day}>
                 {b.day} ·{" "}
                 {[
-                  news.has(b.day) && "★ 주요 뉴스",
+                  dots.get(b.day)?.trades.some((t) => t.buying) && "▲ 매수",
+                  dots.get(b.day)?.trades.some((t) => !t.buying) && "▼ 매도",
                   dots.get(b.day)?.dates.some((d) => !d.peer) && "기업 일정",
                   ...new Set(
                     dots
@@ -239,6 +239,8 @@ export function History({
                       ?.dates.filter((d) => d.peer)
                       .map((d) => "◆ " + d.symbol),
                   ),
+                  news.has(b.day) && "★ 주요 뉴스",
+                  markers.get(b.day)?.some((m) => !m.stars) && "● 기타 이벤트",
                 ]
                   .filter(Boolean)
                   .join(" · ") || "이벤트"}
@@ -247,9 +249,17 @@ export function History({
           </select>
         </div>
         <small>
-          미 동부 기준 · 휴장일 주요 뉴스는 다음 일봉에 표시합니다. 예정 일정은
-          차트 아래에서 확인하세요.
+          미 동부 기준 · 겹치는 표시는 범례 왼쪽부터 우선합니다. 날짜를 선택하면
+          같은 날의 내역을 모두 볼 수 있습니다. 휴장일 주요 뉴스는 다음 일봉에
+          표시합니다.
         </small>
+        {showNews && coverage && (
+          <p className="scoreHelp">
+            {coverage.first
+              ? `뉴스 보유 기간 ${coverage.first} ~ ${coverage.last} · 현재 차트 내 주요 뉴스 ${news.size}일`
+              : "아직 수집된 뉴스가 없습니다."}
+          </p>
+        )}
       </div>
       {extra}
       {pending.length > 0 && (

@@ -20,7 +20,11 @@ type Schedule = {
   actual: number | null;
   estimate: number | null;
 };
-export type Annotations = { trades: Execution[]; dates: Schedule[] };
+export type Annotations = {
+  coverage?: { first: string | null; last: string | null; count: number }[];
+  trades: Execution[];
+  dates: Schedule[];
+};
 export type Dots = Map<string, Annotations>;
 
 export function groupDates(data: Annotations, symbol: string, peers: boolean) {
@@ -36,34 +40,51 @@ export function groupDates(data: Annotations, symbol: string, peers: boolean) {
   return days;
 }
 
+const glyphs = [
+  ["M0 -9 L-9 7 H9 Z", "up"],
+  ["M0 9 L-9 -7 H9 Z", "down"],
+  ["M-7 -7 H7 V7 H-7 Z", "trend"],
+  ["M0 -9 L9 0 L0 9 L-9 0 Z", "down"],
+  [
+    "M0 -10 L3 -3 L10 -3 L5 2 L6 9 L0 5 L-6 9 L-5 2 L-10 -3 L-3 -3 Z",
+    "news-gold",
+  ],
+  ["M-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0", "link"],
+];
 export function Symbols({
+  width,
   items,
   day,
   x,
   top,
   selected,
   select,
+  priority,
+  headline,
 }: {
-  items: Annotations;
+  width: number;
+  items?: Annotations;
   day: string;
   x: number;
   top: number;
   selected: boolean;
   select: () => void;
+  priority: number;
+  headline?: string;
 }) {
-  const buy = items.trades.some((t) => t.buying);
-  const sell = items.trades.some((t) => !t.buying);
   const label = [
     day,
-    buy && "매수",
-    sell && "매도",
-    items.dates.some((d) => !d.peer) && "기업 일정",
-    ...items.dates
-      .filter((d) => d.peer)
-      .map((d) => d.symbol + " 경쟁사 " + d.title),
+    items?.trades.some((t) => t.buying) && "매수",
+    items?.trades.some((t) => !t.buying) && "매도",
+    ...(items?.dates ?? []).map(
+      (d) => d.symbol + (d.peer ? " 경쟁사 " : " 기업 일정 ") + d.title,
+    ),
+    headline && "주요 뉴스 · " + headline,
+    priority === 5 && "기타 이벤트",
   ]
     .filter(Boolean)
     .join(" · ");
+  const [path, color] = glyphs[priority];
   return (
     <g
       role="button"
@@ -85,14 +106,15 @@ export function Symbols({
       strokeWidth={1.3}
     >
       <title>{label}</title>
-      {buy && <path d="M0 1 L-9 17 H9 Z" fill="var(--up)" />}
-      {sell && <path d="M0 37 L-9 21 H9 Z" fill="var(--down)" />}
-      {items.dates.some((d) => !d.peer) && (
-        <rect x="-7" y="43" width="14" height="14" rx="3" fill="var(--trend)" />
-      )}
-      {items.dates.some((d) => d.peer) && (
-        <path d="M0 60 L8 68 L0 76 L-8 68 Z" fill="var(--down)" />
-      )}
+      <rect
+        x={-width / 2}
+        y="-10"
+        width={width}
+        height="20"
+        fill="transparent"
+        stroke="none"
+      />
+      <path pointerEvents="none" d={path} fill={`var(--${color})`} />
     </g>
   );
 }

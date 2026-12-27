@@ -4,9 +4,17 @@ import { api } from "../api";
 type HeadlineData = { id: number; title: string; src: string; edited: boolean };
 const requests = new Map<string, Promise<string>>();
 let queue = Promise.resolve();
-function translation(item: HeadlineData, active: () => boolean) {
+function translation(
+  item: HeadlineData,
+  active: () => boolean,
+): Promise<string> {
   const cached = requests.get(item.title);
-  if (cached) return cached;
+  if (cached)
+    return cached.catch((error) => {
+      if (error.message === "inactive" && active())
+        return translation(item, active);
+      throw error;
+    });
   const request = queue.then(async () => {
     if (!active()) throw new Error("inactive");
     return (await api("events/translate", { id: item.id })) as string;

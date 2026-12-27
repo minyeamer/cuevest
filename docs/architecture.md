@@ -15,8 +15,8 @@ Cuevest는 Go 실행 파일 하나에 웹 화면과 마이그레이션을 포함
 | `internal/research` | 분석 노트, 이미지, 관심 그룹 |
 | `internal/portfolio` | 매매 일지, 현금·환전 원장, 자산 및 성과 조회 |
 | `web/src/app` | React 진입점, 화면 간 이동, 모달 연결과 스타일 적용 순서 |
-| `web/src/features` | `explorer` 종목 탐색, `stock` 종목 상세, `research` 노트·관심 그룹·일정, `portfolio` 일지·자산, `status` 수집 상태 |
-| `web/src/shared` | API 클라이언트, 숫자 형식, 공통 시장 타입, 탐색과 상세가 함께 쓰는 `chart/` |
+| `web/src/features` | `explorer` 종목 탐색, `news` 전체 기업 뉴스, `stock` 종목 상세, `research` 노트·관심 그룹·일정, `portfolio` 일지·자산, `status` 수집 상태 |
+| `web/src/shared` | API 클라이언트, 숫자 형식, 공통 시장 타입, `news/`의 제목 번역과 카드 스타일, 탐색과 상세가 함께 쓰는 `chart/` |
 | `web/src/styles`, `web/src/theme` | 공통 스타일·반응형 규칙, 첫 화면 테마 적용 및 선택 UI |
 | `web/static`, `web/embed.go` | 직접 관리하는 index.html, 생성된 JS·CSS와 Go 정적 파일 핸들러 |
 | `scripts/`, `docs/` | 운영·검증 스크립트와 공개 문서. 내부 자료는 무시되는 `docs/draft/`에 보관 |
