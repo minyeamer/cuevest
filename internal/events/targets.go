@@ -54,7 +54,7 @@ func (c priceChange) kind() string {
 }
 
 // Older headlines and newly ingested ones use the same parser. Preserve edited records.
-func enrich(data json.RawMessage, targetsOnly bool) []map[string]any {
+func enrich(data json.RawMessage, filter string, m matcher) []map[string]any {
 	var rows []map[string]any
 	decoder := json.NewDecoder(strings.NewReader(string(data)))
 	decoder.UseNumber()
@@ -69,10 +69,17 @@ func enrich(data json.RawMessage, targetsOnly bool) []map[string]any {
 			}
 		}
 		k, _ := r["kind"].(string)
-		if !targetsOnly || strings.HasPrefix(k, "목표가") {
+		delete(r, "headline_rank")
+		if r["competitor"] == false && (k == "뉴스" || r["src"] == "Finnhub") {
+			r["stars"], r["reason"] = m.score(r["title"].(string))
+		}
+		if filter == "highlights" && r["stars"] != 3 {
+			continue
+		}
+		if filter != "targets" || strings.HasPrefix(k, "목표가") {
 			out = append(out, r)
 		}
-		if len(out) == 200 {
+		if filter != "highlights" && len(out) == 200 {
 			break
 		}
 	}

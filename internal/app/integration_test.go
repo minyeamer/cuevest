@@ -129,4 +129,17 @@ func TestIntegration(t *testing.T) {
 	}
 	env.checkDaily(t)
 	env.checkPortfolio(t)
+	for _, symbol := range []string{"GOOG", "GOOGL"} {
+		events.Save(db, events.Event{Symbol: symbol, Kind: "뉴스", Title: "Google reports earnings", Stamp: &stamp}, "Finnhub", "earn")
+	}
+	events.Save(db, events.Event{Symbol: "GOOG", Kind: "뉴스", Title: "Tesla reports earnings", Stamp: &stamp}, "Finnhub", "other")
+	var highlights []struct {
+		Symbol string
+		Stars  int
+	}
+	platform.Check(json.Unmarshal([]byte(env.request(t, "GET", "events/GOOGL?type=highlights", "", 200)), &highlights))
+	if len(highlights) != 1 || highlights[0].Symbol != "GOOGL" || highlights[0].Stars != 3 {
+		t.Fatal(highlights)
+	}
+	env.request(t, "POST", "events/translate", `{"id":1}`, 400)
 }
