@@ -56,3 +56,13 @@ test("crosses require a transition within the requested sessions", () => {
 test("every indicator has a usable default rule", () => {
   for (const k of Object.keys(labels)) assert.ok(valid(rule(k)), k);
 });
+import { satisfies } from "./screening.ts";
+test("all is neutral even in OR and MA range includes both endpoints", () => {
+  const a = rule("pb"),
+    r = rule("ma", "-5", "between", "0");
+  assert.equal(satisfies([a], [null], true), true);
+  assert.equal(satisfies([a, r], [null, 1], true), false);
+  assert.equal(satisfies([a, r], [null, -5], false), true);
+  assert.equal(satisfies([a, r], [null, 0], false), true);
+  assert.equal(satisfies([a, r], [null, null], false), false);
+});

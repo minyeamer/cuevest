@@ -17,7 +17,7 @@ button.picker[aria-expanded="true"] {
   z-index: 10000;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 0;
   padding: 9px;
   border-radius: 12px;
   border: 1px solid var(--border);
@@ -27,6 +27,13 @@ button.picker[aria-expanded="true"] {
 }
 .choices input[type="search"] {
   width: 100%;
+  height: 39px;
+  min-height: 39px;
+  margin: 0;
+  padding: 0 10px;
+  outline-offset: -2px;
+  font-size: 14px;
+  flex: none;
   background: var(--inset);
   color: var(--text);
 }

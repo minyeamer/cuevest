@@ -3,6 +3,7 @@ import { Select, CloseButton } from "../../shared/ui/Controls";
 import { fmt } from "../../shared/format";
 import {
   rule,
+  matches,
   valid,
   cross,
   dual,
@@ -171,17 +172,37 @@ export function Screener({ m }: { m: Model }) {
             일
           </label>
         );
+        const unit =
+          labels[r.key].match(/[(](%|배|주|억 달러|백만 달러|[$])[)]$/)?.[1] ??
+          "";
         const number = (key: "a" | "b") => (
-          <input
-            type="number"
-            step="any"
-            aria-label={key === "a" ? "기준값" : "상한값"}
-            placeholder={key === "a" ? "기준값" : "상한값"}
-            value={r[key]}
-            onChange={(e) => patch({ [key]: e.target.value })}
-          />
+          <label>
+            <input
+              type="number"
+              step="any"
+              aria-label={
+                key === "a" ? (bounds(r) ? "하한값" : "기준값") : "상한값"
+              }
+              placeholder={
+                key === "a" ? (bounds(r) ? "하한값" : "기준값") : "상한값"
+              }
+              value={r[key]}
+              onChange={(e) => patch({ [key]: e.target.value })}
+            />
+            {unit}
+            {bounds(r) &&
+              (r.op === "between"
+                ? key === "a"
+                  ? "이상"
+                  : "이하"
+                : key === "a"
+                  ? "미만"
+                  : "초과")}
+          </label>
         );
-        const count = [...m.values.values()].filter((v) => v[i] != null).length;
+        const count = [...m.values.values()].filter((v) =>
+          matches(r, v[i]),
+        ).length;
         return (
           <div key={i} className="row criterion">
             <Select
@@ -212,8 +233,12 @@ export function Screener({ m }: { m: Model }) {
                     </option>
                   ))}
                 </Select>
-                {r.op !== "available" && number("a")}
-                {bounds(r) && <>~ {number("b")}</>}
+                {r.op !== "all" && r.op !== "available" && number("a")}
+                {bounds(r) && (
+                  <>
+                    {r.op === "between" ? "~" : "또는"} {number("b")}
+                  </>
+                )}
               </>
             )}
             {!valid(r) ? (
@@ -221,11 +246,7 @@ export function Screener({ m }: { m: Model }) {
                 기간 1~252일, 단기 &lt; 장기, 수치 범위를 확인하세요.
               </small>
             ) : (
-              !m.loading && (
-                <small>
-                  {cross(r.key) ? "발생" : "값 있음"} {count}종목
-                </small>
-              )
+              !m.loading && <small>단독 충족 {count}종목</small>
             )}
             <span className="spacer" />
             <button onClick={() => m.rankBy(i)} aria-pressed={m.rank === i}>
@@ -235,6 +256,19 @@ export function Screener({ m }: { m: Model }) {
               aria-label={labels[r.key] + " 조건 삭제"}
               onClick={() => update(rules.filter((_, j) => i !== j))}
             />
+            {["ma", "ema"].includes(r.key) && valid(r) && (
+              <small className="rangeHelp">
+                종가가 {r.n}거래일 {r.key === "ema" ? "지수" : ""}이동평균 대비{" "}
+                {bounds(r)
+                  ? r.op === "between"
+                    ? r.a + "% 이상 " + r.b + "% 이하 (양 끝 포함)"
+                    : r.a + "% 미만 또는 " + r.b + "% 초과"
+                  : r.a && r.op !== "all" && r.op !== "available"
+                    ? r.a + "% " + operators[r.op]
+                    : "0%이면 평균과 같습니다."}{" "}
+                · 음수는 평균 아래, 양수는 평균 위입니다.
+              </small>
+            )}
           </div>
         );
       })}
@@ -265,7 +299,8 @@ export function Screener({ m }: { m: Model }) {
       <small>
         최신 수집 종가 기준 · 기간은 거래일, 52주는 최근 364일 장중 고저가
         기준입니다. 평균 거래량은 당일을 제외합니다. 교차는 지정 기간 내 발생
-        여부입니다. 값이 없으면 해당 조건을 충족하지 않습니다.
+        여부입니다. ‘전체’는 필터링에 사용하지 않습니다. 나머지 조건은 데이터가
+        있어야 충족합니다.
       </small>
       <small>
         Finnhub 재무 지표 {m.count}종목 수집 · 기본 최근 12개월, 재무상태표는

@@ -113,13 +113,14 @@ export const labels: Record<string, string> = Object.assign(
   ...Object.values(sections),
 );
 export const operators = {
+  all: "전체",
   gte: "이상",
   lte: "이하",
   gt: "초과",
   lt: "미만",
   between: "범위 내",
   outside: "범위 밖",
-  available: "값 있는 종목",
+  available: "데이터 있음",
 };
 export type Rule = {
   key: string;
@@ -133,7 +134,7 @@ export type Rule = {
 export function rule(
   key: string,
   a = "",
-  op: Rule["op"] = "available",
+  op: Rule["op"] = "all",
   b = "",
 ): Rule {
   return {
@@ -183,11 +184,13 @@ export function valid(r: Rule) {
   const numeric = (s: string) =>
     typeof s === "string" && s.trim() !== "" && Number.isFinite(+s);
   return (
+    r.op === "all" ||
     r.op === "available" ||
     (numeric(r.a) && (!bounds(r) || (numeric(r.b) && +r.b >= +r.a)))
   );
 }
 export function matches(r: Rule, v: number | null) {
+  if (r.op === "all" && !cross(r.key)) return true;
   if (v == null || !Number.isFinite(v)) return false;
   if (cross(r.key)) return v < r.days;
   switch (r.op) {
@@ -203,6 +206,7 @@ export function matches(r: Rule, v: number | null) {
       return v >= +r.a && v <= +r.b;
     case "outside":
       return v < +r.a || v > +r.b;
+    case "all":
     case "available":
       return true;
   }
@@ -344,4 +348,18 @@ export function measure(r: Rule, s: Stock, d?: History) {
   if (!d || s.day !== d.day || !valid(r)) return null;
   const v = compute(r, s, d);
   return v != null && Number.isFinite(v) ? Number(v.toFixed(10)) : null;
+}
+
+export function satisfies(
+  rules: Rule[],
+  values: (number | null)[],
+  any: boolean,
+) {
+  let active = false;
+  for (const [i, r] of rules.entries()) {
+    if (r.op === "all" && !cross(r.key)) continue;
+    active = true;
+    if (matches(r, values[i]) === any) return any;
+  }
+  return !active || !any;
 }

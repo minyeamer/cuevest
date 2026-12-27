@@ -73,3 +73,10 @@
     line-height: 1.6;
   }
 }
+.rangeHelp {
+  flex-basis: 100%;
+  color: var(--link);
+}
+.criterion label input[step="any"] {
+  width: 96px;
+}

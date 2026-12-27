@@ -1,7 +1,13 @@
 import { useEffect, useState, useMemo } from "react";
 import { api } from "../../shared/api";
 import type { Stock } from "../../shared/market";
-import { matches, measure, valid, type Rule, type History } from "./screening";
+import {
+  satisfies,
+  measure,
+  valid,
+  type Rule,
+  type History,
+} from "./screening";
 
 export function useScreening(rows: Stock[], go: (page: number) => void) {
   const [expanded, toggle] = useState(false),
@@ -43,8 +49,7 @@ export function useScreening(rows: Stock[], go: (page: number) => void) {
   function accepts(s: Stock) {
     if (!rules.length) return true;
     if (!ready || !data) return false;
-    const check = (r: Rule, i: number) => matches(r, values.get(s.symbol)![i]);
-    return any ? rules.some(check) : rules.every(check);
+    return satisfies(rules, values.get(s.symbol)!, any);
   }
   function compare(a: Stock, b: Stock) {
     if (rank === null) return 0;
