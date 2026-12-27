@@ -63,16 +63,21 @@ docker compose exec -T db psql -U cuevest -d cuevest_restore -c 'select count(*)
 
 ## 개발
 
+[아키텍처와 파일 배치 규칙](docs/architecture.md)에서 기능별 경계와 빌드 순서를 확인할 수 있다.
+
 Go 1.26, Node 24 이상에서 다음 순서로 실행한다. 정적 파일을 Go 바이너리에 포함하므로 프론트엔드를 먼저 빌드한다.
 
 ```sh
 npm ci
+npm run check:architecture
 npm run build
+npm test
 go test ./...
 go vet ./...
+go build ./cmd/cuevest
 ```
 
-별도 빈 PostgreSQL에 대한 연결 문자열을 CUEVEST_TEST_DATABASE에 지정하면 통합 테스트가 실행된다. 운영 DB를 사용하지 않는다. 마이그레이션은 sql/에 새 번호 파일로 추가한다.
+별도 빈 PostgreSQL에 대한 연결 문자열을 CUEVEST_TEST_DATABASE에 지정하면 통합 테스트가 실행된다. 운영 DB를 사용하지 않는다. 마이그레이션은 `internal/platform/store/sql/`에 새 번호 파일로 추가한다.
 
 ## 분석 노트와 캘린더
 

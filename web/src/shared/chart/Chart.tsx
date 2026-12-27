@@ -1,5 +1,4 @@
-import type { Bar } from "../../shared/market";
-import type { Entry } from "./Events";
+import type { Bar } from "../market";
 import { Symbols, type Dots } from "./Markers";
 export function Chart({
   dots,
@@ -14,7 +13,7 @@ export function Chart({
   mode: string;
   large?: boolean;
   cursor?: number;
-  markers?: Map<string, Entry[]>;
+  markers?: { has(day: string): boolean };
   dots?: Dots;
   selectDay?: (i: number) => void;
 }) {

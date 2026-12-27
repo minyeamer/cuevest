@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { api } from "../../shared/api";
 import type { Stock, Bar } from "../../shared/market";
-import { sectorLabel } from "./MarketMap";
+import { sectorLabel } from "./labels";
 export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
   const [focus, compare] = useState(""),
     [peers, updatePeers] = useState<string[]>([]);

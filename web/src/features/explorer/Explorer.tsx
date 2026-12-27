@@ -1,6 +1,7 @@
 import { fmt } from "../../shared/format";
-import { MarketMap, sectorLabel, capLabel } from "./MarketMap";
-import { Chart } from "../stock/Chart";
+import { MarketMap } from "./MarketMap";
+import { sectorLabel, capLabel } from "./labels";
+import { Chart } from "../../shared/chart/Chart";
 import type { useExplorer } from "./useExplorer";
 const indexes: Record<string, string> = {
   SP500: "S&P 500",

@@ -2,6 +2,7 @@
   "private": true,
   "scripts": {
     "build": "tsc --noEmit && esbuild web/src/app/app.tsx web/src/theme/theme.ts --entry-names=[name] --bundle --minify --outdir=web/static",
+    "check:architecture": "node scripts/check-architecture.mjs",
     "test": "node --test web/src/features/*/*.test.mjs"
   },
   "dependencies": {

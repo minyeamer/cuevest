@@ -5,7 +5,6 @@ import { usd, percent, type Value } from "./portfolioFormat";
 import { Performance } from "./Performance";
 import { useEffect, useState, useMemo } from "react";
 import { api } from "../../shared/api";
-import "./portfolio.css";
 
 type Position = {
   symbol: string;
