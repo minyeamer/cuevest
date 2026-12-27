@@ -145,6 +145,7 @@ export function Select({
     <>
       <button
         type="button"
+        ref={trigger}
         {...props}
         className={"picker " + className}
         role="combobox"
