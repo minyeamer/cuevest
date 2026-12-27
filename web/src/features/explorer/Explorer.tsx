@@ -1,5 +1,9 @@
 import { Presets } from "./Presets";
-import { useState } from "react";
+import {
+  useListSession,
+  useResume,
+  useTabState,
+} from "../../shared/listSession";
 import { StockTable, indexes } from "./StockTable";
 import { Columns } from "./Columns";
 import { Screener } from "./Screener";
@@ -47,8 +51,10 @@ export function Explorer({
     chart,
     open,
   } = model;
+  useListSession();
+  useResume(map && !!filtered.length, -1);
   const { columns } = screen;
-  const [presets, showPresets] = useState(false);
+  const [presets, showPresets] = useTabState("/", "presets", false);
   return (
     <>
       <div className="row heading">
@@ -305,7 +311,10 @@ export function Explorer({
             sector={sector}
           />
         ) : (
-          <StockTable model={model} />
+          <StockTable
+            model={model}
+            groupReady={!group || groupIds.includes(group)}
+          />
         )}
       </section>
     </>

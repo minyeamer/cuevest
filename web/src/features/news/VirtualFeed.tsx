@@ -1,19 +1,25 @@
+import { useResume } from "../../shared/listSession";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Virtuoso } from "react-virtuoso";
 import type { Story } from "../../shared/news/story";
 
 export function VirtualFeed({
   items,
+  ready,
+  restoreIndex,
   render,
   loadMore,
 }: {
+  ready: boolean;
+  restoreIndex: number;
   items: Story[];
-  render: (item: Story) => React.ReactNode;
+  render: (item: Story, ordinal: number) => React.ReactNode;
   loadMore?: () => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const edge = useRef<HTMLDivElement>(null);
   const [columns, resize] = useState(1);
+  const list = useResume(ready, Math.floor(restoreIndex / columns));
   useLayoutEffect(() => {
     const node = container.current!;
     const update = () =>
@@ -38,6 +44,7 @@ export function VirtualFeed({
     <div ref={container} className="feedViewport">
       {items.length > 0 && (
         <Virtuoso
+          {...list}
           useWindowScroll
           totalCount={Math.ceil(items.length / columns)}
           increaseViewportBy={{ top: 360, bottom: 640 }}
@@ -49,7 +56,9 @@ export function VirtualFeed({
                 gridTemplateColumns: `repeat(${columns}, minmax(0,1fr))`,
               }}
             >
-              {items.slice(index * columns, (index + 1) * columns).map(render)}
+              {items
+                .slice(index * columns, (index + 1) * columns)
+                .map((item, i) => render(item, index * columns + i))}
             </div>
           )}
         />

@@ -1,3 +1,4 @@
+import { resume, useListSession, useTabState } from "../../shared/listSession";
 import { Select } from "../../shared/ui/Controls";
 import { useState, useEffect, useRef } from "react";
 import { api } from "../../shared/api";
@@ -15,22 +16,30 @@ import { VirtualFeed } from "./VirtualFeed";
 type Props = {
   rows: Stock[];
   group: number;
+  groupRevision?: number;
   open: (s: string, story: Story) => void;
   groups: React.ReactNode;
 };
-export function News({ rows, group, open, groups }: Props) {
-  const [sector, choose] = useState("");
-  const [unique, toggle] = useState(false);
-  const [days, select] = useState(0);
-  const [order, sort] = useState("abs");
-  const [stars, rate] = useState("3");
+export function News({ rows, group, groupRevision, open, groups }: Props) {
+  const pending = useListSession();
+  const [sector, choose] = useTabState("/news", "sector", "");
+  const [unique, toggle] = useTabState("/news", "unique", false);
+  const [days, select] = useTabState("/news", "days", 0);
+  const [order, sort] = useTabState("/news", "order", "abs");
+  const [stars, rate] = useTabState("/news", "stars", "3");
   const [revision, refresh] = useState(0);
   const reload = useRef(false);
   const sectors = [...new Set(rows.map((s) => s.sector || "-"))].sort();
-  const [query, search] = useState("");
-  const [term, apply] = useState("");
-  const [period, preset] = useState("");
-  const [{ from, to }, dates] = useState({ from: "", to: "" });
+  const [query, search] = useTabState("/news", "query", "");
+  const [term, apply] = useState(query.trim());
+  const [period, preset] = useTabState("/news", "period", "");
+  const [{ from, to }, dates] = useTabState("/news", "dates", {
+    from: "",
+    to: "",
+  });
+  useEffect(() => {
+    if (period && period !== "custom") dates(recentDays(+period));
+  }, []);
   const invalid = !!from && !!to && from > to;
   useEffect(() => {
     const timer = setTimeout(() => apply(query.trim()), 300);
@@ -45,6 +54,7 @@ export function News({ rows, group, open, groups }: Props) {
     q: term,
     group: String(group),
   }).toString();
+  const original = useRef(params);
   return (
     <section className="newsRoom">
       <div className="coverageHeading">
@@ -157,9 +167,12 @@ export function News({ rows, group, open, groups }: Props) {
       </p>
       {invalid ? (
         <p role="alert">종료일이 시작일보다 빠릅니다.</p>
+      ) : group && groupRevision === undefined ? (
+        <p role="status">관심 그룹을 확인하고 있습니다.</p>
       ) : (
         <Feed
-          key={params + ":" + revision}
+          key={params + ":" + revision + ":" + groupRevision}
+          restoring={pending && !revision && original.current === params}
           reload={reload}
           days={days}
           params={params}
@@ -171,12 +184,14 @@ export function News({ rows, group, open, groups }: Props) {
   );
 }
 function Feed({
+  restoring,
   reload,
   days,
   params,
   rows,
   open,
 }: Pick<Props, "rows" | "open"> & {
+  restoring: boolean;
   params: string;
   days: number;
   reload: React.RefObject<boolean>;
@@ -216,21 +231,42 @@ function Feed({
       controller.abort();
     };
   }, [params, before, retry]);
+  const anchor = items.findIndex((i) => String(i.id) === resume?.key);
+  // Fetch only through the saved viewport, with a bounded fallback for removed articles.
+  const replay = !!(
+    restoring &&
+    resume?.y &&
+    resume.key &&
+    (anchor < 0 || items.length - anchor < 15) &&
+    items.length <= resume.index + 24 &&
+    next
+  );
+  useEffect(() => {
+    if (replay && !loading && !error && next !== before) page(next);
+  }, [replay, loading, error, next, before]);
   const stocks = new Map(rows.map((s) => [s.symbol, s]));
   return (
     <>
       <VirtualFeed
-        items={items}
+        items={replay ? [] : items}
+        restoreIndex={restoring ? anchor : -1}
+        ready={restoring && !replay && !!items.length}
         loadMore={
           !loading && !error && next && next !== before
             ? () => page(next)
             : undefined
         }
-        render={(i) => {
+        render={(i, ordinal) => {
           const stock = stocks.get(i.symbol);
           const time = publicationTime(i.stamp);
           return (
-            <article className="newsCard" key={i.id} data-stars={i.stars}>
+            <article
+              data-resume={i.id}
+              data-ordinal={ordinal}
+              className="newsCard"
+              key={i.id}
+              data-stars={i.stars}
+            >
               <div className="newsMeta">
                 <span className="newsScore">
                   {"★".repeat(i.stars)}
@@ -276,9 +312,11 @@ function Feed({
       />
       {loading ? (
         <p role="status">
-          {days && !items.length
-            ? "전체 기사에서 등락률을 계산하고 있습니다."
-            : "뉴스를 불러오는 중입니다."}
+          {restoring
+            ? "이전에 읽던 뉴스 위치를 불러오고 있습니다."
+            : days && !items.length
+              ? "전체 기사에서 등락률을 계산하고 있습니다."
+              : "뉴스를 불러오는 중입니다."}
         </p>
       ) : error ? (
         <p role="alert">

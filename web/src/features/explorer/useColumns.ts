@@ -1,3 +1,4 @@
+import { useTabState } from "../../shared/listSession";
 import { useMemo, useState } from "react";
 import { compile } from "./formula";
 import type { Stock } from "../../shared/market";
@@ -24,7 +25,7 @@ function read(): Preferences {
 }
 export function useColumns() {
   const [prefs, set] = useState(read),
-    [open, toggle] = useState(false),
+    [open, toggle] = useTabState("/", "open", false),
     [error, warn] = useState("");
   function save(next: Preferences) {
     set(next);

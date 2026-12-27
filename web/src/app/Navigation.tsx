@@ -1,3 +1,4 @@
+import { savedGroup } from "../shared/listSession";
 import { useEffect, useState } from "react";
 export const pages = {
   "/": "종목 탐색",
@@ -24,13 +25,23 @@ export function Navigation({ group, focus }: { group: number; focus: string }) {
   }, []);
   function link(url: string) {
     const params = new URLSearchParams();
-    if (group && ["/", "/news", "/calendar"].includes(url))
+    if (
+      group &&
+      (url === "/calendar" ||
+        ((url === "/" || url === "/news") && savedGroup(url) === null))
+    )
       params.set("group", String(group));
     if (focus && url === "/calendar") params.set("symbol", focus);
     return url + (params.size ? "?" + params : "");
   }
   return (
-    <header className="siteHeader">
+    <header
+      className={
+        path === "/" || path === "/news"
+          ? "siteHeader listHeader"
+          : "siteHeader"
+      }
+    >
       <div>
         <a className="brand" href="/" aria-label="Cuevest 홈">
           <span className="mark" aria-hidden="true">

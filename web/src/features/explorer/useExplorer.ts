@@ -1,3 +1,4 @@
+import { useTabState } from "../../shared/listSession";
 import { useScreening } from "./useScreening";
 import { useState, useEffect } from "react";
 import { api } from "../../shared/api";
@@ -8,7 +9,7 @@ export function useExplorer(
   watch: { symbols: string[] } | undefined,
   loading: "screen" | "quotes" | "off" = "screen",
 ) {
-  const [focus, compare] = useState(""),
+  const [focus, compare] = useTabState("/", "focus", ""),
     [peers, updatePeers] = useState<string[]>([]);
   function focusOn(symbol: string) {
     screen.update([], false);
@@ -22,14 +23,18 @@ export function useExplorer(
     window.scrollTo(0, 0);
   }
   const [rows, set] = useState<Stock[]>([]),
-    [q, search] = useState(""),
-    [sector, filter] = useState(""),
-    [idx, choose] = useState(""),
-    [sort, order] = useState<"cap" | "change" | "symbol" | "v" | "c">("cap"),
-    [asc, direction] = useState(false),
-    [industry, sub] = useState(""),
-    [map, view] = useState(false),
-    [mode, chart] = useState("스파크"),
+    [q, search] = useTabState("/", "q", ""),
+    [sector, filter] = useTabState("/", "sector", ""),
+    [idx, choose] = useTabState("/", "idx", ""),
+    [sort, order] = useTabState<"cap" | "change" | "symbol" | "v" | "c">(
+      "/",
+      "sort",
+      "cap",
+    ),
+    [asc, direction] = useTabState("/", "asc", false),
+    [industry, sub] = useTabState("/", "industry", ""),
+    [map, view] = useTabState("/", "map", false),
+    [mode, chart] = useTabState("/", "mode", "스파크"),
     [selected, open] = useState(""),
     [error, fail] = useState(false);
   const screen = useScreening(loading === "screen" ? rows : emptyRows);
@@ -46,12 +51,16 @@ export function useExplorer(
     const t = setInterval(reload, 60000);
     return () => clearInterval(t);
   }, [loading]);
+  const [loadedFocus, loaded] = useState("");
   useEffect(() => {
     if (!focus) return;
     let live = true;
     api("peers/" + focus)
       .then((data) => {
-        if (live) updatePeers(data.map((p: { peer: string }) => p.peer));
+        if (live) {
+          updatePeers(data.map((p: { peer: string }) => p.peer));
+          loaded(focus);
+        }
       })
       .catch(() => live && fail(true));
     return () => {
@@ -172,6 +181,7 @@ export function useExplorer(
     reload,
     focus,
     peers,
+    peersReady: !focus || focus === loadedFocus,
     focusOn,
     compare,
     fail,

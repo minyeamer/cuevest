@@ -1,3 +1,4 @@
+import { resume, useResume } from "../../shared/listSession";
 import { TableVirtuoso, type TableComponents } from "react-virtuoso";
 import { useTableHeader } from "./useTableHeader";
 import { useChartWindow } from "./useChartWindow";
@@ -19,7 +20,11 @@ type Context = { open: (s: string) => void };
 const components: TableComponents<Stock, Context> = {
   Table: ({ context, ...props }) => <table {...props} className="stocks" />,
   TableRow: ({ context, item, ...props }) => (
-    <tr {...props} onClick={() => context.open(item.symbol)} />
+    <tr
+      {...props}
+      data-resume={item.symbol}
+      onClick={() => context.open(item.symbol)}
+    />
   ),
   FillerRow: ({ height }) => (
     <tr className="spacerRow" aria-hidden="true" style={{ height }}>
@@ -29,11 +34,17 @@ const components: TableComponents<Stock, Context> = {
 };
 export function StockTable({
   model,
+  groupReady,
 }: {
+  groupReady: boolean;
   model: ReturnType<typeof useExplorer>;
 }) {
   const { screen, sort, asc, sorts, sortBy, open, filtered, mode } = model;
   const { columns, columnValues } = screen;
+  const list = useResume(
+    groupReady && model.peersReady && (!screen.active || !screen.loading),
+    filtered.findIndex((s) => s.symbol === resume?.key),
+  );
   const viewport = useTableHeader();
   const charts = useChartWindow(filtered, columns.visible.includes("chart"));
   const extra = new Map(columns.extra.map((c) => [keyOf(c), c]));
@@ -161,13 +172,14 @@ export function StockTable({
     }
   }
   return (
-    <div ref={viewport} className="stockViewport">
+    <div ref={viewport} data-list-scroll className="stockViewport">
       {charts.failed && (
         <p role="alert">
           차트 로드 실패 <button onClick={charts.retry}>재시도</button>
         </p>
       )}
       <TableVirtuoso<Stock, Context>
+        {...list}
         useWindowScroll
         data={filtered}
         context={{ open }}

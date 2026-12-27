@@ -1,3 +1,4 @@
+import { useTabState } from "../shared/listSession";
 import { Navigation, path, query } from "./Navigation";
 import { CloseButton } from "../shared/ui/Controls";
 import { api } from "../shared/api";
@@ -40,7 +41,11 @@ function App() {
   const [noteId, readNote] = useState<number>();
 
   const [lists, setLists] = useState<Watch[]>([]),
-    [group, setGroup] = useState(Number(query.get("group")) || 0),
+    [group, setGroup] = useTabState(
+      news ? "/news" : "/",
+      "group",
+      Number(query.get("group")) || 0,
+    ),
     [manager, manage] = useState<string | null>(null);
   const watch = lists.find((g) => g.id === group);
 
@@ -229,7 +234,7 @@ function App() {
         )}
         {news ? (
           <News
-            key={watch?.revision}
+            groupRevision={watch?.revision}
             group={group}
             rows={rows}
             open={open}

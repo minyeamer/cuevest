@@ -1,3 +1,4 @@
+import { useTabState } from "../../shared/listSession";
 import { prepare } from "./indicators";
 import { useColumns, useColumnValues } from "./useColumns";
 import { useEffect, useState, useMemo } from "react";
@@ -12,14 +13,14 @@ import {
 } from "./screening";
 
 export function useScreening(rows: Stock[]) {
-  const [expanded, toggle] = useState(false),
-    [rules, set] = useState<Rule[]>([]),
-    [any, mode] = useState(false),
+  const [expanded, toggle] = useTabState("/", "expanded", false),
+    [rules, set] = useTabState<Rule[]>("/", "rules", []),
+    [any, mode] = useTabState("/", "any", false),
     [data, load] = useState<History[]>(),
     [error, fail] = useState(false),
     [nonce, retry] = useState(0),
-    [rank, sort] = useState<number | string | null>(null),
-    [ascending, direction] = useState(false);
+    [rank, sort] = useTabState<number | string | null>("/", "rank", null),
+    [ascending, direction] = useTabState("/", "ascending", false);
   const columns = useColumns();
   const columnValues = useColumnValues(columns, rows, data);
   const active = columns.extra.length > 0 || expanded || rules.length > 0;

@@ -284,3 +284,21 @@
     font-size: 11px;
   }
 }
+.siteHeader.listHeader {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.listHeader ~ .mask {
+  z-index: 4;
+}
+@media (max-width: 1040px) {
+  .listHeader nav.expanded {
+    position: absolute;
+    inset: 100% 0 auto;
+    padding-inline: 3%;
+    background: #102338;
+    max-height: calc(100dvh - 58px);
+    overflow-y: auto;
+  }
+}
