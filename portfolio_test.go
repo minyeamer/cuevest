@@ -56,9 +56,44 @@ func checkDaily(t *testing.T) {
 		"day='2025-03-12' and value is null",
 		"day='2025-03-13' and value=0 and factor=1.125",
 	} {
+		if scalar("select count(*) from stock_days where "+cond) != "1" {
+			t.Fatal(cond, string(list("select * from stock_days")))
+		}
+	}
+	checkCash(t)
+	exec("delete from journal where id=500; delete from benchmark_closes")
+}
+
+func checkCash(t *testing.T) {
+	post := func(payload string, code int) string {
+		return strings.TrimSpace(requestTest(t, "POST", "cash", payload, code))
+	}
+	post(`{"day":"2025-03-09","kind":"deposit","amount":"500"}`, 200)
+	post(`{"day":"2025-03-10","kind":"fee","amount":"2"}`, 200)
+	post(`{"day":"2025-03-11","kind":"deposit","amount":"102"}`, 200)
+	post(`{"day":"2025-03-11","kind":"withdrawal","amount":"50"}`, 200)
+	post(`{"day":"2025-03-11","kind":"dividend","amount":"12","symbol":"AAPL"}`, 200)
+	id := post(`{"day":"2025-03-11","kind":"tax","amount":"1"}`, 200)
+	edit := `{"day":"2025-03-11","kind":"tax","amount":"2","revision":1,"id":` + id + `}`
+	post(edit, 200)
+	post(edit, 400)
+	for _, cond := range []string{
+		"day='2025-03-10' and value=498 and cash=298 and factor=0.996",
+		"day='2025-03-11' and value=610 and cash=370 and factor=1.10 and contributed=552",
+		"day='2025-03-12' and cash=500 and value is null",
+		"day='2025-03-13' and cash=640 and stocks=0 and value=640 and factor=640::numeric/610",
+	} {
 		if scalar("select count(*) from portfolio_days where "+cond) != "1" {
 			t.Fatal(cond, string(list("select * from portfolio_days")))
 		}
 	}
-	exec("delete from journal where id=500; delete from benchmark_closes")
+	post(`{"id":`+id+`,"revision":2,"remove":true}`, 200)
+	post(`{"day":"2025-03-11","kind":"buy","amount":"10"}`, 400)
+	post(`{"day":"2025-03-11","kind":"fee","amount":"0"}`, 400)
+	post(`{"day":"2099-03-11","kind":"fee","amount":"1"}`, 400)
+	exec("update journal set price=101 where id=500")
+	if scalar("select sum(amount)::numeric(20,2) from cash_ledger") != "640.00" {
+		t.Fatal("trade change not reflected")
+	}
+	exec("delete from cash_entries")
 }
