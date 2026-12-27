@@ -1,3 +1,4 @@
+import { Columns } from "./Columns";
 import { Screener, Measurements } from "./Screener";
 import { Select } from "../../shared/ui/Controls";
 import { fmt } from "../../shared/format";
@@ -51,9 +52,12 @@ export function Explorer({
     current,
     pageCount,
   } = model;
+  const { columns, columnValues } = screen;
+  const hidden = (k: string) => columns.hidden.includes(k);
   function column(k: keyof typeof sorts) {
     return (
       <th
+        hidden={hidden(k)}
         aria-sort={
           screen.rank === null && sort === k
             ? asc
@@ -175,15 +179,30 @@ export function Explorer({
           {!map && (
             <>
               <Select
-                value={screen.rank === null ? sort : "custom"}
+                value={
+                  screen.rank === null
+                    ? sort
+                    : typeof screen.rank === "string"
+                      ? "col:" + screen.rank
+                      : "custom"
+                }
                 aria-label="정렬 기준"
-                onChange={(e) => sortBy(e.target.value as keyof typeof sorts)}
+                onChange={(e) =>
+                  e.target.value.startsWith("col:")
+                    ? screen.rankBy(e.target.value.slice(4))
+                    : sortBy(e.target.value as keyof typeof sorts)
+                }
               >
-                {screen.rank !== null && (
+                {typeof screen.rank === "number" && (
                   <option value="custom" disabled>
                     상세 조건순
                   </option>
                 )}
+                {columns.extra.map((c) => (
+                  <option key={c.name} value={"col:" + c.name}>
+                    {c.name}순
+                  </option>
+                ))}
                 {Object.entries(sorts).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}순
@@ -219,6 +238,14 @@ export function Explorer({
               </Select>
             </>
           )}
+          {!map && (
+            <button
+              aria-expanded={columns.open}
+              onClick={() => columns.toggle(!columns.open)}
+            >
+              열 설정{columns.extra.length ? " · " + columns.extra.length : ""}
+            </button>
+          )}
           <button
             aria-expanded={screen.expanded}
             onClick={() => screen.toggle(!screen.expanded)}
@@ -244,8 +271,22 @@ export function Explorer({
             </button>
           )}
         </div>
+        {!map && columns.open && (
+          <Columns
+            m={columns}
+            clearRank={() => {
+              if (typeof screen.rank === "string") screen.sort(null);
+            }}
+          />
+        )}
         <Screener m={screen} />
-        {(screen.expanded || screen.rules.length > 0) && screen.error && (
+        {!map &&
+          columns.extra.length > 0 &&
+          screen.loading &&
+          !screen.error && (
+            <small className="columnLoad">지표 열을 계산하고 있습니다.</small>
+          )}
+        {screen.active && screen.error && (
           <p role="alert">
             상세 지표 갱신 실패{" "}
             <button onClick={screen.retry}>다시 시도</button>
@@ -279,13 +320,39 @@ export function Explorer({
                 <thead>
                   <tr>
                     {column("symbol")}
-                    <th>섹터 / 세부 업종</th>
-                    <th>소속 지수</th>
+                    <th hidden={hidden("sector")}>섹터 / 세부 업종</th>
+                    <th hidden={hidden("indices")}>소속 지수</th>
                     {column("cap")}
                     {column("c")}
                     {column("change")}
                     {column("v")}
-                    <th>최근 90거래일</th>
+                    <th hidden={hidden("chart")}>최근 90거래일</th>
+                    {columns.extra.map((c) => (
+                      <th
+                        className="metricColumn"
+                        key={c.name}
+                        aria-sort={
+                          screen.rank === c.name
+                            ? screen.ascending
+                              ? "ascending"
+                              : "descending"
+                            : "none"
+                        }
+                      >
+                        <button
+                          className="sortButton"
+                          title={c.source}
+                          onClick={() => screen.rankBy(c.name)}
+                        >
+                          {c.name}{" "}
+                          {screen.rank === c.name
+                            ? screen.ascending
+                              ? "↑"
+                              : "↓"
+                            : "↕"}
+                        </button>
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -301,11 +368,11 @@ export function Explorer({
                         <small title={s.name}>{s.name}</small>
                         <Measurements m={screen} symbol={s.symbol} />
                       </td>
-                      <td>
+                      <td hidden={hidden("sector")}>
                         {sectorLabel(s.sector)}
                         <small title={s.industry}>{s.industry}</small>
                       </td>
-                      <td>
+                      <td hidden={hidden("indices")}>
                         {s.indices
                           ? s.indices
                               .split(",")
@@ -313,6 +380,7 @@ export function Explorer({
                           : "경쟁사"}
                       </td>
                       <td
+                        hidden={hidden("cap")}
                         data-label="시가총액"
                         title={
                           s.cap_source
@@ -322,13 +390,14 @@ export function Explorer({
                       >
                         {capLabel(s.cap)}
                       </td>
-                      <td data-label="종가">
+                      <td hidden={hidden("c")} data-label="종가">
                         {s.c == null ? "—" : "$" + fmt(s.c)}
                         <small title={s.day}>
                           {s.src} {s.day?.slice(5)}
                         </small>
                       </td>
                       <td
+                        hidden={hidden("change")}
                         className={
                           !s.change ? "muted" : s.change > 0 ? "up" : "down"
                         }
@@ -337,15 +406,34 @@ export function Explorer({
                           ? "—"
                           : (s.change > 0 ? "+" : "") + fmt(s.change) + "%"}
                       </td>
-                      <td data-label="거래량">
+                      <td hidden={hidden("v")} data-label="거래량">
                         {s.v === null ? "—" : fmt(Math.round(s.v))}
                       </td>
-                      <td>
-                        <Chart
-                          bars={bars.filter((b) => b.symbol === s.symbol)}
-                          mode={mode}
-                        />
+                      <td hidden={hidden("chart")}>
+                        {!hidden("chart") && (
+                          <Chart
+                            bars={bars.filter((b) => b.symbol === s.symbol)}
+                            mode={mode}
+                          />
+                        )}
                       </td>
+                      {columns.extra.map((c) => {
+                        const value = columnValues.get(c.name)?.get(s.symbol);
+                        return (
+                          <td
+                            key={c.name}
+                            className="metricColumn"
+                            data-label={c.name}
+                            title={c.source}
+                          >
+                            {value == null
+                              ? "—"
+                              : value.toLocaleString("en-US", {
+                                  maximumFractionDigits: 4,
+                                })}
+                          </td>
+                        );
+                      })}
                     </tr>
                   ))}
                 </tbody>

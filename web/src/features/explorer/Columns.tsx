@@ -1,0 +1,214 @@
+import { useState } from "react";
+import { Select, CloseButton } from "../../shared/ui/Controls";
+import { baseColumns, type useColumns } from "./useColumns";
+import { catalog, compile } from "./formula";
+
+const examples = [
+  "MA(12) - MA(26)",
+  "EMA(12) - EMA(26)",
+  "(CLOSE / MA(20) - 1) * 100",
+  "PER / ROE",
+];
+function Guide({ choose }: { choose: (s: string) => void }) {
+  const [q, search] = useState("");
+  return (
+    <details className="formulaGuide">
+      <summary>수식 가이드 · 지표 {catalog.length}개</summary>
+      <div>
+        영어 지표 이름은 대소문자를 구분하지 않습니다. 숫자와 사칙연산(+ − * /),
+        괄호를 사용하세요. 곱셈과 나눗셈을 먼저 계산합니다. 기간은 1~252거래일
+        사이 정수로 입력하세요.
+      </div>
+      <div>
+        MA는 단순이동평균 가격, EMA는 지수이동평균 가격입니다. MA_GAP은 종가의
+        이격률입니다. MACD는 EMA(12) − EMA(26)으로 계산합니다. 퍼센트 지표의 5는
+        5%입니다.
+      </div>
+      <div>
+        교차 지표는 단기, 장기, 최근 기간 순으로 입력하며 발생 후 거래일 수를
+        표시합니다. 당일은 0입니다. 미발생, 데이터 부족, 0으로 나누기는 — 로
+        표시합니다.
+      </div>
+      <b>예시를 누르면 입력 중인 수식을 바꿉니다.</b>
+      <div className="row">
+        {examples.map((x) => (
+          <button key={x} onClick={() => choose(x)}>
+            <code>{x}</code>
+          </button>
+        ))}
+      </div>
+      <input
+        type="search"
+        aria-label="가이드 지표 검색"
+        placeholder="영문 코드 또는 한글 이름 검색"
+        value={q}
+        onChange={(e) => search(e.target.value)}
+      />
+      <div className="referenceList">
+        {catalog
+          .filter((x) =>
+            (x.example + " " + x.label)
+              .toLowerCase()
+              .includes(q.trim().toLowerCase()),
+          )
+          .map((x) => (
+            <div key={x.key}>
+              <code>{x.example}</code>
+              <span>{x.label}</span>
+            </div>
+          ))}
+      </div>
+    </details>
+  );
+}
+export function Columns({
+  m,
+  clearRank,
+}: {
+  m: ReturnType<typeof useColumns>;
+  clearRank: () => void;
+}) {
+  const [name, rename] = useState(""),
+    [source, write] = useState(""),
+    [editing, edit] = useState("");
+  function clear() {
+    rename("");
+    write("");
+    edit("");
+  }
+  const title = name.trim() || source.trim();
+  let error = "";
+  if (source.trim()) {
+    try {
+      compile(source);
+    } catch (e) {
+      error = (e as Error).message;
+    }
+    if (
+      m.extra.some((c) => c.name === title && c.name !== editing) ||
+      ["기업", ...Object.values(baseColumns)].includes(title)
+    )
+      error = "같은 이름의 열이 있습니다. 다른 이름을 입력하세요.";
+  }
+  function submit() {
+    if (error || !source.trim()) return;
+    const item = { name: title, source: source.trim() };
+    if (editing) clearRank();
+    m.replace(
+      editing
+        ? m.extra.map((c) => (c.name === editing ? item : c))
+        : [...m.extra, item],
+    );
+    clear();
+  }
+  return (
+    <div className="screener columnEditor">
+      <div className="row">
+        <b>기본 열</b>
+        <small>기업 열 고정 · 이 브라우저에 자동 저장</small>
+        <span className="spacer" />
+        <button
+          onClick={() => {
+            clearRank();
+            m.reset();
+            clear();
+          }}
+        >
+          기본 열로 복원
+        </button>
+        <CloseButton onClick={() => m.toggle(false)} />
+      </div>
+      <div className="row">
+        {Object.entries(baseColumns).map(([k, v]) => (
+          <label key={k}>
+            <input
+              type="checkbox"
+              checked={!m.hidden.includes(k)}
+              onChange={() => m.hide(k)}
+            />
+            {v}
+          </label>
+        ))}
+      </div>
+      {m.extra.length > 0 && (
+        <div className="row">
+          {m.extra.map((c) => (
+            <span key={c.name} className="extraChip">
+              <button
+                title={c.source + " · 수정"}
+                onClick={() => {
+                  edit(c.name);
+                  rename(c.name);
+                  write(c.source);
+                }}
+              >
+                {c.name} ✎
+              </button>
+              <CloseButton
+                aria-label={c.name + " 열 삭제"}
+                onClick={() => {
+                  if (editing === c.name) clear();
+                  clearRank();
+                  m.replace(m.extra.filter((x) => x !== c));
+                }}
+              />
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="row">
+        <b>{editing ? "열 수정" : "지표 열 추가"}</b>
+        <small>지표를 고른 뒤 기간을 바꾸거나 수식을 직접 입력하세요.</small>
+      </div>
+      <div className="row columnInputs">
+        <Select
+          aria-label="열 지표 선택"
+          value=""
+          onChange={(e) => {
+            const x = catalog.find((c) => c.key === e.target.value)!;
+            write(x.example);
+            rename("");
+          }}
+        >
+          <option disabled value="">
+            지표 검색
+          </option>
+          {catalog.map((x) => (
+            <option key={x.key} value={x.key}>
+              {x.label} · {x.example}
+            </option>
+          ))}
+        </Select>
+        <input
+          aria-label="열 이름"
+          maxLength={60}
+          placeholder="열 이름 (선택)"
+          value={name}
+          onChange={(e) => rename(e.target.value)}
+        />
+        <input
+          className="expression"
+          aria-label="지표 수식"
+          maxLength={240}
+          placeholder="MA(12) - MA(26)"
+          spellCheck={false}
+          value={source}
+          onChange={(e) => write(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) submit();
+          }}
+        />
+        <button
+          className="active"
+          disabled={!source.trim() || !!error}
+          onClick={submit}
+        >
+          {editing ? "수정 저장" : "열 추가"}
+        </button>
+        {editing && <button onClick={clear}>취소</button>}
+      </div>
+      {(error || m.error) && <small role="alert">{error || m.error}</small>}
+      <Guide choose={write} />
+    </div>
+  );
+}

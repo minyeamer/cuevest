@@ -80,3 +80,112 @@
 .criterion label input[step="any"] {
   width: 96px;
 }
+.stocks [hidden] {
+  display: none !important;
+}
+.columnEditor label input {
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--link);
+}
+.columnEditor label {
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.columnEditor .expression,
+.formulaGuide code {
+  font-family: ui-monospace, monospace;
+}
+.columnEditor .expression {
+  flex: 1 1 230px;
+  min-width: 0;
+}
+.extraChip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--badge);
+  border-radius: 8px;
+  max-width: 100%;
+}
+.extraChip button {
+  background: transparent;
+  border: none;
+  overflow-wrap: anywhere;
+}
+.extraChip .dismiss {
+  height: 38px;
+  width: 36px;
+}
+.extraChip svg {
+  width: 17px;
+}
+.formulaGuide summary {
+  cursor: pointer;
+  color: var(--link);
+  font-weight: 600;
+}
+.formulaGuide > * + * {
+  margin-top: 10px;
+}
+.referenceList {
+  max-height: 220px;
+  overflow: auto;
+  background: var(--surface);
+  border-radius: 8px;
+}
+.referenceList > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.columnLoad {
+  display: block;
+  padding: 8px 18px;
+}
+.stocks th.metricColumn button {
+  max-width: 180px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1151px) {
+  .stocks th:first-child,
+  .stocks td:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--surface);
+    box-shadow: 1px 0 var(--line);
+    z-index: 1;
+  }
+  .stocks th:first-child {
+    background: var(--inset);
+  }
+}
+@media (max-width: 1150px) {
+  main .stocks tbody tr td.metricColumn {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: baseline;
+    border-top: 1px solid var(--line);
+    padding-top: 6px;
+  }
+  .stocks td.metricColumn:before {
+    content: attr(data-label);
+    color: var(--secondary);
+    font-size: 13px;
+    max-width: 70%;
+  }
+}
+@media (max-width: 600px) {
+  .columnInputs input,
+  .columnInputs .picker {
+    width: 100%;
+  }
+  .columnInputs .expression {
+    flex-basis: 100%;
+  }
+}

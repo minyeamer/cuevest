@@ -1,3 +1,4 @@
+import { useColumns, useColumnValues } from "./useColumns";
 import { useEffect, useState, useMemo } from "react";
 import { api } from "../../shared/api";
 import type { Stock } from "../../shared/market";
@@ -16,9 +17,11 @@ export function useScreening(rows: Stock[], go: (page: number) => void) {
     [data, load] = useState<History[]>(),
     [error, fail] = useState(false),
     [nonce, retry] = useState(0),
-    [rank, sort] = useState<number | null>(null),
+    [rank, sort] = useState<number | string | null>(null),
     [ascending, direction] = useState(false);
-  const active = expanded || rules.length > 0;
+  const columns = useColumns();
+  const columnValues = useColumnValues(columns, rows, data);
+  const active = columns.extra.length > 0 || expanded || rules.length > 0;
   useEffect(() => {
     if (!active || !rows.length) return;
     const controller = new AbortController();
@@ -33,7 +36,7 @@ export function useScreening(rows: Stock[], go: (page: number) => void) {
   function update(next: Rule[], or = any) {
     set(next);
     mode(or);
-    sort(null);
+    if (typeof rank === "number") sort(null);
     go(0);
   }
   const values = useMemo(() => {
@@ -53,12 +56,19 @@ export function useScreening(rows: Stock[], go: (page: number) => void) {
   }
   function compare(a: Stock, b: Stock) {
     if (rank === null) return 0;
-    const x = values.get(a.symbol)![rank],
-      y = values.get(b.symbol)![rank];
+    const get = (s: Stock) =>
+      typeof rank === "string"
+        ? columnValues.get(rank)?.get(s.symbol)
+        : values.get(s.symbol)![rank];
+    const x = get(a),
+      y = get(b);
     if (x == null || y == null) return Number(x == null) - Number(y == null);
     return ascending ? x - y : y - x;
   }
   return {
+    columns,
+    columnValues,
+    active,
     expanded,
     toggle,
     rules,
@@ -70,7 +80,7 @@ export function useScreening(rows: Stock[], go: (page: number) => void) {
     rank,
     sort,
     ascending,
-    rankBy: (i: number) => {
+    rankBy: (i: number | string) => {
       sort(i);
       direction(rank === i ? !ascending : false);
       go(0);
