@@ -91,15 +91,6 @@ strong {
   color: #53e6c2;
   transform: rotate(-30deg);
 }
-.nav {
-  margin-left: 32px;
-  border-bottom: 3px solid #5fe2c0;
-  line-height: 63px;
-}
-header > div > small {
-  color: #68ddbe;
-  letter-spacing: 1px;
-}
 .spacer {
   flex: 1;
 }
@@ -267,9 +258,6 @@ article {
   overflow-wrap: anywhere;
 }
 @media (max-width: 700px) {
-  .nav {
-    display: none;
-  }
   aside {
     padding: 16px;
   }
@@ -284,17 +272,10 @@ article {
     gap: 5px;
   }
 }
-header > div > button:not(:hover),
 .theme-picker .picker {
   background: #21415c;
   border-color: #38556e;
   color: #fff;
-}
-header section.mask {
-  margin: 0;
-  color: var(--text);
-  border: none;
-  border-radius: 0;
 }
 summary {
   cursor: pointer;
@@ -324,7 +305,6 @@ textarea::placeholder {
   outline: 2px solid var(--link);
   outline-offset: 2px;
 }
-header > div > button:focus-visible,
 .theme-picker .picker:focus-visible {
   outline-color: #68ddbe;
 }

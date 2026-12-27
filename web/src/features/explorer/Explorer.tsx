@@ -12,10 +12,12 @@ export function Explorer({
   group,
   pickGroup,
   groupIds,
+  groupPicker,
 }: {
   model: ReturnType<typeof useExplorer>;
   group: number;
   groupIds: number[];
+  groupPicker: React.ReactNode;
   pickGroup: (id: number) => void;
 }) {
   const {
@@ -55,6 +57,7 @@ export function Explorer({
           {all.length}개 기업 · {rows.length}개 종목
         </small>
         <span className="spacer" />
+        {groupPicker}
         <input
           type="search"
           aria-label="종목 검색"
@@ -208,41 +211,47 @@ export function Explorer({
               </Select>
             </>
           )}
-          {!map && (
+          <div className="filterActions">
+            {!map && (
+              <button
+                aria-expanded={columns.open}
+                onClick={() => columns.toggle(!columns.open)}
+              >
+                열 설정
+                {columns.extra.length ? " · " + columns.extra.length : ""}
+              </button>
+            )}
             <button
-              aria-expanded={columns.open}
-              onClick={() => columns.toggle(!columns.open)}
+              aria-expanded={screen.expanded}
+              onClick={() => screen.toggle(!screen.expanded)}
             >
-              열 설정{columns.extra.length ? " · " + columns.extra.length : ""}
+              상세 필터{screen.rules.length ? " · " + screen.rules.length : ""}
             </button>
-          )}
-          <button
-            aria-expanded={screen.expanded}
-            onClick={() => screen.toggle(!screen.expanded)}
-          >
-            상세 필터{screen.rules.length ? " · " + screen.rules.length : ""}
-          </button>
-          <button aria-expanded={presets} onClick={() => showPresets(!presets)}>
-            프리셋
-          </button>
-          {(screen.rules.length > 0 ||
-            idx ||
-            sector ||
-            industry ||
-            q ||
-            group > 0) && (
             <button
-              onClick={() => {
-                screen.update([], false);
-                pickGroup(0);
-                choose("");
-                chooseSector("");
-                search("");
-              }}
+              aria-expanded={presets}
+              onClick={() => showPresets(!presets)}
             >
-              초기화
+              프리셋
             </button>
-          )}
+            {(screen.rules.length > 0 ||
+              idx ||
+              sector ||
+              industry ||
+              q ||
+              group > 0) && (
+              <button
+                onClick={() => {
+                  screen.update([], false);
+                  pickGroup(0);
+                  choose("");
+                  chooseSector("");
+                  search("");
+                }}
+              >
+                초기화
+              </button>
+            )}
+          </div>
         </div>
         {presets && (
           <Presets

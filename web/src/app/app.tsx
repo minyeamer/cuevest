@@ -1,3 +1,4 @@
+import { Navigation, path, query } from "./Navigation";
 import { CloseButton } from "../shared/ui/Controls";
 import { api } from "../shared/api";
 import { Detail } from "../features/stock/Detail";
@@ -29,10 +30,9 @@ import {
 import { Journal } from "../features/portfolio/Journal";
 import { Portfolio } from "../features/portfolio/Portfolio";
 function App() {
-  const [view, navigate] = useState<"stocks" | "news" | "portfolio">("stocks");
-  const portfolio = view === "portfolio";
-  const news = view === "news";
-
+  const home = path === "/";
+  const portfolio = path === "/portfolio";
+  const news = path === "/news";
   const [journal, review] = useState<{
     symbol: string;
     noteId?: number;
@@ -40,11 +40,15 @@ function App() {
   const [noteId, readNote] = useState<number>();
 
   const [lists, setLists] = useState<Watch[]>([]),
-    [group, setGroup] = useState(0),
+    [group, setGroup] = useState(Number(query.get("group")) || 0),
     [manager, manage] = useState<string | null>(null);
   const watch = lists.find((g) => g.id === group);
 
-  const explorer = useExplorer(watch);
+  const needsQuotes = path !== "/settings" && path !== "/economy";
+  const explorer = useExplorer(
+    watch,
+    home ? "screen" : needsQuotes ? "quotes" : "off",
+  );
   const {
     rows,
     fail,
@@ -63,7 +67,10 @@ function App() {
   }
   function focusOn(symbol: string) {
     setArticle(undefined);
-    navigate("stocks");
+    if (!home) {
+      location.assign(symbol ? "/?symbol=" + encodeURIComponent(symbol) : "/");
+      return;
+    }
     explorer.focusOn(symbol);
   }
   async function refreshLists() {
@@ -72,7 +79,8 @@ function App() {
     setGroup((id) => (data.some((g) => g.id === id) ? id : 0));
   }
   useEffect(() => {
-    refreshLists().catch(() => fail(true));
+    if (home && query.get("symbol")) explorer.focusOn(query.get("symbol")!);
+    if (needsQuotes) refreshLists().catch(() => fail(true));
   }, []);
   function pickGroup(id: number) {
     setGroup(id);
@@ -96,53 +104,60 @@ function App() {
   }, [selected, book, calendar, manager, journal]);
   return (
     <>
-      <header>
-        <div>
-          <span className="mark">⌁</span>
-          <strong>Cuevest</strong>
-          <span className="nav">
-            {portfolio ? "포트폴리오" : news ? "기업 뉴스" : "종목 탐색"}
-          </span>
-          <span className="spacer" />
-          <small>●　LOCAL</small>
-          <ThemePicker />
-          <Status />
-        </div>
-      </header>
+      <Navigation group={group} focus={focus} />
       <main>
-        <nav className="worknav">
-          <button
-            className={view === "stocks" ? "active" : ""}
-            aria-pressed={view === "stocks"}
-            onClick={() => navigate("stocks")}
-          >
-            종목 탐색
-          </button>
-          <button
-            className={news ? "active" : ""}
-            aria-pressed={news}
-            onClick={() => navigate("news")}
-          >
-            기업 뉴스
-          </button>
-          <button
-            className={portfolio ? "active" : ""}
-            aria-pressed={portfolio}
-            onClick={() => navigate("portfolio")}
-          >
-            포트폴리오
-          </button>
-          <button onClick={() => notebook("")}>분석 노트</button>
-          <button onClick={() => review({ symbol: "" })}>매매 복기</button>
-          <button onClick={() => schedule(focus)}>
-            {focus ? focus + " · 경쟁사 일정" : "기업 일정"}
-          </button>
-          <button onClick={() => schedule("", true)}>경제 캘린더</button>
-          {view === "stocks" && (
-            <GroupSelect lists={lists} id={group} onChange={pickGroup} />
-          )}
-          <button onClick={() => manage("")}>★ 관심 그룹</button>
-        </nav>
+        {path === "/settings" && (
+          <div className="settingsPage">
+            <h1>설정</h1>
+            <div className="row appearance">
+              <h2>화면 테마</h2>
+              <ThemePicker />
+            </div>
+            <Status />
+          </div>
+        )}
+        {path === "/notes" && (
+          <Notebook
+            page
+            symbol=""
+            rows={rows}
+            journal={(symbol, noteId) => review({ symbol, noteId })}
+          />
+        )}
+        {path === "/journal" && (
+          <Journal
+            page
+            rows={rows}
+            symbol=""
+            openNote={(symbol, id) => {
+              readNote(id);
+              notebook(symbol);
+            }}
+          />
+        )}
+        {(path === "/calendar" || path === "/economy") && (
+          <Calendar
+            page
+            lists={lists}
+            initialGroup={group}
+            economic={path === "/economy"}
+            symbol={path === "/calendar" ? (query.get("symbol") ?? "") : ""}
+            open={(s) => open(s)}
+          />
+        )}
+        {path === "/watchlists" && (
+          <Watchlists
+            page
+            lists={lists}
+            rows={rows}
+            stock=""
+            refresh={async () => {
+              await refreshLists();
+              await reload();
+            }}
+            apply={(id) => location.assign("/?group=" + id)}
+          />
+        )}
         {manager !== null && (
           <Watchlists
             lists={lists}
@@ -154,13 +169,17 @@ function App() {
               await reload();
             }}
             apply={(id) => {
+              if (!home) {
+                location.assign("/?group=" + id);
+                return;
+              }
               focusOn("");
               pickGroup(id);
               manage(null);
             }}
           />
         )}
-        {view === "stocks" && focus && (
+        {home && focus && (
           <div className="row focusbar">
             <b>{focus} · 경쟁사 비교</b>
             <small>{peers.length}개 경쟁 종목</small>
@@ -226,14 +245,17 @@ function App() {
               rows.some((r) => r.symbol === s) ? open(s) : review({ symbol: s })
             }
           />
-        ) : (
+        ) : home ? (
           <Explorer
+            groupPicker={
+              <GroupSelect lists={lists} id={group} onChange={pickGroup} />
+            }
             groupIds={lists.map((x) => x.id)}
             model={explorer}
             group={group}
             pickGroup={pickGroup}
           />
-        )}
+        ) : null}
       </main>
       {stock && (
         <div className="mask" onClick={() => open("")}>
@@ -278,3 +300,5 @@ function App() {
 createRoot(document.getElementById("root")!).render(<App />);
 import "../shared/ui/controls.css";
 import "../features/explorer/screener.css";
+
+import "./navigation.css";

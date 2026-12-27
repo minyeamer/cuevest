@@ -103,12 +103,14 @@ export function Journal({
   noteId,
   openNote,
   close,
+  page = false,
 }: {
   rows: Stock[];
   symbol: string;
   noteId?: number;
   openNote: (symbol: string, id: number) => void;
-  close: () => void;
+  close?: () => void;
+  page?: boolean;
 }) {
   const [trades, set] = useState<RecordRow[]>([]),
     [notes, links] = useState<Link[]>([]),
@@ -121,7 +123,7 @@ export function Journal({
   const start = (t?: Trade) => {
     edit(t);
     fail("");
-    frame.current?.scrollTo(0, 0);
+    (page ? window : frame.current)?.scrollTo(0, 0);
   };
   async function load() {
     wait(true);
@@ -179,7 +181,7 @@ export function Journal({
       for (const f of orders) {
         if (!(Number(f.price) > 0 && Number(f.qty) > 0)) {
           fail("가격과 수량은 0보다 커야 합니다.");
-          frame.current?.scrollTo(0, 0);
+          (page ? window : frame.current)?.scrollTo(0, 0);
           return;
         }
         const [units, part = ""] = f.qty.split(".");
@@ -189,7 +191,7 @@ export function Journal({
             f.stamp.replace("T", " ") +
               " 기준 보유 수량보다 많이 매도할 수 없습니다.",
           );
-          frame.current?.scrollTo(0, 0);
+          (page ? window : frame.current)?.scrollTo(0, 0);
           return;
         }
       }
@@ -231,7 +233,7 @@ export function Journal({
       await load();
     } catch {
       fail("저장하지 못했습니다. 입력값과 다른 창의 수정 여부를 확인하세요.");
-      frame.current?.scrollTo(0, 0);
+      (page ? window : frame.current)?.scrollTo(0, 0);
       wait(false);
     }
   }
@@ -248,22 +250,26 @@ export function Journal({
   const linked = notes.find((n) => n.id === noteId);
   const options = symbols.map((k) => <option key={k}>{k}</option>);
   const dismiss = () => {
-    if (!busy && leave()) close();
+    if (!busy && leave()) close?.();
   };
   return (
     <div
-      className="mask workspace"
+      className={page ? "featurePage" : "mask workspace"}
       onClick={(e) => {
-        if (e.target === e.currentTarget) dismiss();
+        if (!page && e.target === e.currentTarget) dismiss();
       }}
       ref={frame}
     >
-      <div role="dialog" aria-label="매매 복기" className="sheet journal">
+      <div
+        role={page ? "region" : "dialog"}
+        aria-label="매매 복기"
+        className="sheet journal"
+      >
         <div className="row">
           <h2>매매 복기</h2>
           <small>미국 동부 시간 · USD</small>
           <span className="spacer" />
-          <CloseButton disabled={busy} onClick={dismiss} />
+          {!page && <CloseButton disabled={busy} onClick={dismiss} />}
         </div>
         {linked && (
           <button
@@ -408,7 +414,11 @@ export function Journal({
                 />
               </label>
               <div className="row">
-                <button className="active" type="submit" disabled={!draft.symbol}>
+                <button
+                  className="active"
+                  type="submit"
+                  disabled={!draft.symbol}
+                >
                   기록 저장
                 </button>
                 <button

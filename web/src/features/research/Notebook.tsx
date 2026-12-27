@@ -49,12 +49,14 @@ export function Notebook({
   symbol,
   rows,
   close,
+  page = false,
 }: {
   symbol: string;
   rows: Stock[];
   initialId?: number;
   journal: (symbol: string, id: number) => void;
-  close: () => void;
+  close?: () => void;
+  page?: boolean;
 }) {
   const [s, filter] = useState(symbol),
     [notes, list] = useState<Note[]>([]),
@@ -175,21 +177,25 @@ export function Notebook({
     (n.symbol + " " + n.title).toLowerCase().includes(q.toLowerCase()),
   );
   const dismiss = () => {
-    if (leave()) close();
+    if (leave()) close?.();
   };
   return (
     <div
-      className="mask workspace"
+      className={page ? "featurePage" : "mask workspace"}
       onClick={(e) => {
-        if (e.target === e.currentTarget) dismiss();
+        if (!page && e.target === e.currentTarget) dismiss();
       }}
     >
-      <div role="dialog" aria-label="분석 노트" className="sheet">
+      <div
+        role={page ? "region" : "dialog"}
+        aria-label="분석 노트"
+        className="sheet"
+      >
         <div className="row">
           <h2>분석 노트</h2>
           <small>내 컴퓨터에만 저장</small>
           <span className="spacer" />
-          <CloseButton disabled={busy} onClick={dismiss} />
+          {!page && <CloseButton disabled={busy} onClick={dismiss} />}
         </div>
         {error && <p role="alert">{error}</p>}
         {!note ? (

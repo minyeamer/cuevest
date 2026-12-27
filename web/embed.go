@@ -5,6 +5,7 @@ import (
 	"embed"
 	"io/fs"
 	"net/http"
+	"strings"
 )
 
 //go:embed static
@@ -15,5 +16,13 @@ func Handler() http.Handler {
 	if err != nil {
 		panic(err)
 	}
-	return http.FileServerFS(static)
+	assets := http.FileServerFS(static)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch strings.TrimSuffix(r.URL.Path, "/") {
+		case "/news", "/portfolio", "/notes", "/journal", "/calendar", "/economy", "/watchlists", "/settings":
+			r = r.Clone(r.Context())
+			r.URL.Path = "/"
+		}
+		assets.ServeHTTP(w, r)
+	})
 }

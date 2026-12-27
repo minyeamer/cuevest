@@ -29,13 +29,15 @@ export function Calendar({
   symbol,
   economic,
   close,
+  page = false,
   open,
 }: {
   lists: Watch[];
   initialGroup: number;
   symbol: string;
   economic: boolean;
-  close: () => void;
+  close?: () => void;
+  page?: boolean;
   open: (s: string) => void;
 }) {
   const [group, select] = useState(initialGroup);
@@ -86,12 +88,16 @@ export function Calendar({
   const sync = v?.sync[0];
   return (
     <div
-      className="mask workspace"
+      className={page ? "featurePage" : "mask workspace"}
       onClick={(e) => {
-        if (e.target === e.currentTarget) close();
+        if (!page && e.target === e.currentTarget) close?.();
       }}
     >
-      <div className="sheet" role="dialog" aria-label="일정 캘린더">
+      <div
+        className="sheet"
+        role={page ? "region" : "dialog"}
+        aria-label="일정 캘린더"
+      >
         <div className="row">
           <h2>
             {economic
@@ -101,7 +107,7 @@ export function Calendar({
                 : "기업 일정"}
           </h2>
           <span className="spacer" />
-          <CloseButton onClick={close} />
+          {!page && <CloseButton onClick={close} />}
         </div>
         <div className="row">
           <small>

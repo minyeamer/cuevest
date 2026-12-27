@@ -1,5 +1,5 @@
 import { Select, CloseButton } from "../../shared/ui/Controls";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../../shared/api";
 import type { Stock } from "../../shared/market";
 export type Watch = {
@@ -39,19 +39,30 @@ export function Watchlists({
   rows,
   refresh,
   close,
+  page = false,
   apply,
 }: {
   lists: Watch[];
   stock: string;
   rows: Stock[];
   refresh: () => Promise<void>;
-  close: () => void;
+  close?: () => void;
+  page?: boolean;
   apply: (id: number) => void;
 }) {
   const [draft, edit] = useState<Watch>(),
     [q, search] = useState(""),
     [busy, wait] = useState(false),
     [error, fail] = useState("");
+  useEffect(() => {
+    if (!draft) return;
+    function warn(e: BeforeUnloadEvent) {
+      e.preventDefault();
+      e.returnValue = true;
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [!!draft]);
   async function save(g: Watch, remove = false) {
     if (
       remove &&
@@ -89,20 +100,24 @@ export function Watchlists({
     (r.symbol + " " + r.name).toLowerCase().includes(q.trim().toLowerCase()),
   );
   const dismiss = () => {
-    if (!busy && (!draft || confirm("편집을 취소하고 닫을까요?"))) close();
+    if (!busy && (!draft || confirm("편집을 취소하고 닫을까요?"))) close?.();
   };
   return (
     <div
-      className="mask workspace"
+      className={page ? "featurePage" : "mask workspace"}
       onClick={(e) => {
-        if (e.target === e.currentTarget) dismiss();
+        if (!page && e.target === e.currentTarget) dismiss();
       }}
     >
-      <div role="dialog" className="sheet" aria-label="관심종목 관리">
+      <div
+        role={page ? "region" : "dialog"}
+        className="sheet"
+        aria-label="관심종목 관리"
+      >
         <div className="row">
           <h2>{stock ? stock + " · " : ""}관심종목 그룹</h2>
           <span className="spacer" />
-          <CloseButton disabled={busy} onClick={dismiss} />
+          {!page && <CloseButton disabled={busy} onClick={dismiss} />}
         </div>
         {error && <p role="alert">{error}</p>}
         {!draft ? (

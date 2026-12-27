@@ -3,7 +3,11 @@ import { useState, useEffect } from "react";
 import { api } from "../../shared/api";
 import type { Stock } from "../../shared/market";
 import { sectorLabel } from "../../shared/labels";
-export function useExplorer(watch?: { symbols: string[] }) {
+const emptyRows: Stock[] = [];
+export function useExplorer(
+  watch: { symbols: string[] } | undefined,
+  loading: "screen" | "quotes" | "off" = "screen",
+) {
   const [focus, compare] = useState(""),
     [peers, updatePeers] = useState<string[]>([]);
   function focusOn(symbol: string) {
@@ -28,7 +32,7 @@ export function useExplorer(watch?: { symbols: string[] }) {
     [mode, chart] = useState("스파크"),
     [selected, open] = useState(""),
     [error, fail] = useState(false);
-  const screen = useScreening(rows);
+  const screen = useScreening(loading === "screen" ? rows : emptyRows);
   const reload = () =>
     api("screen")
       .then((data) => {
@@ -37,10 +41,11 @@ export function useExplorer(watch?: { symbols: string[] }) {
       })
       .catch(() => fail(true));
   useEffect(() => {
+    if (loading === "off") return;
     reload();
     const t = setInterval(reload, 60000);
     return () => clearInterval(t);
-  }, []);
+  }, [loading]);
   useEffect(() => {
     if (!focus) return;
     let live = true;
