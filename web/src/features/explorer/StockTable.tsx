@@ -1,3 +1,5 @@
+import { TableVirtuoso, type TableComponents } from "react-virtuoso";
+import { useChartWindow } from "./useChartWindow";
 import { displayValue } from "./indicators";
 import { Measurements } from "./Screener";
 import { fmt } from "../../shared/format";
@@ -12,13 +14,26 @@ export const indexes: Record<string, string> = {
   NDX: "Nasdaq-100",
   DJIA: "Dow 30",
 };
+type Context = { open: (s: string) => void };
+const components: TableComponents<Stock, Context> = {
+  Table: ({ context, ...props }) => <table {...props} className="stocks" />,
+  TableRow: ({ context, item, ...props }) => (
+    <tr {...props} onClick={() => context.open(item.symbol)} />
+  ),
+  FillerRow: ({ height }) => (
+    <tr className="spacerRow" aria-hidden="true" style={{ height }}>
+      <td style={{ height, padding: 0, border: 0 }} />
+    </tr>
+  ),
+};
 export function StockTable({
   model,
 }: {
   model: ReturnType<typeof useExplorer>;
 }) {
-  const { screen, sort, asc, sorts, sortBy, open, visible, bars, mode } = model;
+  const { screen, sort, asc, sorts, sortBy, open, filtered, mode } = model;
   const { columns, columnValues } = screen;
+  const charts = useChartWindow(filtered, columns.visible.includes("chart"));
   const extra = new Map(columns.extra.map((c) => [keyOf(c), c]));
   const keys = ["symbol", ...columns.visible];
   function heading(k: string) {
@@ -124,10 +139,7 @@ export function StockTable({
       case "chart":
         return (
           <td key={k} {...props}>
-            <Chart
-              bars={bars.filter((b) => b.symbol === s.symbol)}
-              mode={mode}
-            />
+            <Chart bars={charts.bars(s)} mode={mode} />
           </td>
         );
       default: {
@@ -147,19 +159,24 @@ export function StockTable({
     }
   }
   return (
-    <div className="scroll">
-      <table className="stocks">
-        <thead>
-          <tr>{keys.map(heading)}</tr>
-        </thead>
-        <tbody>
-          {visible.map((s) => (
-            <tr key={s.symbol} onClick={() => open(s.symbol)}>
-              {keys.map((k) => cell(s, k))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="stockViewport">
+      {charts.failed && (
+        <p role="alert">
+          차트 로드 실패 <button onClick={charts.retry}>재시도</button>
+        </p>
+      )}
+      <TableVirtuoso<Stock, Context>
+        useWindowScroll
+        data={filtered}
+        context={{ open }}
+        components={components}
+        computeItemKey={(_, s) => s.symbol}
+        defaultItemHeight={88}
+        increaseViewportBy={{ top: 420, bottom: 850 }}
+        rangeChanged={charts.change}
+        fixedHeaderContent={() => <tr>{keys.map(heading)}</tr>}
+        itemContent={(_, s) => keys.map((k) => cell(s, k))}
+      />
     </div>
   );
 }

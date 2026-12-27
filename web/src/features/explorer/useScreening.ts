@@ -11,7 +11,7 @@ import {
   type History,
 } from "./screening";
 
-export function useScreening(rows: Stock[], go: (page: number) => void) {
+export function useScreening(rows: Stock[]) {
   const [expanded, toggle] = useState(false),
     [rules, set] = useState<Rule[]>([]),
     [any, mode] = useState(false),
@@ -38,7 +38,6 @@ export function useScreening(rows: Stock[], go: (page: number) => void) {
     set(next);
     mode(or);
     if (typeof rank === "number") sort(null);
-    go(0);
   }
   const formulas = useMemo(() => rules.map(prepare), [rules]);
   const values = useMemo(() => {
@@ -91,7 +90,6 @@ export function useScreening(rows: Stock[], go: (page: number) => void) {
     rankBy: (i: number | string) => {
       sort(i);
       direction(rank === i ? !ascending : false);
-      go(0);
     },
     ready,
     error,

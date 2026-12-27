@@ -24,7 +24,6 @@ export function Explorer({
     all,
     q,
     search,
-    go,
     error,
     map,
     view,
@@ -45,9 +44,6 @@ export function Explorer({
     mode,
     chart,
     open,
-
-    current,
-    pageCount,
   } = model;
   const { columns } = screen;
   const [presets, showPresets] = useState(false);
@@ -66,7 +62,6 @@ export function Explorer({
           value={q}
           onChange={(e) => {
             search(e.target.value);
-            go(0);
           }}
         />
       </div>
@@ -120,7 +115,6 @@ export function Explorer({
                 aria-pressed={idx === k}
                 onClick={() => {
                   choose(k);
-                  go(0);
                 }}
               >
                 {v}
@@ -146,7 +140,6 @@ export function Explorer({
             value={industry}
             onChange={(e) => {
               sub(e.target.value);
-              go(0);
             }}
           >
             <option value="">전체 업종</option>
@@ -200,7 +193,6 @@ export function Explorer({
                     return;
                   }
                   direction(!asc);
-                  go(0);
                 }}
               >
                 {(screen.rank === null ? asc : screen.ascending) ? "↑" : "↓"}
@@ -304,22 +296,7 @@ export function Explorer({
             sector={sector}
           />
         ) : (
-          <>
-            <StockTable model={model} />
-            <footer>
-              {filtered.length}개 기업 <span className="spacer" />
-              <button disabled={!current} onClick={() => go(current - 1)}>
-                이전
-              </button>
-              {current + 1} / {pageCount}
-              <button
-                disabled={current + 1 >= pageCount}
-                onClick={() => go(current + 1)}
-              >
-                다음
-              </button>
-            </footer>
-          </>
+          <StockTable model={model} />
         )}
       </section>
     </>

@@ -1,9 +1,9 @@
 import { useScreening } from "./useScreening";
 import { useState, useEffect } from "react";
 import { api } from "../../shared/api";
-import type { Stock, Bar } from "../../shared/market";
+import type { Stock } from "../../shared/market";
 import { sectorLabel } from "../../shared/labels";
-export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
+export function useExplorer(watch?: { symbols: string[] }) {
   const [focus, compare] = useState(""),
     [peers, updatePeers] = useState<string[]>([]);
   function focusOn(symbol: string) {
@@ -15,7 +15,6 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
     search("");
     open("");
     view(false);
-    go(0);
     window.scrollTo(0, 0);
   }
   const [rows, set] = useState<Stock[]>([]),
@@ -27,11 +26,9 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
     [industry, sub] = useState(""),
     [map, view] = useState(false),
     [mode, chart] = useState("스파크"),
-    [page, go] = useState(0),
     [selected, open] = useState(""),
-    [bars, draw] = useState<Bar[]>([]),
     [error, fail] = useState(false);
-  const screen = useScreening(rows, go);
+  const screen = useScreening(rows);
   const reload = () =>
     api("screen")
       .then((data) => {
@@ -108,11 +105,6 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
         typeof av === "string" ? av.localeCompare(String(bv)) : av - Number(bv);
       return (asc ? diff : -diff) || a.symbol.localeCompare(b.symbol);
     });
-  const pageCount = Math.max(1, Math.ceil(filtered.length / 25)),
-    current = Math.min(page, pageCount - 1);
-  const visible = filtered.slice(current * 25, current * 25 + 25);
-  const params =
-    portfolio || map ? "" : visible.map((s) => "s=" + s.symbol).join("&");
   const sectors = [
     ...new Set(rows.map((s) => s.sector).filter(Boolean)),
   ].sort();
@@ -127,7 +119,6 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
   function chooseSector(value: string) {
     filter(value);
     sub("");
-    go(0);
   }
   const sorts = {
     cap: "시가총액",
@@ -140,18 +131,7 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
     screen.sort(null);
     direction(k === sort ? !asc : k === "symbol");
     order(k);
-    go(0);
   }
-  useEffect(() => {
-    let active = true;
-    if (params)
-      api("chart?" + params)
-        .then((v) => active && draw(v))
-        .catch(() => active && draw([]));
-    return () => {
-      active = false;
-    };
-  }, [params, rows]);
   const stock = rows.find((s) => s.symbol === selected);
   return {
     screen,
@@ -159,7 +139,6 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
     all,
     q,
     search,
-    go,
     error,
     map,
     view,
@@ -181,10 +160,7 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
     mode,
     chart,
     open,
-    visible,
-    bars,
-    current,
-    pageCount,
+
     groups,
     selected,
     stock,

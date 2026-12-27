@@ -44,10 +44,9 @@ function App() {
     [manager, manage] = useState<string | null>(null);
   const watch = lists.find((g) => g.id === group);
 
-  const explorer = useExplorer(portfolio || news, watch);
+  const explorer = useExplorer(watch);
   const {
     rows,
-    go,
     fail,
     focus,
     peers,
@@ -77,7 +76,6 @@ function App() {
   }, []);
   function pickGroup(id: number) {
     setGroup(id);
-    go(0);
   }
 
   const [calendar, showCalendar] = useState<{
