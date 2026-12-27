@@ -1,10 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"encoding/csv"
 	"encoding/json"
 	"io"
 	"math"
+	process "os/exec"
 	"strconv"
 	"time"
 )
@@ -47,12 +49,17 @@ func syncBenchmarks() {
 			continue
 		}
 		job("FRED", id, 6*time.Hour, func() {
-			fetch("https://fred.stlouisfed.org/graph/fredgraph.csv?id="+id, nil, func(r io.Reader) {
-				b, err := json.Marshal(benchmarkCSV(r, id))
-				check(err)
-				exec(`insert into benchmark_closes select $1,key::date,value::numeric from jsonb_each_text($2)
+			// FRED closes HTTP/2 streams with Go's default transport on some networks.
+			raw, err := process.Command("curl", "--disable", "--fail", "--silent",
+				"--max-time", "30", "--max-filesize", "2097152",
+				"https://fred.stlouisfed.org/graph/fredgraph.csv?id="+id).Output()
+			if err != nil {
+				panic("FRED CSV download")
+			}
+			b, err := json.Marshal(benchmarkCSV(bytes.NewReader(raw), id))
+			check(err)
+			exec(`insert into benchmark_closes select $1,key::date,value::numeric from jsonb_each_text($2)
  on conflict(series,day) do update set level=excluded.level where benchmark_closes.level<>excluded.level`, id, string(b))
-			})
 		})
 	}
 }

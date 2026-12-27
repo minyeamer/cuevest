@@ -175,3 +175,99 @@
     max-height: none;
   }
 }
+
+.performance .pfMetrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.performance .pfMetrics strong {
+  font-size: 13px;
+}
+.pfRanges.row {
+  gap: 4px;
+}
+.pfRanges button {
+  padding: 5px 9px;
+}
+.pfPlot,
+.pfScale {
+  margin: 0 8px 0 76px;
+}
+.pfPlot {
+  height: 220px;
+  position: relative;
+  touch-action: pan-y;
+  cursor: crosshair;
+  margin-block: 20px;
+}
+.pfPlot + .row + .pfPlot {
+  height: 145px;
+}
+.pfPlot > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.pfPlot .tick {
+  position: absolute;
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+.pfPlot .tick small {
+  position: absolute;
+  right: calc(100% + 9px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 11px;
+}
+.pfPlot .t1 {
+  top: 25%;
+}
+.pfPlot .t2 {
+  top: 50%;
+}
+.pfPlot .t3 {
+  top: 75%;
+}
+.pfPlot .t4 {
+  top: 100%;
+}
+.pfScale input {
+  width: 100%;
+  accent-color: var(--accent);
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.pfScale {
+  margin-bottom: 16px;
+}
+@media (max-width: 650px) {
+  .portfolio section.performance {
+    padding: 12px;
+  }
+  .performance .pfMetrics {
+    gap: 4px;
+  }
+  .performance .pfMetrics > div {
+    padding: 7px 4px;
+  }
+  .performance .pfMetrics strong,
+  .performance .pfMetrics small {
+    font-size: 11px;
+  }
+  .performance .pfMetrics b {
+    font-size: 16px;
+  }
+  .pfPlot,
+  .pfScale {
+    margin-left: 58px;
+  }
+  .pfPlot .tick small {
+    font-size: 10px;
+  }
+}
+.performance .pfMetrics small {
+  display: block;
+  word-break: keep-all;
+}

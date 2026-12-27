@@ -1,3 +1,5 @@
+import { usd, percent, type Value } from "./portfolioFormat";
+import { Performance, type Daily } from "./Performance";
 import { useEffect, useState } from "react";
 import { api } from "./app";
 import "./portfolio.css";
@@ -30,21 +32,12 @@ type Stat = {
   profit_factor: number | null;
 };
 type Report = {
+  history: Daily[];
   positions: Position[];
   stats: Stat[];
   symbols: { symbol: string }[];
   today: string;
 };
-type Value = number | null | undefined;
-const usd = (v: Value) =>
-  v == null
-    ? "—"
-    : v.toLocaleString("en-US", {
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: Math.abs(v) < 1 ? 8 : 2,
-      });
-const percent = (v: Value) => (v == null ? "—" : v.toFixed(2) + "%");
 const ratio = (v: Value) => (v == null ? "—" : v.toFixed(2) + "배");
 const tone = (v: Value) => (!v ? "" : v > 0 ? "up" : "down");
 
@@ -288,6 +281,7 @@ export function Portfolio({
               </p>
             )}
           </section>
+          <Performance history={data.history} />
           <section>
             <div className="row">
               <h2>실현 성과</h2>

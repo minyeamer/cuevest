@@ -12,7 +12,7 @@ COPY . .
 COPY --from=ui /src/dist dist
 RUN CGO_ENABLED=0 go build -o /app .
 FROM alpine:3.23
-RUN apk add --no-cache ca-certificates
+RUN apk add --no-cache ca-certificates curl
 COPY --from=build /app /app
 USER 65532
 ENTRYPOINT ["/app"]
