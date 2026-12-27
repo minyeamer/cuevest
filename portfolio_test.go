@@ -61,7 +61,7 @@ func checkDaily(t *testing.T) {
 		}
 	}
 	checkCash(t)
-	exec("delete from journal where id=500; delete from benchmark_closes")
+	exec("delete from benchmark_closes")
 }
 
 func checkCash(t *testing.T) {
@@ -94,6 +94,10 @@ func checkCash(t *testing.T) {
 	exec("update journal set price=101 where id=500")
 	if scalar("select sum(amount)::numeric(20,2) from cash_ledger") != "640.00" {
 		t.Fatal("trade change not reflected")
+	}
+	exec("delete from journal where id=500")
+	if scalar("select count(*) from portfolio_days where day='2025-03-11' and value=562 and stocks=0 and cash=562 and factor=612::numeric/600") != "1" {
+		t.Fatal("cash-only valuation after removing a trade", string(list("select * from portfolio_days")))
 	}
 	exec("delete from cash_entries")
 }

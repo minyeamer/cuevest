@@ -4,7 +4,9 @@ import { usd, percent } from "./portfolioFormat";
 export type Daily = {
   day: string;
   value: number | null;
-  factor: number;
+  factor: number | null;
+  cash: number;
+  stocks: number | null;
   sp500: number | null;
   nasdaq100: number | null;
 };
@@ -45,7 +47,7 @@ function Plot({
     money ? -Infinity : 0,
   );
   const pad = hi === lo ? Math.max(1, hi * 0.03) : (hi - lo) * 0.08;
-  const min = money ? Math.max(lo - pad, 0) : lo - pad,
+  const min = money && lo >= 0 ? Math.max(lo - pad, 0) : lo - pad,
     max = hi + pad;
   const x = (i: number) => (n === 1 ? 500 : (i * 1000) / (n - 1));
   const y = (v: number) => (200 * (max - v)) / (max - min);
@@ -158,12 +160,15 @@ export function Performance({ history }: { history: Daily[] }) {
   const at = index < 0 ? last : index;
   const choose = (i: number) => setDate(rows[i]?.day ?? "");
   let growth = 1;
+  const invalid = rows.some(
+    (r, i) => r.cash < 0 || (i > 0 && r.value != null && r.factor == null),
+  );
   const mine: Line = {
     label: "내 포트폴리오",
     color: "var(--accent)",
     points: rows.map((d, i) => {
-      if (d.value == null) return null;
-      if (i) growth *= d.factor;
+      if (d.value == null || invalid) return null;
+      if (i) growth *= d.factor!;
       return (growth - 1) * 100;
     }),
   };
@@ -194,7 +199,7 @@ export function Performance({ history }: { history: Daily[] }) {
   return (
     <section className="performance">
       <div className="row">
-        <h2>자산 추이</h2>
+        <h2>전체 자산 추이</h2>
         <span className="spacer" />
         <div className="row pfRanges">
           {ranges.map((r) => (
@@ -228,50 +233,65 @@ export function Performance({ history }: { history: Daily[] }) {
               최신일
             </button>
           </div>
-          <div className="pfMetrics">
-            {lines.map((l, j) => {
-              let k = at;
-              while (k >= 0 && (mine.points[k] == null || l.points[k] == null))
-                k--;
-              const diff = k < 0 ? null : mine.points[k]! - l.points[k]!;
-              return (
-                <div key={l.label}>
-                  <strong>
-                    <svg width="14" height="12">
-                      <path
-                        d="M0 6H14"
-                        stroke={l.color}
-                        strokeWidth="3"
-                        strokeDasharray={j === 2 ? "5 2" : undefined}
-                      />
-                    </svg>{" "}
-                    {l.label}
-                  </strong>
-                  <b>{percent(l.points[j ? k : at])}</b>
-                  <small>
-                    {!j
-                      ? rows[0].day + " 기준"
-                      : diff == null
-                        ? "시작일 지수 없음"
-                        : "내 성과 " +
-                          (diff > 0 ? "+" : "") +
-                          diff.toFixed(2) +
-                          "%p"}
-                  </small>
-                  {!!j && k >= 0 && k !== at && (
-                    <small>{rows[k].day} 기준</small>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-          <Plot lines={lines} at={at} choose={choose} />
+          {invalid ? (
+            <p>
+              잔고와 입출금 내역을 확인해 주세요. 이 기간의 누적 수익률을 계산할
+              수 없습니다.
+            </p>
+          ) : (
+            <>
+              <div className="pfMetrics">
+                {lines.map((l, j) => {
+                  let k = at;
+                  while (
+                    k >= 0 &&
+                    (mine.points[k] == null || l.points[k] == null)
+                  )
+                    k--;
+                  const diff = k < 0 ? null : mine.points[k]! - l.points[k]!;
+                  return (
+                    <div key={l.label}>
+                      <strong>
+                        <svg width="14" height="12">
+                          <path
+                            d="M0 6H14"
+                            stroke={l.color}
+                            strokeWidth="3"
+                            strokeDasharray={j === 2 ? "5 2" : undefined}
+                          />
+                        </svg>{" "}
+                        {l.label}
+                      </strong>
+                      <b>{percent(l.points[j ? k : at])}</b>
+                      <small>
+                        {!j
+                          ? rows[0].day + " 기준"
+                          : diff == null
+                            ? "시작일 지수 없음"
+                            : "내 성과 " +
+                              (diff > 0 ? "+" : "") +
+                              diff.toFixed(2) +
+                              "%p"}
+                      </small>
+                      {!!j && k >= 0 && k !== at && (
+                        <small>{rows[k].day} 기준</small>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <Plot lines={lines} at={at} choose={choose} />
+            </>
+          )}
           <div className="row">
-            <h3>평가금액</h3>
+            <h3>총 자산</h3>
             <span className="spacer" />
             <small>{rows[at].day}</small>
             <b>{usd(rows[at].value)}</b>
           </div>
+          <small>
+            주식 {usd(rows[at].stocks)} · 현금 {usd(rows[at].cash)}
+          </small>
           <Plot lines={[value]} at={at} choose={choose} money />
           <div className="pfScale">
             <input
@@ -300,15 +320,16 @@ export function Performance({ history }: { history: Daily[] }) {
           <details>
             <summary>계산 기준</summary>
             <p>
-              첫 평가일 종가에서 0%로 시작합니다. 매일 (평가금액 + 매도대금)을
-              (직전 평가금액 + 매수금액)으로 나눈 배율을 곱합니다. 거래가 없고
-              전액 현금인 날은 수익률을 유지합니다. 종가가 누락되면 다음
-              평가일까지 매매를 합산합니다.
+              선택 기간의 첫 평가일 종가에서 0%로 시작합니다. 입금은 장 시작,
+              출금은 장 종료로 보고 (당일 총 자산 + 출금액)을 (직전 총 자산 +
+              입금액)으로 나눈 배율을 누적합니다. 종가가 누락되면 다음
+              평가일까지 합산합니다.
             </p>
             <p>
-              평가금액은 보유 주식만 포함합니다. 배당·세금·수수료·환율은
-              제외하며, 일지의 수량과 단가는 주식 분할 기준에 맞춰 입력해야
-              합니다. 시작일 지수가 없으면 더 짧은 기간을 선택해 주세요.
+              매매는 주식과 현금 간 이동입니다. 포트폴리오는 기록한
+              배당금·수수료·세금을 포함하며 비교 지수는 배당을 제외합니다.
+              환율과 주식 분할은 자동 반영하지 않습니다. 시작일 지수가 없으면 더
+              짧은 기간을 선택해 주세요.
             </p>
           </details>
         </>

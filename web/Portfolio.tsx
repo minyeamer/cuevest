@@ -1,3 +1,4 @@
+import { Cash, type Movement } from "./Cash";
 import { usd, percent, type Value } from "./portfolioFormat";
 import { Performance, type Daily } from "./Performance";
 import { useEffect, useState } from "react";
@@ -33,6 +34,7 @@ type Stat = {
 };
 type Report = {
   history: Daily[];
+  cash: Movement[];
   positions: Position[];
   stats: Stat[];
   symbols: { symbol: string }[];
@@ -139,10 +141,18 @@ export function Portfolio({
     [pending, wait] = useState(true);
   const invalid = !!(from && to && from > to);
   useEffect(() => {
-    if (!active || invalid) return;
+    if (!active) return;
     let live = true;
     const fetchData = () =>
-      api("portfolio?" + new URLSearchParams({ from, to, s: symbol, bucket }))
+      api(
+        "portfolio?" +
+          new URLSearchParams({
+            from: invalid ? "" : from,
+            to: invalid ? "" : to,
+            s: symbol,
+            bucket,
+          }),
+      )
         .then((v) => {
           if (live) {
             set(v);
@@ -195,6 +205,14 @@ export function Portfolio({
       {!data && pending && <p>일지와 가격을 불러오는 중입니다.</p>}
       {data && (
         <>
+          <Cash
+            entries={data.cash}
+            today={today}
+            stockValue={missing ? null : (total ?? 0)}
+            history={data.history}
+            reload={() => update((n) => n + 1)}
+            journal={journal}
+          />
           <section>
             <div className="row">
               <h2>보유 종목</h2>
@@ -205,7 +223,7 @@ export function Portfolio({
             {holdings.length ? (
               <>
                 <div className="pfMetrics">
-                  <Metric name="총 평가금액" text={usd(total)} />
+                  <Metric name="주식 평가금액" text={usd(total)} />
                   <Metric name="매입금액" text={usd(cost)} />
                   <Metric name="평가손익" value={pnl} text={usd(pnl)} />
                   <Metric
@@ -285,7 +303,7 @@ export function Portfolio({
           <section>
             <div className="row">
               <h2>실현 성과</h2>
-              <small>미국 동부 매도일 기준 · 보유 현황과 별도 집계</small>
+              <small>미국 동부 매도일 기준 · 배당 및 비용 제외</small>
             </div>
             <div className="pfFilters row">
               <label>
