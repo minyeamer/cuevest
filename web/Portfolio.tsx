@@ -1,7 +1,8 @@
+import { inWon, type Rate } from "./currency";
 import { Cash, type Movement } from "./Cash";
 import { usd, percent, type Value } from "./portfolioFormat";
 import { Performance, type Daily } from "./Performance";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { api } from "./app";
 import "./portfolio.css";
 
@@ -33,6 +34,7 @@ type Stat = {
   profit_factor: number | null;
 };
 type Report = {
+  rates: Rate[];
   history: Daily[];
   cash: Movement[];
   positions: Position[];
@@ -131,6 +133,9 @@ export function Portfolio({
   active: boolean;
   open: (s: string) => void;
 }) {
+  const [preferWon, chooseWon] = useState(
+    () => localStorage.getItem("cuevest.currency") === "KRW",
+  );
   const [data, set] = useState<Report>(),
     [symbol, select] = useState(""),
     [from, start] = useState(""),
@@ -176,6 +181,13 @@ export function Portfolio({
     missing || !holdings.length
       ? null
       : holdings.reduce((sum, h) => sum + h.value!, 0);
+  const stockValue = missing ? null : (total ?? 0);
+  const converted = useMemo(
+    () => (data ? inWon(data, stockValue) : null),
+    [data, stockValue],
+  );
+  const won = preferWon ? converted : null;
+  const history = won?.history ?? data?.history ?? [];
   const pnl = total === null ? null : total - cost;
   const result = data?.stats.find((s) => s.scope === "total");
   const periods = data?.stats.filter((s) => s.scope === "period") ?? [];
@@ -192,7 +204,29 @@ export function Portfolio({
     <div className="portfolio">
       <div className="row">
         <h1>포트폴리오</h1>
-        <small>매매 일지 기준 · USD</small>
+        <div
+          role="group"
+          aria-label="전체 자산 표시 통화"
+          className="row pfRanges"
+        >
+          {["USD", "KRW"].map((code) => {
+            const active = code === "KRW" ? !!won : !won;
+            return (
+              <button
+                key={code}
+                className={active ? "active" : ""}
+                aria-pressed={active}
+                disabled={code === "KRW" && !converted}
+                onClick={() => {
+                  chooseWon(code === "KRW");
+                  localStorage.setItem("cuevest.currency", code);
+                }}
+              >
+                {code === "KRW" ? "원화 KRW" : "달러 USD"}
+              </button>
+            );
+          })}
+        </div>
         <span className="spacer" />
         <button onClick={() => update(rev + 1)}>새로고침</button>
         <button className="active" onClick={() => journal("")}>
@@ -205,11 +239,18 @@ export function Portfolio({
       {!data && pending && <p>일지와 가격을 불러오는 중입니다.</p>}
       {data && (
         <>
+          {!converted && (
+            <p role="status">
+              기록에 필요한 원달러 환율이 부족해 달러로 표시합니다. 수집
+              상태에서 FRED를 확인하세요.
+            </p>
+          )}
           <Cash
+            won={won}
             entries={data.cash}
             today={today}
-            stockValue={missing ? null : (total ?? 0)}
-            history={data.history}
+            stockValue={stockValue}
+            history={history}
             reload={() => update((n) => n + 1)}
             journal={journal}
           />
@@ -218,7 +259,7 @@ export function Portfolio({
               <h2>보유 종목</h2>
               <em>{holdings.length}종목</em>
               <span className="spacer" />
-              <small>현재가는 최근 일봉 종가 · 현금 제외</small>
+              <small>USD · 최근 일봉 종가 · 현금 제외</small>
             </div>
             {holdings.length ? (
               <>
@@ -299,11 +340,11 @@ export function Portfolio({
               </p>
             )}
           </section>
-          <Performance history={data.history} />
+          <Performance won={!!won} history={history} />
           <section>
             <div className="row">
               <h2>실현 성과</h2>
-              <small>미국 동부 매도일 기준 · 배당 및 비용 제외</small>
+              <small>USD · 미국 동부 매도일 기준 · 배당 및 비용 제외</small>
             </div>
             <div className="pfFilters row">
               <label>

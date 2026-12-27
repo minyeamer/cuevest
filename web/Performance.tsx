@@ -1,7 +1,9 @@
+import type { Rate } from "./currency";
 import { useState } from "react";
-import { usd, percent } from "./portfolioFormat";
+import { usd, percent, krw, quote } from "./portfolioFormat";
 
 export type Daily = {
+  fx?: Rate;
   day: string;
   value: number | null;
   factor: number | null;
@@ -30,12 +32,12 @@ function Plot({
   lines,
   at,
   choose,
-  money = false,
+  money = "",
 }: {
   lines: Line[];
   at: number;
   choose: (v: number) => void;
-  money?: boolean;
+  money?: string;
 }) {
   const n = lines[0].points.length;
   const lo = Math.min(
@@ -85,7 +87,7 @@ function Plot({
         return (
           <div key={i} className={"tick t" + i}>
             <small>
-              {money ? "$" + compact.format(tick) : tick.toFixed(2) + "%"}
+              {money ? money + compact.format(tick) : tick.toFixed(2) + "%"}
             </small>
           </div>
         );
@@ -149,7 +151,14 @@ function Plot({
     </div>
   );
 }
-export function Performance({ history }: { history: Daily[] }) {
+export function Performance({
+  history,
+  won,
+}: {
+  history: Daily[];
+  won: boolean;
+}) {
+  const format = won ? krw : usd;
   const [range, setRange] = useState("1년"),
     [date, setDate] = useState("");
   const start = boundary(history.at(-1)?.day ?? "2000-01-01", range);
@@ -200,6 +209,7 @@ export function Performance({ history }: { history: Daily[] }) {
     <section className="performance">
       <div className="row">
         <h2>전체 자산 추이</h2>
+        <small>{won ? "KRW · 지수도 원화 환산" : "USD"}</small>
         <span className="spacer" />
         <div className="row pfRanges">
           {ranges.map((r) => (
@@ -287,12 +297,24 @@ export function Performance({ history }: { history: Daily[] }) {
             <h3>총 자산</h3>
             <span className="spacer" />
             <small>{rows[at].day}</small>
-            <b>{usd(rows[at].value)}</b>
+            <b>{format(rows[at].value)}</b>
           </div>
           <small>
-            주식 {usd(rows[at].stocks)} · 현금 {usd(rows[at].cash)}
+            주식 {format(rows[at].stocks)} · 현금 {format(rows[at].cash)}
           </small>
-          <Plot lines={[value]} at={at} choose={choose} money />
+          {rows[at].fx && (
+            <div>
+              <small>
+                1 USD = {quote(rows[at].fx!.rate)} · {rows[at].fx!.day} 기준
+              </small>
+            </div>
+          )}
+          <Plot
+            lines={[value]}
+            at={at}
+            choose={choose}
+            money={won ? "₩" : "$"}
+          />
           <div className="pfScale">
             <input
               type="range"
@@ -327,9 +349,9 @@ export function Performance({ history }: { history: Daily[] }) {
             </p>
             <p>
               매매는 주식과 현금 간 이동입니다. 포트폴리오는 기록한
-              배당금·수수료·세금을 포함하며 비교 지수는 배당을 제외합니다.
-              환율과 주식 분할은 자동 반영하지 않습니다. 시작일 지수가 없으면 더
-              짧은 기간을 선택해 주세요.
+              배당금·수수료·세금을 포함하며 비교 지수는 배당을 제외합니다. 주식
+              분할은 자동 반영하지 않습니다. 시작일 지수가 없으면 더 짧은 기간을
+              선택해 주세요.
             </p>
           </details>
         </>

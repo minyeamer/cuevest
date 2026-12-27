@@ -1,6 +1,7 @@
+import type { Won } from "./currency";
 import { useState } from "react";
 import { api } from "./app";
-import { usd, percent } from "./portfolioFormat";
+import { usd, percent, krw, quote } from "./portfolioFormat";
 import type { Daily } from "./Performance";
 
 const labels = {
@@ -25,6 +26,7 @@ export type Movement = {
 };
 
 export function Cash({
+  won,
   entries,
   today,
   stockValue,
@@ -32,6 +34,7 @@ export function Cash({
   reload,
   journal,
 }: {
+  won: Won | null;
   entries: Movement[];
   today: string;
   stockValue: number | null;
@@ -51,6 +54,8 @@ export function Cash({
     );
   const net = sum("deposit", "withdrawal");
   const value = stockValue == null ? null : stockValue + cash;
+  const money = won ? krw : usd;
+  const profit = won ? won.profit : value == null ? null : value - net;
   const firstNegative = [...entries].reverse().find((e) => e.balance < 0);
   const last = [...history].reverse().find((d) => d.value != null);
   const gain = history.reduce<number | null>(
@@ -116,7 +121,7 @@ export function Cash({
     <section>
       <div className="row">
         <h2>전체 자산</h2>
-        <small>USD · 주식 + 현금</small>
+        <small>{won ? "KRW" : "USD"} · 주식 + 현금</small>
         <span className="spacer" />
         {!draft && (
           <button className="active" onClick={() => start()}>
@@ -127,19 +132,24 @@ export function Cash({
       <div className="pfMetrics">
         <div>
           <small>총 자산</small>
-          <b>{usd(value)}</b>
-          <small>주식 {usd(stockValue)}</small>
+          <b>
+            {money(
+              won ? (won.stocks == null ? null : won.stocks + won.cash) : value,
+            )}
+          </b>
+          <small>주식 {money(won ? won.stocks : stockValue)}</small>
         </div>
         <div>
           <small>현금 잔고</small>
-          <b className={cash < 0 ? "down" : ""}>{usd(cash)}</b>
-          <small>순입금 {usd(net)}</small>
+          <b className={cash < 0 ? "down" : ""}>{money(won?.cash ?? cash)}</b>
+          <small>순입금 {money(won?.net ?? net)}</small>
         </div>
         <div>
           <small>누적 순손익</small>
-          <b>{usd(value == null ? null : value - net)}</b>
+          <b>{money(profit)}</b>
           <small>
-            배당 {usd(sum("dividend"))} · 비용 {usd(0 - sum("tax", "fee"))}
+            배당 {money(won?.dividends ?? sum("dividend"))} · 비용{" "}
+            {money(won?.costs ?? 0 - sum("tax", "fee"))}
           </small>
         </div>
         <div>
@@ -154,6 +164,52 @@ export function Cash({
           <small>{last ? last.day + " 종가 기준" : "종가 대기 중"}</small>
         </div>
       </div>
+      {won && (
+        <>
+          <div className="row">
+            <strong>누적 순손익 구성</strong>
+            <span className="spacer" />
+            <small>
+              1 USD = {quote(won.latest.rate)} · {won.latest.day} 기준
+            </small>
+          </div>
+          <div className="pfMetrics fxParts">
+            {(
+              [
+                ["주가 손익", won.price],
+                ["환차손익", won.exchange],
+                ["배당금", won.dividends],
+                ["수수료·세금", -won.costs],
+              ] as const
+            ).map(([name, v]) => (
+              <div key={name}>
+                <small>{name}</small>
+                <b
+                  className={
+                    v == null || Math.abs(v) < 0.5 ? "" : v > 0 ? "up" : "down"
+                  }
+                >
+                  {krw(v)}
+                </b>
+              </div>
+            ))}
+          </div>
+          <details>
+            <summary>원화 환산과 손익 구분</summary>
+            <p>
+              각 날짜의 FRED 원달러 환율을 사용합니다. 관측값이 없는 날은 직전
+              환율을 적용하며, 새 자료가 들어오면 다시 계산합니다. 실제 환전
+              단가와 다를 수 있습니다.
+            </p>
+            <p>
+              주가 손익은 매일의 달러 기준 실현·미실현 손익 변화를 그날의 환율로
+              환산한 합계입니다. 배당과 비용은 기록일 환율을 적용합니다.
+              순손익에서 이 항목들을 뺀 환차손익에는 달러 현금의 환율 변동도
+              포함됩니다.
+            </p>
+          </details>
+        </>
+      )}
       {firstNegative && (
         <p role="status">
           {firstNegative.day} 현금 잔고가 음수입니다. 최초 매수일 이전의 입금과
@@ -268,7 +324,7 @@ export function Cash({
         </p>
       )}
       <button aria-expanded={expanded} onClick={() => show(!expanded)}>
-        현금 내역 {entries.length}건 {expanded ? "접기" : "보기"}
+        현금 내역 {entries.length}건 · USD {expanded ? "접기" : "보기"}
       </button>
       {expanded && (
         <>
