@@ -87,6 +87,7 @@ export function useScreening(rows: Stock[], go: (page: number) => void) {
     rank,
     sort,
     ascending,
+    direction,
     rankBy: (i: number | string) => {
       sort(i);
       direction(rank === i ? !ascending : false);

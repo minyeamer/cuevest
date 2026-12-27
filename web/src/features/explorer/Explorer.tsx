@@ -1,3 +1,5 @@
+import { Presets } from "./Presets";
+import { useState } from "react";
 import { StockTable, indexes } from "./StockTable";
 import { Columns } from "./Columns";
 import { Screener } from "./Screener";
@@ -9,9 +11,11 @@ export function Explorer({
   model,
   group,
   pickGroup,
+  groupIds,
 }: {
   model: ReturnType<typeof useExplorer>;
   group: number;
+  groupIds: number[];
   pickGroup: (id: number) => void;
 }) {
   const {
@@ -46,6 +50,7 @@ export function Explorer({
     pageCount,
   } = model;
   const { columns } = screen;
+  const [presets, showPresets] = useState(false);
   return (
     <>
       <div className="row heading">
@@ -225,6 +230,9 @@ export function Explorer({
           >
             상세 필터{screen.rules.length ? " · " + screen.rules.length : ""}
           </button>
+          <button aria-expanded={presets} onClick={() => showPresets(!presets)}>
+            프리셋
+          </button>
           {(screen.rules.length > 0 ||
             idx ||
             sector ||
@@ -244,6 +252,15 @@ export function Explorer({
             </button>
           )}
         </div>
+        {presets && (
+          <Presets
+            model={model}
+            group={group}
+            groupIds={groupIds}
+            pickGroup={pickGroup}
+            close={() => showPresets(false)}
+          />
+        )}
         {!map && columns.open && (
           <Columns
             m={columns}

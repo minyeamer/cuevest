@@ -1,6 +1,6 @@
 import { displayValue, formatOf, formulaRule } from "./indicators";
 import { Guide } from "./Columns";
-import { useState } from "react";
+
 import { Select, CloseButton } from "../../shared/ui/Controls";
 import { fmt } from "../../shared/format";
 import {
@@ -48,20 +48,6 @@ const presets = [
   },
   { name: "과매도", rules: [rule("rsi", "30", "lte")] },
 ];
-const storage = "cuevest:screens:v1";
-type Saved = { name: string; rules: Rule[]; any: boolean };
-function read(): Saved[] {
-  try {
-    return JSON.parse(localStorage.getItem(storage) ?? "[]").filter(
-      (x: Saved) =>
-        typeof x.name === "string" &&
-        Array.isArray(x.rules) &&
-        x.rules.every(valid),
-    );
-  } catch {
-    return [];
-  }
-}
 function title(r: Rule) {
   if (r.key === "formula")
     return r.formula?.name || r.formula?.source || "커스텀 수식";
@@ -114,19 +100,6 @@ export function Screener({ m }: { m: Model }) {
         : rule(key);
   }
 
-  const [saved, list] = useState(read),
-    [name, rename] = useState(""),
-    [error, warn] = useState("");
-  function persist(next: Saved[]) {
-    try {
-      localStorage.setItem(storage, JSON.stringify(next));
-      list(next);
-      rename("");
-      warn("");
-    } catch {
-      warn("브라우저에 저장할 수 없습니다.");
-    }
-  }
   if (!m.expanded) return null;
   return (
     <div className="screener">
@@ -138,20 +111,6 @@ export function Screener({ m }: { m: Model }) {
           </button>
         ))}
       </div>
-      {!!saved.length && (
-        <div className="row">
-          <b>저장한 조합</b>
-          {saved.map((p, i) => (
-            <span className="row" key={p.name}>
-              <button onClick={() => update(p.rules, p.any)}>{p.name}</button>
-              <CloseButton
-                aria-label={p.name + " 삭제"}
-                onClick={() => persist(saved.filter((x) => x !== p))}
-              />
-            </span>
-          ))}
-        </div>
-      )}
       <div className="row">
         <Select
           aria-label="조건 결합"
@@ -331,30 +290,6 @@ export function Screener({ m }: { m: Model }) {
           </div>
         );
       })}
-      {rules.length > 0 && (
-        <div className="row">
-          <input
-            aria-label="조합 이름"
-            placeholder="조합 이름"
-            maxLength={40}
-            value={name}
-            onChange={(e) => rename(e.target.value)}
-          />
-          <button
-            disabled={
-              !name.trim() ||
-              !m.ready ||
-              saved.some((p) => p.name === name.trim())
-            }
-            onClick={() =>
-              persist([...saved, { name: name.trim(), rules, any }])
-            }
-          >
-            이 브라우저에 저장
-          </button>
-          {error}
-        </div>
-      )}
       <small>
         최신 수집 종가 기준 · 기간은 거래일, 52주는 최근 364일 장중 고저가
         기준입니다. 평균 거래량은 당일을 제외합니다. 교차는 지정 기간 내 발생

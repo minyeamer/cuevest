@@ -174,6 +174,7 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
     industries,
     sort,
     sortBy,
+    order,
     sorts,
     direction,
     asc,
@@ -191,6 +192,7 @@ export function useExplorer(portfolio: boolean, watch?: { symbols: string[] }) {
     focus,
     peers,
     focusOn,
+    compare,
     fail,
   };
 }

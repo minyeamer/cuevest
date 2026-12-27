@@ -229,7 +229,12 @@ function App() {
             }
           />
         ) : (
-          <Explorer model={explorer} group={group} pickGroup={pickGroup} />
+          <Explorer
+            groupIds={lists.map((x) => x.id)}
+            model={explorer}
+            group={group}
+            pickGroup={pickGroup}
+          />
         )}
       </main>
       {stock && (
