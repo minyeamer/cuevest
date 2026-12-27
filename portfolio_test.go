@@ -37,3 +37,28 @@ func checkPortfolio(t *testing.T) {
 	}
 	requestTest(t, "GET", "portfolio?from=2025-01-01&to=2024-01-01", "", 400)
 }
+
+func TestBenchmarkCSV(t *testing.T) {
+	v := benchmarkCSV(strings.NewReader("observation_date,SP500\n2025-01-01,\n2025-01-02,5345.6\n2025-01-03,.\n"), "SP500")
+	if len(v) != 1 || v["2025-01-02"] != 5345.6 {
+		t.Fatal(v)
+	}
+}
+
+func checkDaily(t *testing.T) {
+	exec(`insert into journal(id,symbol,bought,qty,price,reason,review) values(500,'AAPL','2025-03-10',2,100,'','');
+ insert into additions values(500,0,'2025-03-11',100,1,'');
+ insert into exits values(500,0,'2025-03-11',110,1,''),(500,1,'2025-03-12',130,1,''),(500,2,'2025-03-13',140,1,'');
+ insert into benchmark_closes values('SP500','2025-03-10',5000),('NASDAQ100','2025-03-11',20000),('NASDAQ100','2025-03-12',19999),('NASDAQ100','2025-03-13',21000)`)
+	for _, cond := range []string{
+		"day='2025-03-10' and value=200 and factor=1 and sp500=5000 and nasdaq100 is null",
+		"day='2025-03-11' and value=240 and round(factor,6)=1.166667",
+		"day='2025-03-12' and value is null",
+		"day='2025-03-13' and value=0 and factor=1.125",
+	} {
+		if scalar("select count(*) from portfolio_days where "+cond) != "1" {
+			t.Fatal(cond, string(list("select * from portfolio_days")))
+		}
+	}
+	exec("delete from journal where id=500; delete from benchmark_closes")
+}

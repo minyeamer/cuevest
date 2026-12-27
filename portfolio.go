@@ -19,6 +19,7 @@ func init() {
 			panic("invalid portfolio filter")
 		}
 		return map[string]any{
+			"history":   list("select * from portfolio_days order by day"),
 			"positions": list("select * from current_positions order by value desc nulls last,symbol"),
 			"stats":     list("select * from realized_stats(nullif($1,'')::date,nullif($2,'')::date,$3,$4) order by scope,label desc", start, end, symbol, bucket),
 			"symbols":   list("select distinct symbol from journal order by symbol"),

@@ -175,6 +175,7 @@ func schedule(name string, delay time.Duration, run func()) {
 	}()
 }
 func startSync() {
+	schedule("FRED", time.Minute, syncBenchmarks)
 	schedule("BEA", time.Minute, syncBEA)
 	schedule("index", time.Minute, syncIndexes)
 	schedule("Massive", 10*time.Second, syncMassive)
@@ -191,6 +192,7 @@ func init() {
 		keys["ALPACA_KEY"] = keys["ALPACA_KEY"] && os.Getenv("ALPACA_SECRET") != ""
 		progress := list(`with targets as (
  select 'Alpaca' src,symbol item from universe union select 'Alpaca','SPY'
+ union select 'FRED','SP500' union select 'FRED','NASDAQ100'
  union select 'Finnhub',symbol from universe union select 'Finnhub Cap',symbol from universe
  union select 'SEC Filings',cik from universe where cik<>''
  union select 'SEC Facts',cik from universe where cik<>''
