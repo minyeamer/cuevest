@@ -1,3 +1,4 @@
+import { prepare } from "./indicators";
 import { useColumns, useColumnValues } from "./useColumns";
 import { useEffect, useState, useMemo } from "react";
 import { api } from "../../shared/api";
@@ -39,16 +40,21 @@ export function useScreening(rows: Stock[], go: (page: number) => void) {
     if (typeof rank === "number") sort(null);
     go(0);
   }
+  const formulas = useMemo(() => rules.map(prepare), [rules]);
   const values = useMemo(() => {
     const histories = new Map(data?.map((h) => [h.symbol, h]));
     return new Map(
       rows.map((s) => [
         s.symbol,
-        rules.map((r) => measure(r, s, histories.get(s.symbol))),
+        rules.map((r, i) =>
+          r.key === "formula"
+            ? (formulas[i].run?.(s, histories.get(s.symbol)) ?? null)
+            : measure(r, s, histories.get(s.symbol)),
+        ),
       ]),
     );
-  }, [data, rows, rules]);
-  const ready = rules.every(valid);
+  }, [data, rows, rules, formulas]);
+  const ready = rules.every(valid) && formulas.every((x) => !x.error);
   function accepts(s: Stock) {
     if (!rules.length) return true;
     if (!ready || !data) return false;
@@ -66,6 +72,7 @@ export function useScreening(rows: Stock[], go: (page: number) => void) {
     return ascending ? x - y : y - x;
   }
   return {
+    formulas,
     columns,
     columnValues,
     active,

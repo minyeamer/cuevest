@@ -1,3 +1,4 @@
+import type { Column } from "./indicators";
 import type { Stock } from "../../shared/market";
 export type History = {
   symbol: string;
@@ -125,6 +126,7 @@ export const operators = {
   available: "데이터 있음",
 };
 export type Rule = {
+  formula?: Column;
   key: string;
   n: number;
   slow: number;
@@ -180,7 +182,12 @@ export const period = (k: string) =>
 export const bounds = (r: Rule) => r.op === "between" || r.op === "outside";
 const validDays = (v: number) => Number.isInteger(v) && v >= 1 && v <= 252;
 export function valid(r: Rule) {
-  if (!Object.hasOwn(labels, r.key) || !Object.hasOwn(operators, r.op))
+  if (
+    (r.key === "formula"
+      ? !r.formula?.source?.trim()
+      : !Object.hasOwn(labels, r.key)) ||
+    !Object.hasOwn(operators, r.op)
+  )
     return false;
   if (period(r.key) && !validDays(r.n)) return false;
   if (dual(r.key) && (!validDays(r.slow) || r.slow <= r.n)) return false;

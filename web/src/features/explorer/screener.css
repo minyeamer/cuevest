@@ -189,3 +189,15 @@
     flex-basis: 100%;
   }
 }
+.criterion .expression {
+  flex: 1 1 190px;
+  min-width: 0;
+  font-family: ui-monospace, monospace;
+}
+.criterion .rangeHelp {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.criterion .formulaGuide {
+  color: var(--text);
+}

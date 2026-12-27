@@ -1,3 +1,5 @@
+import { displayValue, formatOf, formulaRule } from "./indicators";
+import { Guide } from "./Columns";
 import { useState } from "react";
 import { Select, CloseButton } from "../../shared/ui/Controls";
 import { fmt } from "../../shared/format";
@@ -61,6 +63,8 @@ function read(): Saved[] {
   }
 }
 function title(r: Rule) {
+  if (r.key === "formula")
+    return r.formula?.name || r.formula?.source || "커스텀 수식";
   return (
     labels[r.key] +
     (period(r.key) ? " " + r.n + (dual(r.key) ? "/" + r.slow : "") + "일" : "")
@@ -80,7 +84,9 @@ export function Measurements({ m, symbol }: { m: Model; symbol: string }) {
                 ? v === 0
                   ? "당일"
                   : v + "일 전"
-                : fmt(v)}
+                : r.key === "formula" && r.formula
+                  ? displayValue(v, r.formula)
+                  : fmt(v) + (labels[r.key].includes("%") ? "%" : "")}
           </small>
         );
       })}
@@ -89,6 +95,25 @@ export function Measurements({ m, symbol }: { m: Model; symbol: string }) {
 }
 export function Screener({ m }: { m: Model }) {
   const { rules, update, any } = m;
+
+  const choices = [
+    <option key="formula" value="formula">
+      커스텀 수식
+    </option>,
+    ...m.columns.extra.map((c, i) => (
+      <option key={i} value={"col:" + i}>
+        열 · {c.name}
+      </option>
+    )),
+  ];
+  function fromChoice(key: string) {
+    return key === "formula"
+      ? formulaRule()
+      : key.startsWith("col:")
+        ? formulaRule(m.columns.extra[+key.slice(4)])
+        : rule(key);
+  }
+
   const [saved, list] = useState(read),
     [name, rename] = useState(""),
     [error, warn] = useState("");
@@ -139,11 +164,12 @@ export function Screener({ m }: { m: Model }) {
         <Select
           aria-label="조건 추가"
           value=""
-          onChange={(e) => update([...rules, rule(e.target.value)])}
+          onChange={(e) => update([...rules, fromChoice(e.target.value)])}
         >
           <option disabled value="">
             ＋ 지표 검색 및 추가
           </option>
+          {choices}
           {Object.entries(sections).flatMap(([section, items]) =>
             Object.entries(items).map(([k, v]) => (
               <option key={k} value={k}>
@@ -152,6 +178,9 @@ export function Screener({ m }: { m: Model }) {
             )),
           )}
         </Select>
+        <button onClick={() => update([...rules, formulaRule()])}>
+          ＋ 커스텀 수식
+        </button>
         {rules.length > 0 && (
           <button onClick={() => update([], false)}>조건 비우기</button>
         )}
@@ -172,9 +201,16 @@ export function Screener({ m }: { m: Model }) {
             일
           </label>
         );
-        const unit =
-          labels[r.key].match(/[(](%|배|주|억 달러|백만 달러|[$])[)]$/)?.[1] ??
-          "";
+        const formula = r.key === "formula" ? r.formula : undefined;
+        const write = (source: string) =>
+          patch({ formula: { name: "", source } });
+        const unit = formula
+          ? formatOf(formula.source, formula) === "percent"
+            ? "%"
+            : ""
+          : (labels[r.key].match(
+              /[(](%|배|주|억 달러|백만 달러|[$])[)]$/,
+            )?.[1] ?? "");
         const number = (key: "a" | "b") => (
           <label>
             <input
@@ -208,14 +244,26 @@ export function Screener({ m }: { m: Model }) {
             <Select
               aria-label={"지표 " + (i + 1)}
               value={r.key}
-              onChange={(e) => patch(rule(e.target.value))}
+              onChange={(e) => patch(fromChoice(e.target.value))}
             >
+              {choices}
               {Object.entries(labels).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
                 </option>
               ))}
             </Select>
+            {formula && (
+              <input
+                className="expression"
+                value={formula.source}
+                onChange={(e) => write(e.target.value)}
+                maxLength={240}
+                spellCheck={false}
+                aria-label={"필터 수식 " + (i + 1)}
+                placeholder="MA(12) - MA(26)"
+              />
+            )}
             {period(r.key) && field("n", dual(r.key) ? "단기" : "기간")}
             {dual(r.key) && field("slow", "장기")}
             {cross(r.key) ? (
@@ -241,7 +289,9 @@ export function Screener({ m }: { m: Model }) {
                 )}
               </>
             )}
-            {!valid(r) ? (
+            {m.formulas[i].error ? (
+              <small role="alert">{m.formulas[i].error}</small>
+            ) : !valid(r) ? (
               <small role="alert">
                 기간 1~252일, 단기 &lt; 장기, 수치 범위를 확인하세요.
               </small>
@@ -253,9 +303,18 @@ export function Screener({ m }: { m: Model }) {
               정렬 {m.rank === i ? (m.ascending ? "↑" : "↓") : "↕"}
             </button>
             <CloseButton
-              aria-label={labels[r.key] + " 조건 삭제"}
+              aria-label={title(r) + " 조건 삭제"}
               onClick={() => update(rules.filter((_, j) => i !== j))}
             />
+            {formula && (
+              <div className="rangeHelp">
+                <small>
+                  {formula.name && formula.name + " · "}수식은 독립적으로
+                  복사되며 열을 수정하거나 삭제해도 유지됩니다.
+                </small>
+                <Guide choose={write} />
+              </div>
+            )}
             {["ma", "ema"].includes(r.key) && valid(r) && (
               <small className="rangeHelp">
                 종가가 {r.n}거래일 {r.key === "ema" ? "지수" : ""}이동평균 대비{" "}

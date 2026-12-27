@@ -1,3 +1,4 @@
+import { displayValue } from "./indicators";
 import { Columns } from "./Columns";
 import { Screener, Measurements } from "./Screener";
 import { Select } from "../../shared/ui/Controls";
@@ -426,11 +427,7 @@ export function Explorer({
                             data-label={c.name}
                             title={c.source}
                           >
-                            {value == null
-                              ? "—"
-                              : value.toLocaleString("en-US", {
-                                  maximumFractionDigits: 4,
-                                })}
+                            {displayValue(value, c)}
                           </td>
                         );
                       })}

@@ -1,3 +1,4 @@
+import { formats, type Display } from "./indicators";
 import { useState } from "react";
 import { Select, CloseButton } from "../../shared/ui/Controls";
 import { baseColumns, type useColumns } from "./useColumns";
@@ -9,7 +10,7 @@ const examples = [
   "(CLOSE / MA(20) - 1) * 100",
   "PER / ROE",
 ];
-function Guide({ choose }: { choose: (s: string) => void }) {
+export function Guide({ choose }: { choose: (s: string) => void }) {
   const [q, search] = useState("");
   return (
     <details className="formulaGuide">
@@ -68,6 +69,7 @@ export function Columns({
   m: ReturnType<typeof useColumns>;
   clearRank: () => void;
 }) {
+  const [display, style] = useState<Display>({});
   const [name, rename] = useState(""),
     [source, write] = useState(""),
     [editing, edit] = useState("");
@@ -75,6 +77,7 @@ export function Columns({
     rename("");
     write("");
     edit("");
+    style({});
   }
   const title = name.trim() || source.trim();
   let error = "";
@@ -92,7 +95,7 @@ export function Columns({
   }
   function submit() {
     if (error || !source.trim()) return;
-    const item = { name: title, source: source.trim() };
+    const item = { ...display, name: title, source: source.trim() };
     if (editing) clearRank();
     m.replace(
       editing
@@ -140,6 +143,7 @@ export function Columns({
                   edit(c.name);
                   rename(c.name);
                   write(c.source);
+                  style({ format: c.format, digits: c.digits });
                 }}
               >
                 {c.name} ✎
@@ -198,6 +202,37 @@ export function Columns({
             if (e.key === "Enter" && !e.nativeEvent.isComposing) submit();
           }}
         />
+        <Select
+          aria-label="표시 형식"
+          value={display.format ?? "auto"}
+          onChange={(e) =>
+            style({ ...display, format: e.target.value as Display["format"] })
+          }
+        >
+          {Object.entries(formats).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </Select>
+        <Select
+          aria-label="소수 자릿수"
+          value={display.digits ?? ""}
+          onChange={(e) =>
+            style({
+              ...display,
+              digits:
+                e.target.value === "" ? undefined : Number(e.target.value),
+            })
+          }
+        >
+          <option value="">자릿수 자동</option>
+          {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+            <option key={n} value={n}>
+              소수 {n}자리
+            </option>
+          ))}
+        </Select>
         <button
           className="active"
           disabled={!source.trim() || !!error}
@@ -208,6 +243,10 @@ export function Columns({
         {editing && <button onClick={clear}>취소</button>}
       </div>
       {(error || m.error) && <small role="alert">{error || m.error}</small>}
+      <small>
+        퍼센트 형식은 원래 값에 %만 붙입니다. 비율을 퍼센트로 바꾸려면 수식에 ×
+        100을 적용하세요. 예시 (CLOSE / MA(20) - 1) * 100
+      </small>
       <Guide choose={write} />
     </div>
   );

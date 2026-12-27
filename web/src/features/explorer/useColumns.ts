@@ -12,7 +12,7 @@ export const baseColumns = {
   v: "거래량",
   chart: "최근 90거래일",
 };
-export type Column = { name: string; source: string };
+import type { Column } from "./indicators";
 type Preferences = { hidden: string[]; extra: Column[] };
 const storage = "cuevest:columns:v1";
 const defaults: Preferences = { hidden: [], extra: [] };
