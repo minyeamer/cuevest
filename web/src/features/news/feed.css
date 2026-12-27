@@ -1,0 +1,75 @@
+.newsRoom {
+  margin: 24px 0;
+}
+.newsRoom h1 {
+  margin: 0;
+}
+.feedFilters {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.feedFilters select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 155px;
+}
+.feedGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+.feedGrid .newsCard {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  background: var(--surface);
+  padding: 18px;
+}
+.newsIssuer,
+.newsFoot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.newsIssuer {
+  margin: 12px 0 3px;
+}
+.newsIssuer button,
+.newsRelated button {
+  background: var(--info);
+  color: var(--infotext);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 5px 9px;
+  border: 0;
+}
+.newsFoot {
+  margin-top: auto;
+  justify-content: space-between;
+  padding-top: 14px;
+}
+.newsFoot a {
+  white-space: nowrap;
+}
+.newsRelated {
+  margin-top: 8px;
+}
+.feedGrid .original {
+  margin-top: 4px;
+}
+@media (max-width: 520px) {
+  .feedGrid .newsCard {
+    padding: 13px;
+  }
+  .feedGrid .newsMeta time {
+    flex-basis: auto;
+    margin-left: auto;
+  }
+}

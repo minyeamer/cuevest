@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { api } from "../../shared/api";
 import type { Bar } from "../../shared/market";
 import { fmt } from "../../shared/format";
-import { Headline } from "./Headline";
+import { Headline } from "../../shared/news/Headline";
 import { Analysis } from "./Analysis";
 import { Chart } from "../../shared/chart/Chart";
 import type { Entry } from "./Events";

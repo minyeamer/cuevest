@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useMemo } from "react";
 import { hierarchy, treemap, treemapSquarify } from "d3-hierarchy";
 import type { Stock } from "../../shared/market";
 
-import { sectorLabel, capLabel, delta } from "./labels";
+import { sectorLabel, capLabel, delta } from "../../shared/labels";
 const colors = [
   "#b42944",
   "#a1384f",

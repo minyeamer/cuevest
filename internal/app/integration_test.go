@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -142,4 +143,22 @@ func TestIntegration(t *testing.T) {
 		t.Fatal(highlights)
 	}
 	env.request(t, "POST", "events/translate", `{"id":1}`, 400)
+	db.Run("insert into watchlists(name) values('feed')")
+	db.Run("insert into watched select id,'GOOGL' from watchlists where name='feed'")
+	group := db.Scalar("select id from watchlists where name='feed'")
+	feed := env.request(t, "GET", "news?group="+group, "", 200)
+	if strings.Count(feed, "Google reports earnings") != 1 || !strings.Contains(feed, "GOOGL") || strings.Contains(feed, "Tesla") {
+		t.Fatal(feed)
+	}
+	if !strings.Contains(env.request(t, "GET", "news?group="+group+"&stars=1", "", 200), "Tesla") {
+		t.Fatal("rating filter")
+	}
+	if strings.Contains(env.request(t, "GET", "news?sector=Energy", "", 200), "Google reports earnings") {
+		t.Fatal("sector filter")
+	}
+	db.Run("insert into headline_ko values('Google reports earnings','구글 실적 발표')")
+	id := db.Scalar("select min(id) from events where title='Google reports earnings'")
+	if !strings.Contains(env.request(t, "POST", "events/translate", `{"id":`+id+`}`, 200), "구글 실적 발표") {
+		t.Fatal("cache")
+	}
 }

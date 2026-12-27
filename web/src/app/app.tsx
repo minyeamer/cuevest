@@ -11,7 +11,9 @@ import "../features/portfolio/journal.css";
 import "../shared/chart/markers.css";
 import "../features/portfolio/portfolio.css";
 import { ThemePicker } from "../theme/ThemePicker";
-import "../features/stock/news.css";
+import "../shared/news/news.css";
+import "../features/news/feed.css";
+import { News } from "../features/news/News";
 import { Status } from "../features/status/Status";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -25,7 +27,9 @@ import {
 import { Journal } from "../features/portfolio/Journal";
 import { Portfolio } from "../features/portfolio/Portfolio";
 function App() {
-  const [portfolio, showPortfolio] = useState(false);
+  const [view, navigate] = useState<"stocks" | "news" | "portfolio">("stocks");
+  const portfolio = view === "portfolio";
+  const news = view === "news";
 
   const [journal, review] = useState<{
     symbol: string;
@@ -38,7 +42,7 @@ function App() {
     [manager, manage] = useState<string | null>(null);
   const watch = lists.find((g) => g.id === group);
 
-  const explorer = useExplorer(portfolio, watch);
+  const explorer = useExplorer(portfolio || news, watch);
   const {
     rows,
     go,
@@ -52,7 +56,7 @@ function App() {
     reload,
   } = explorer;
   function focusOn(symbol: string) {
-    showPortfolio(false);
+    navigate("stocks");
     explorer.focusOn(symbol);
   }
   async function refreshLists() {
@@ -90,7 +94,9 @@ function App() {
         <div>
           <span className="mark">⌁</span>
           <strong>Cuevest</strong>
-          <span className="nav">{portfolio ? "포트폴리오" : "종목 탐색"}</span>
+          <span className="nav">
+            {portfolio ? "포트폴리오" : news ? "기업 뉴스" : "종목 탐색"}
+          </span>
           <span className="spacer" />
           <small>●　LOCAL</small>
           <ThemePicker />
@@ -100,10 +106,25 @@ function App() {
       <main>
         <nav className="worknav">
           <button
-            aria-pressed={portfolio}
-            onClick={() => showPortfolio(!portfolio)}
+            className={view === "stocks" ? "active" : ""}
+            aria-pressed={view === "stocks"}
+            onClick={() => navigate("stocks")}
           >
-            {portfolio ? "← 종목 탐색" : "포트폴리오"}
+            종목 탐색
+          </button>
+          <button
+            className={news ? "active" : ""}
+            aria-pressed={news}
+            onClick={() => navigate("news")}
+          >
+            기업 뉴스
+          </button>
+          <button
+            className={portfolio ? "active" : ""}
+            aria-pressed={portfolio}
+            onClick={() => navigate("portfolio")}
+          >
+            포트폴리오
           </button>
           <button onClick={() => notebook("")}>분석 노트</button>
           <button onClick={() => review({ symbol: "" })}>매매 복기</button>
@@ -111,7 +132,7 @@ function App() {
             {focus ? focus + " · 경쟁사 일정" : "기업 일정"}
           </button>
           <button onClick={() => schedule("", true)}>경제 캘린더</button>
-          {!portfolio && (
+          {view === "stocks" && (
             <GroupSelect lists={lists} id={group} onChange={pickGroup} />
           )}
           <button onClick={() => manage("")}>★ 관심 그룹</button>
@@ -133,7 +154,7 @@ function App() {
             }}
           />
         )}
-        {focus && (
+        {view === "stocks" && focus && (
           <div className="row focusbar">
             <b>{focus} · 경쟁사 비교</b>
             <small>{peers.length}개 경쟁 종목</small>
@@ -181,7 +202,17 @@ function App() {
             }}
           />
         )}
-        {portfolio ? (
+        {news ? (
+          <News
+            key={watch?.revision}
+            group={group}
+            rows={rows}
+            open={open}
+            groups={
+              <GroupSelect lists={lists} id={group} onChange={pickGroup} />
+            }
+          />
+        ) : portfolio ? (
           <Portfolio
             active={!journal && !book && !stock}
             journal={(symbol) => review({ symbol })}

@@ -1,6 +1,6 @@
 import { fmt } from "../../shared/format";
 import { MarketMap } from "./MarketMap";
-import { sectorLabel, capLabel } from "./labels";
+import { sectorLabel, capLabel } from "../../shared/labels";
 import { Chart } from "../../shared/chart/Chart";
 import type { useExplorer } from "./useExplorer";
 const indexes: Record<string, string> = {

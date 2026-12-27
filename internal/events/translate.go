@@ -40,6 +40,9 @@ func registerTranslation(router *httpapi.Router, db store.DB) {
 		httpapi.Body(r, &body)
 		// Resolve the original headline locally. Never forward user edits or arbitrary input.
 		title := db.Scalar("select title from timeline where id=$1 and src='Finnhub' and not edited and length(title) between 1 and 700", body.ID)
+		if cached := db.Scalar("select coalesce((select translation from headline_ko where title=$1),'')", title); cached != "" {
+			return cached
+		}
 		req, err := http.NewRequestWithContext(r.Context(), "GET", "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&q="+url.QueryEscape(title), nil)
 		platform.Check(err)
 		res, err := client.Do(req)
@@ -52,6 +55,7 @@ func registerTranslation(router *httpapi.Router, db store.DB) {
 		if text == "" {
 			panic("empty translation")
 		}
+		db.Run("insert into headline_ko values($1,$2) on conflict do nothing", title, text)
 		return text
 	})
 }

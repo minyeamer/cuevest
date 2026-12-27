@@ -1,4 +1,4 @@
-import { Headline } from "./Headline";
+import { Headline } from "../../shared/news/Headline";
 import { Analysis } from "./Analysis";
 import { useState, useEffect, useRef } from "react";
 import { api } from "../../shared/api";

@@ -1,0 +1,85 @@
+import { useEffect, useRef, useState } from "react";
+import { api } from "../api";
+
+type HeadlineData = { id: number; title: string; src: string; edited: boolean };
+const requests = new Map<string, Promise<string>>();
+let queue = Promise.resolve();
+function translation(item: HeadlineData, active: () => boolean) {
+  const cached = requests.get(item.title);
+  if (cached) return cached;
+  const request = queue.then(async () => {
+    if (!active()) throw new Error("inactive");
+    return (await api("events/translate", { id: item.id })) as string;
+  });
+  queue = request.then(
+    () => {},
+    () => {
+      requests.delete(item.title);
+    },
+  );
+  requests.set(item.title, request);
+  return request;
+}
+
+export function Headline({ item }: { item: HeadlineData }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [ko, set] = useState("");
+  const [error, fail] = useState(false);
+  const [retry, again] = useState(0);
+  const enabled = item.src === "Finnhub" && !item.edited;
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        translation(item, () => active)
+          .then((text) => {
+            if (active) set(text);
+          })
+          .catch(() => {
+            if (active) fail(true);
+          });
+      },
+      { rootMargin: "180px" },
+    );
+    observer.observe(ref.current!);
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [enabled, item.id, item.title, retry]);
+  return (
+    <>
+      <div ref={ref} className="headline">
+        {ko || item.title}
+      </div>
+      {ko && (
+        <details className="original">
+          <summary>영어 원제</summary>
+          {item.title}
+        </details>
+      )}
+      {enabled && !ko && (
+        <div className="translateAction">
+          {error && (
+            <button
+              onClick={() => {
+                fail(false);
+                again((n) => n + 1);
+              }}
+            >
+              번역 재시도
+            </button>
+          )}
+          <small>
+            {error
+              ? "번역을 불러오지 못했습니다."
+              : "Google 한국어 자동 번역 중…"}
+          </small>
+        </div>
+      )}
+    </>
+  );
+}

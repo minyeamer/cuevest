@@ -7,6 +7,7 @@ import (
 
 func Register(router *httpapi.Router, db store.DB) {
 	registerEvents(router, db)
+	registerFeed(router, db)
 	registerTranslation(router, db)
 	registerAnalysis(router, db)
 	registerAgenda(router, db)
