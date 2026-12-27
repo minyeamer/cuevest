@@ -8,6 +8,9 @@ import (
 func TestRelevance(t *testing.T) {
 	m := newMatcher(map[string]string{"GOOG": "Alphabet Inc. (Class C)", "GOOGL": "Alphabet Inc. (Class A)"})
 	for title, want := range map[string]int{
+		"NIQ Q3: Google Partnership and a New Buyback":                 2,
+		"Tesla beats earnings despite Google competition":              2,
+		"Record sales. Google expands":                                 2,
 		"Tesla launches a new vehicle":                                 1,
 		"Meet the Vanguard ETF with 56.9% in Magnificent Seven stocks": 1,
 		"Alphabet vs. Apple: Which stock wins after earnings?":         2,

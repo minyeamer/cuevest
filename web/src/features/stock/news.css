@@ -1,0 +1,96 @@
+.coverage {
+  margin-top: 24px;
+}
+.coverageHeading,
+.newsMeta,
+.translateAction {
+  display: flex;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.coverageHeading {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.coverageHeading h3 {
+  margin: 0;
+}
+.scoreHelp,
+.newsMeta,
+.original {
+  font-size: 13px;
+  color: var(--secondary);
+  line-height: 1.7;
+}
+.newsCard {
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 15px;
+  margin: 12px 0;
+}
+.newsCard[data-stars="3"] {
+  border-left: 4px solid var(--news-gold);
+}
+.newsScore,
+.newsStar {
+  color: var(--news-gold);
+}
+.newsScore {
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+.newsMeta b {
+  color: var(--text);
+}
+.newsMeta time {
+  margin-left: auto;
+  font-size: 12px;
+}
+.headline {
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+  text-wrap: pretty;
+}
+.original summary {
+  cursor: pointer;
+  color: var(--link);
+}
+.translateAction button,
+.newsActions button {
+  padding: 5px 10px;
+  font-size: 13px;
+  min-height: 32px;
+}
+.newsActions {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.newsActions a {
+  margin-right: auto;
+}
+.scoreReason {
+  display: block;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.moreNews {
+  width: 100%;
+}
+@media (max-width: 520px) {
+  .newsMeta time {
+    margin: 0;
+    flex-basis: 100%;
+  }
+  .newsCard {
+    padding: 12px;
+  }
+  .headline {
+    font-size: 15px;
+  }
+}

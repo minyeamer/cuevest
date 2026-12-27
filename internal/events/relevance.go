@@ -9,6 +9,8 @@ import (
 
 var suffix = regexp.MustCompile(`(?i)(?:[ ,]+(?:incorporated|inc|corp|corporation|plc|ltd|limited|company|co|holdings|group|class [a-z]|\(class [a-z]\))\.?)+$`)
 var comparison = regexp.MustCompile(`(?i)\b(vs|versus|compared|rivals?|which|top \d+|\d+ stocks|ETF|roundup|among|portfolio)\b`)
+var sentenceBreak = regexp.MustCompile(`\.\s+[A-Z]`)
+var otherSubject = regexp.MustCompile(`(?i)\b(q[1-4]|earnings|quarterly results|reports?|amid|against|rival|despite|competes? with)\b`)
 var catalyst = regexp.MustCompile(`(?i)\b(earnings|revenue|profit[s]?|sales|eps|guidance|outlook|forecast[s]?|results|price target|pt|upgrade[sd]?|downgrade[sd]?|acqui(?:re[sd]?|sition)|merger|takeover|deal|contract|lawsuit|antitrust|court|probe|ban|fines?|recall|approval|approves?|dividend|buybacks?|repurchase|split|layoffs?|resigns?|bankruptcy|breach|launch(?:es)?|surges?|plunges?)\b|실적|매출|인수|배당|목표가|자사주|소송`)
 var aliases = map[string]string{
 	"GOOG": "Google|Alphabet|구글|알파벳", "GOOGL": "Google|Alphabet|구글|알파벳",
@@ -80,11 +82,17 @@ func (m matcher) score(title string) (int, string) {
 	if comparison.MatchString(title) {
 		return 2, name + " · 비교·종합 기사"
 	}
+	if otherSubject.MatchString(title[:pos[0]]) && !strings.HasPrefix(strings.ToLower(title), "earnings preview:") {
+		return 2, name + " · 다른 주제와 함께 언급"
+	}
 	// Require proximity. A catalyst in another headline clause is weak evidence.
-	start := strings.LastIndexAny(title[:pos[0]], ";|!?") + 1
+	start := max(strings.LastIndexAny(title[:pos[0]], ";|!?")+1, strings.LastIndex(title[:pos[0]], ". ")+1)
 	end := len(title)
 	if i := strings.IndexAny(title[pos[1]:], ";|!?"); i >= 0 {
 		end = pos[1] + i
+	}
+	if split := sentenceBreak.FindStringIndex(title[pos[1]:]); split != nil {
+		end = min(end, pos[1]+split[0])
 	}
 	if term := catalyst.FindStringIndex(title[start:end]); term != nil && start+term[0] < pos[1]+85 && start+term[1] > pos[0]-55 {
 		return 3, name + " · " + title[start+term[0]:start+term[1]]

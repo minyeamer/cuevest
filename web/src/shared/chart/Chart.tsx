@@ -7,12 +7,14 @@ export function Chart({
   large = false,
   cursor,
   markers,
+  news,
   selectDay,
 }: {
   bars: Bar[];
   mode: string;
   large?: boolean;
   cursor?: number;
+  news?: ReadonlyMap<string, string>;
   markers?: { has(day: string): boolean };
   dots?: Dots;
   selectDay?: (i: number) => void;
@@ -25,11 +27,27 @@ export function Chart({
     max = Math.max(...bars.map((b) => Math.max(b.h, b.ma))),
     y = (p: number) => h - 3 - ((h - 6) * (p - min)) / (max - min || 1),
     x = (i: number) => d * (i + 0.5);
+  // Stagger neighboring headlines while keeping their trading-day x coordinates.
+  const laneEnds: number[] = [];
+  const lanes =
+    news &&
+    bars.map((bar, i) => {
+      if (!news.has(bar.day)) return 0;
+      const free = laneEnds.findIndex((end) => end <= x(i));
+      const lane =
+        free >= 0
+          ? free
+          : laneEnds.length < 4
+            ? laneEnds.length
+            : laneEnds.indexOf(Math.min(...laneEnds));
+      laneEnds[lane] = x(i) + 22;
+      return lane;
+    });
   const trendPoints = bars.map((b, i) => x(i) + "," + y(b.ma)).join(" ");
   const color = bars.at(-1)!.c >= bars[0].c ? "var(--up)" : "var(--down)";
   return (
     <svg
-      viewBox={`0 0 ${w} ${large ? h + 86 : h}`}
+      viewBox={`0 0 ${w} ${large ? h + 108 + Math.max(0, laneEnds.length - 1) * 22 : h}`}
       onClick={
         selectDay &&
         ((e) => {
@@ -90,16 +108,59 @@ export function Chart({
       {markers &&
         bars.map(
           (b, i) =>
-            markers.has(b.day) && (
+            markers.has(b.day) &&
+            !news?.has(b.day) && (
               <circle
                 key={b.day}
                 cx={x(i)}
-                cy={h + 72}
+                cy={h + 91}
                 r={cursor === i ? 10 : 6}
                 fill="var(--link)"
               />
             ),
         )}
+      {news &&
+        selectDay &&
+        bars.map((bar, i) => {
+          const title = news.get(bar.day);
+          if (!title) return null;
+          const label = bar.day + " 주요 뉴스 · " + title;
+          return (
+            <g
+              key={bar.day}
+              className="tradeMarker"
+              role="button"
+              tabIndex={0}
+              aria-label={label}
+              transform={`translate(${x(i)} ${h + 91 + (lanes?.[i] ?? 0) * 22})`}
+              onClick={(e) => {
+                e.stopPropagation();
+                selectDay(i);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  selectDay(i);
+                }
+              }}
+            >
+              <title>{label}</title>
+              <rect
+                x="-10"
+                y="-10"
+                width="20"
+                height="20"
+                fill="transparent"
+                stroke="none"
+              />
+              <path
+                d="M0 -10 L3 -3 L10 -3 L5 2 L6 9 L0 5 L-6 9 L-5 2 L-10 -3 L-3 -3 Z"
+                fill="var(--news-gold)"
+                stroke={cursor === i ? "var(--text)" : "var(--inset)"}
+              />
+            </g>
+          );
+        })}
       {dots &&
         selectDay &&
         bars.map((bar, i) => {

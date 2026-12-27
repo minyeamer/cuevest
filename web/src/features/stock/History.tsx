@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { api } from "../../shared/api";
 import type { Bar } from "../../shared/market";
 import { fmt } from "../../shared/format";
+import { Headline } from "./Headline";
 import { Analysis } from "./Analysis";
 import { Chart } from "../../shared/chart/Chart";
 import type { Entry } from "./Events";
@@ -28,7 +29,8 @@ export function History({
   const [day, choose] = useState(""),
     [id, inspect] = useState(0);
   const [data, setData] = useState<Annotations>({ trades: [], dates: [] }),
-    [peers, include] = useState(false),
+    [peers, include] = useState(true),
+    [showNews, newsToggle] = useState(true),
     [failed, fail] = useState(false);
   useEffect(() => {
     let live = true;
@@ -88,7 +90,15 @@ export function History({
             checked={peers}
             onChange={(e) => include(e.target.checked)}
           />
-          경쟁사 일정 포함
+          경쟁사 실적·일정
+        </label>
+        <label className="agendaToggle">
+          <input
+            type="checkbox"
+            checked={showNews}
+            onChange={(e) => newsToggle(e.target.checked)}
+          />
+          주요 뉴스
         </label>
       </div>
       {outside.length > 0 && (
@@ -128,9 +138,21 @@ export function History({
     );
 
   const markers = new Map<string, Entry[]>();
+  const news = new Map<string, string>();
+  const pending: Entry[] = [];
   for (const item of items) {
+    if ((item.competitor && !peers) || (item.stars && !showNews)) continue;
     if (!item.stamp) continue;
-    const date = eastern.format(new Date(item.stamp));
+    let date = eastern.format(new Date(item.stamp));
+    if (item.stars === 3) {
+      if (date < bars[0].day) continue;
+      if (date > last) {
+        pending.push(item);
+        continue;
+      }
+      if (!observed.has(date)) date = bars.find((b) => b.day > date)!.day;
+      if (!news.has(date)) news.set(date, item.title);
+    }
     if (!markers.has(date)) markers.set(date, []);
     markers.get(date)!.push(item);
   }
@@ -168,13 +190,16 @@ export function History({
           dots={dots}
           cursor={selected === bar.day ? cursor : undefined}
           markers={markers}
+          news={news}
           selectDay={jump}
         />
         <div className="plotKey">
           <b className="up">▲ 매수</b>
           <b className="down">▼ 매도</b>
           <b className="scheduleSquare">■ 기업 일정</b>
-          <b>● 이벤트</b>
+          {peers && <b className="down">◆ 경쟁사 실적·일정</b>}
+          {showNews && <b className="newsStar">★ 주요 뉴스</b>}
+          <b>● 기타 이벤트</b>
         </div>
         <input
           aria-label="일봉 선택"
@@ -205,17 +230,45 @@ export function History({
             {dates.reverse().map((b) => (
               <option key={b.day} value={b.day}>
                 {b.day} ·{" "}
-                {dots.get(b.day)?.dates.length ? "기업 일정" : "이벤트"}
+                {[
+                  news.has(b.day) && "★ 주요 뉴스",
+                  dots.get(b.day)?.dates.some((d) => !d.peer) && "기업 일정",
+                  ...new Set(
+                    dots
+                      .get(b.day)
+                      ?.dates.filter((d) => d.peer)
+                      .map((d) => "◆ " + d.symbol),
+                  ),
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || "이벤트"}
               </option>
             ))}
           </select>
         </div>
         <small>
-          미 동부 기준 · 일봉이 있는 날짜에만 표시합니다. 휴장일 이벤트는 아래
-          목록에서 확인하세요.
+          미 동부 기준 · 휴장일 주요 뉴스는 다음 일봉에 표시합니다. 예정 일정은
+          차트 아래에서 확인하세요.
         </small>
       </div>
       {extra}
+      {pending.length > 0 && (
+        <details>
+          <summary className="newsStar">
+            ★ 마지막 일봉 이후 주요 뉴스 {pending.length}건
+          </summary>
+          {pending.map((m) => (
+            <article key={m.id}>
+              {eastern.format(new Date(m.stamp!))} <Headline item={m} />
+              {m.link && (
+                <a href={m.link} target="_blank" rel="noreferrer">
+                  원문 ↗
+                </a>
+              )}
+            </article>
+          ))}
+        </details>
+      )}
       {matches.length > 0 && (
         <div className="eventMatches">
           {matches.map((m) => (
@@ -225,7 +278,8 @@ export function History({
               onClick={() => inspect(id === m.id ? 0 : m.id)}
             >
               <b>
-                {m.symbol} · {m.kind} · 수익률 보기
+                {m.stars ? "★★★ " : ""}
+                {m.symbol} · {m.kind} · 상세·수익률
               </b>
               <br />
               {m.title}
@@ -235,7 +289,9 @@ export function History({
       )}
       {active && (
         <article>
-          {active.title}{" "}
+          {active.stamp && new Date(active.stamp).toLocaleString("ko-KR")} ·{" "}
+          {active.reason || active.kind}
+          <Headline item={active} key={active.id} />
           {active.link && (
             <a href={active.link} target="_blank" rel="noreferrer">
               원문 ↗

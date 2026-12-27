@@ -11,6 +11,7 @@ import "../features/portfolio/journal.css";
 import "../shared/chart/markers.css";
 import "../features/portfolio/portfolio.css";
 import { ThemePicker } from "../theme/ThemePicker";
+import "../features/stock/news.css";
 import { Status } from "../features/status/Status";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";

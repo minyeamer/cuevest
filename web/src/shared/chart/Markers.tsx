@@ -11,6 +11,7 @@ type Execution = {
   reason: string;
 };
 type Schedule = {
+  peer?: boolean;
   symbol: string;
   source: string;
   title: string;
@@ -30,7 +31,8 @@ export function groupDates(data: Annotations, symbol: string, peers: boolean) {
   }
   for (const t of data.trades) at(t.stamp.slice(0, 10)).trades.push(t);
   for (const d of data.dates)
-    if (peers || d.symbol === symbol) at(d.day).dates.push(d);
+    if (peers || d.symbol === symbol)
+      at(d.day).dates.push({ ...d, peer: d.symbol !== symbol });
   return days;
 }
 
@@ -55,7 +57,10 @@ export function Symbols({
     day,
     buy && "매수",
     sell && "매도",
-    items.dates.length > 0 && "기업 일정",
+    items.dates.some((d) => !d.peer) && "기업 일정",
+    ...items.dates
+      .filter((d) => d.peer)
+      .map((d) => d.symbol + " 경쟁사 " + d.title),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -82,8 +87,11 @@ export function Symbols({
       <title>{label}</title>
       {buy && <path d="M0 1 L-9 17 H9 Z" fill="var(--up)" />}
       {sell && <path d="M0 37 L-9 21 H9 Z" fill="var(--down)" />}
-      {items.dates.length > 0 && (
+      {items.dates.some((d) => !d.peer) && (
         <rect x="-7" y="43" width="14" height="14" rx="3" fill="var(--trend)" />
+      )}
+      {items.dates.some((d) => d.peer) && (
+        <path d="M0 60 L8 68 L0 76 L-8 68 Z" fill="var(--down)" />
       )}
     </g>
   );
@@ -123,7 +131,12 @@ export function DayCard({
       {items.dates.map((e, i) => (
         <div key={"e" + i} className="dayItem">
           <b>
-            <span className="scheduleSquare">■</span> {e.symbol} · {e.title}
+            {e.peer ? (
+              <span className="down">◆ 경쟁사</span>
+            ) : (
+              <span className="scheduleSquare">■</span>
+            )}{" "}
+            {e.symbol} · {e.title}
           </b>
           <small>
             {e.slot} · {e.source}
