@@ -1,4 +1,5 @@
 import { TableVirtuoso, type TableComponents } from "react-virtuoso";
+import { useTableHeader } from "./useTableHeader";
 import { useChartWindow } from "./useChartWindow";
 import { displayValue } from "./indicators";
 import { Measurements } from "./Screener";
@@ -33,6 +34,7 @@ export function StockTable({
 }) {
   const { screen, sort, asc, sorts, sortBy, open, filtered, mode } = model;
   const { columns, columnValues } = screen;
+  const viewport = useTableHeader();
   const charts = useChartWindow(filtered, columns.visible.includes("chart"));
   const extra = new Map(columns.extra.map((c) => [keyOf(c), c]));
   const keys = ["symbol", ...columns.visible];
@@ -159,7 +161,7 @@ export function StockTable({
     }
   }
   return (
-    <div className="stockViewport">
+    <div ref={viewport} className="stockViewport">
       {charts.failed && (
         <p role="alert">
           차트 로드 실패 <button onClick={charts.retry}>재시도</button>
