@@ -369,7 +369,7 @@ em.failed {
   background: #502834;
   color: #ffb8c2;
 }
-main tbody td:nth-child(3) {
+main tbody td:is([data-col="indices"],:not([data-col]):nth-child(3)) {
   white-space: normal;
   min-width: 122px;
 }
@@ -395,7 +395,7 @@ main .down {
   main td:nth-child(1) small {
     max-width: 145px;
   }
-  main td:nth-child(2) small {
+  main td:is([data-col="sector"],:not([data-col]):nth-child(2)) small {
     max-width: 185px;
   }
 }
@@ -416,11 +416,11 @@ main .down {
   main td:nth-child(1) small {
     max-width: 115px;
   }
-  main td:nth-child(2) {
+  main td:is([data-col="sector"],:not([data-col]):nth-child(2)) {
     white-space: normal;
     min-width: 145px;
   }
-  main td:nth-child(2) small {
+  main td:is([data-col="sector"],:not([data-col]):nth-child(2)) small {
     max-width: 135px;
   }
 }

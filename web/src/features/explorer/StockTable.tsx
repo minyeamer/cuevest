@@ -1,0 +1,165 @@
+import { displayValue } from "./indicators";
+import { Measurements } from "./Screener";
+import { fmt } from "../../shared/format";
+import { sectorLabel, capLabel } from "../../shared/labels";
+import { Chart } from "../../shared/chart/Chart";
+import type { Stock } from "../../shared/market";
+import type { useExplorer } from "./useExplorer";
+import { baseColumns, keyOf } from "./columnLayout";
+
+export const indexes: Record<string, string> = {
+  SP500: "S&P 500",
+  NDX: "Nasdaq-100",
+  DJIA: "Dow 30",
+};
+export function StockTable({
+  model,
+}: {
+  model: ReturnType<typeof useExplorer>;
+}) {
+  const { screen, sort, asc, sorts, sortBy, open, visible, bars, mode } = model;
+  const { columns, columnValues } = screen;
+  const extra = new Map(columns.extra.map((c) => [keyOf(c), c]));
+  const keys = ["symbol", ...columns.visible];
+  function heading(k: string) {
+    const c = extra.get(k);
+    const base = Object.hasOwn(sorts, k) ? (k as keyof typeof sorts) : null;
+    const selected = c
+      ? screen.rank === c.name
+      : screen.rank === null && sort === k;
+    const ascending = c ? screen.ascending : asc;
+    return (
+      <th
+        key={k}
+        data-col={k}
+        className={c ? "metricColumn" : undefined}
+        {...(k === "symbol" ? {} : columns.draggable(k))}
+        aria-sort={selected ? (ascending ? "ascending" : "descending") : "none"}
+      >
+        {base || c ? (
+          <button
+            className="sortButton"
+            title={c?.source}
+            onClick={() => (c ? screen.rankBy(c.name) : base && sortBy(base))}
+          >
+            {c?.name ?? sorts[base!]}{" "}
+            {selected ? (ascending ? "↑" : "↓") : "↕"}
+          </button>
+        ) : (
+          baseColumns[k as keyof typeof baseColumns]
+        )}
+      </th>
+    );
+  }
+  function cell(s: Stock, k: string) {
+    const props = { "data-col": k };
+    switch (k) {
+      case "symbol":
+        return (
+          <td key={k} {...props}>
+            <button className="ticker" aria-label={s.symbol + " 상세"}>
+              {s.symbol}
+            </button>
+            <small title={s.name}>{s.name}</small>
+            <Measurements m={screen} symbol={s.symbol} />
+          </td>
+        );
+      case "sector":
+        return (
+          <td key={k} {...props}>
+            {sectorLabel(s.sector)}
+            <small title={s.industry}>{s.industry}</small>
+          </td>
+        );
+      case "indices":
+        return (
+          <td key={k} {...props}>
+            {s.indices
+              ? s.indices
+                  .split(",")
+                  .map((id) => <em key={id}>{indexes[id]}</em>)
+              : "경쟁사"}
+          </td>
+        );
+      case "cap":
+        return (
+          <td
+            key={k}
+            {...props}
+            data-label="시가총액"
+            title={
+              s.cap_source ? s.cap_source + " · " + s.cap_date : "시총 미확인"
+            }
+          >
+            {capLabel(s.cap)}
+          </td>
+        );
+      case "c":
+        return (
+          <td key={k} {...props} data-label="종가">
+            {s.c == null ? "—" : "$" + fmt(s.c)}
+            <small title={s.day}>
+              {s.src} {s.day?.slice(5)}
+            </small>
+          </td>
+        );
+      case "change":
+        return (
+          <td
+            key={k}
+            {...props}
+            className={!s.change ? "muted" : s.change > 0 ? "up" : "down"}
+          >
+            {s.change == null
+              ? "—"
+              : (s.change > 0 ? "+" : "") + fmt(s.change) + "%"}
+          </td>
+        );
+      case "v":
+        return (
+          <td key={k} {...props} data-label="거래량">
+            {s.v == null ? "—" : fmt(Math.round(s.v))}
+          </td>
+        );
+      case "chart":
+        return (
+          <td key={k} {...props}>
+            <Chart
+              bars={bars.filter((b) => b.symbol === s.symbol)}
+              mode={mode}
+            />
+          </td>
+        );
+      default: {
+        const c = extra.get(k)!;
+        return (
+          <td
+            key={k}
+            {...props}
+            className="metricColumn"
+            data-label={c.name}
+            title={c.source}
+          >
+            {displayValue(columnValues.get(c.name)?.get(s.symbol), c)}
+          </td>
+        );
+      }
+    }
+  }
+  return (
+    <div className="scroll">
+      <table className="stocks">
+        <thead>
+          <tr>{keys.map(heading)}</tr>
+        </thead>
+        <tbody>
+          {visible.map((s) => (
+            <tr key={s.symbol} onClick={() => open(s.symbol)}>
+              {keys.map((k) => cell(s, k))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

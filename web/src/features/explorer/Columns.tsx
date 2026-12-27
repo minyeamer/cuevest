@@ -1,7 +1,8 @@
 import { formats, type Display } from "./indicators";
 import { useState } from "react";
 import { Select, CloseButton } from "../../shared/ui/Controls";
-import { baseColumns, type useColumns } from "./useColumns";
+import { type useColumns } from "./useColumns";
+import { baseColumns } from "./columnLayout";
 import { catalog, compile } from "./formula";
 
 const examples = [
@@ -132,6 +133,36 @@ export function Columns({
             {v}
           </label>
         ))}
+      </div>
+      <small>
+        열 제목이나 아래 항목을 드래그해 순서를 바꾸세요. 작은 화면에서는
+        화살표로도 옮길 수 있습니다.
+      </small>
+      <div className="row orderStrip">
+        {m.visible.map((k, i) => {
+          const label = k.startsWith("col:")
+            ? k.slice(4)
+            : baseColumns[k as keyof typeof baseColumns];
+          return (
+            <span key={k} {...m.draggable(k)}>
+              <button
+                disabled={!i}
+                aria-label={label + " 왼쪽 이동"}
+                onClick={() => m.reorder(k, m.visible[i - 1])}
+              >
+                ‹
+              </button>
+              <span>{label}</span>
+              <button
+                disabled={i === m.visible.length - 1}
+                aria-label={label + " 오른쪽 이동"}
+                onClick={() => m.reorder(k, m.visible[i + 1])}
+              >
+                ›
+              </button>
+            </span>
+          );
+        })}
       </div>
       {m.extra.length > 0 && (
         <div className="row">

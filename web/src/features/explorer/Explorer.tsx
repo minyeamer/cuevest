@@ -1,17 +1,10 @@
-import { displayValue } from "./indicators";
+import { StockTable, indexes } from "./StockTable";
 import { Columns } from "./Columns";
-import { Screener, Measurements } from "./Screener";
+import { Screener } from "./Screener";
 import { Select } from "../../shared/ui/Controls";
-import { fmt } from "../../shared/format";
 import { MarketMap } from "./MarketMap";
-import { sectorLabel, capLabel } from "../../shared/labels";
-import { Chart } from "../../shared/chart/Chart";
+import { sectorLabel } from "../../shared/labels";
 import type { useExplorer } from "./useExplorer";
-const indexes: Record<string, string> = {
-  SP500: "S&P 500",
-  NDX: "Nasdaq-100",
-  DJIA: "Dow 30",
-};
 export function Explorer({
   model,
   group,
@@ -48,32 +41,11 @@ export function Explorer({
     mode,
     chart,
     open,
-    visible,
-    bars,
+
     current,
     pageCount,
   } = model;
-  const { columns, columnValues } = screen;
-  const hidden = (k: string) => columns.hidden.includes(k);
-  function column(k: keyof typeof sorts) {
-    return (
-      <th
-        hidden={hidden(k)}
-        aria-sort={
-          screen.rank === null && sort === k
-            ? asc
-              ? "ascending"
-              : "descending"
-            : "none"
-        }
-      >
-        <button className="sortButton" onClick={() => sortBy(k)}>
-          {sorts[k]}{" "}
-          {screen.rank === null && sort === k ? (asc ? "↑" : "↓") : "↕"}
-        </button>
-      </th>
-    );
-  }
+  const { columns } = screen;
   return (
     <>
       <div className="row heading">
@@ -316,126 +288,7 @@ export function Explorer({
           />
         ) : (
           <>
-            <div className="scroll">
-              <table className="stocks">
-                <thead>
-                  <tr>
-                    {column("symbol")}
-                    <th hidden={hidden("sector")}>섹터 / 세부 업종</th>
-                    <th hidden={hidden("indices")}>소속 지수</th>
-                    {column("cap")}
-                    {column("c")}
-                    {column("change")}
-                    {column("v")}
-                    <th hidden={hidden("chart")}>최근 90거래일</th>
-                    {columns.extra.map((c) => (
-                      <th
-                        className="metricColumn"
-                        key={c.name}
-                        aria-sort={
-                          screen.rank === c.name
-                            ? screen.ascending
-                              ? "ascending"
-                              : "descending"
-                            : "none"
-                        }
-                      >
-                        <button
-                          className="sortButton"
-                          title={c.source}
-                          onClick={() => screen.rankBy(c.name)}
-                        >
-                          {c.name}{" "}
-                          {screen.rank === c.name
-                            ? screen.ascending
-                              ? "↑"
-                              : "↓"
-                            : "↕"}
-                        </button>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {visible.map((s) => (
-                    <tr key={s.symbol} onClick={() => open(s.symbol)}>
-                      <td>
-                        <button
-                          className="ticker"
-                          aria-label={s.symbol + " 상세"}
-                        >
-                          {s.symbol}
-                        </button>
-                        <small title={s.name}>{s.name}</small>
-                        <Measurements m={screen} symbol={s.symbol} />
-                      </td>
-                      <td hidden={hidden("sector")}>
-                        {sectorLabel(s.sector)}
-                        <small title={s.industry}>{s.industry}</small>
-                      </td>
-                      <td hidden={hidden("indices")}>
-                        {s.indices
-                          ? s.indices
-                              .split(",")
-                              .map((k) => <em key={k}>{indexes[k]}</em>)
-                          : "경쟁사"}
-                      </td>
-                      <td
-                        hidden={hidden("cap")}
-                        data-label="시가총액"
-                        title={
-                          s.cap_source
-                            ? s.cap_source + " · " + s.cap_date
-                            : "시총 미확인"
-                        }
-                      >
-                        {capLabel(s.cap)}
-                      </td>
-                      <td hidden={hidden("c")} data-label="종가">
-                        {s.c == null ? "—" : "$" + fmt(s.c)}
-                        <small title={s.day}>
-                          {s.src} {s.day?.slice(5)}
-                        </small>
-                      </td>
-                      <td
-                        hidden={hidden("change")}
-                        className={
-                          !s.change ? "muted" : s.change > 0 ? "up" : "down"
-                        }
-                      >
-                        {s.change == null
-                          ? "—"
-                          : (s.change > 0 ? "+" : "") + fmt(s.change) + "%"}
-                      </td>
-                      <td hidden={hidden("v")} data-label="거래량">
-                        {s.v === null ? "—" : fmt(Math.round(s.v))}
-                      </td>
-                      <td hidden={hidden("chart")}>
-                        {!hidden("chart") && (
-                          <Chart
-                            bars={bars.filter((b) => b.symbol === s.symbol)}
-                            mode={mode}
-                          />
-                        )}
-                      </td>
-                      {columns.extra.map((c) => {
-                        const value = columnValues.get(c.name)?.get(s.symbol);
-                        return (
-                          <td
-                            key={c.name}
-                            className="metricColumn"
-                            data-label={c.name}
-                            title={c.source}
-                          >
-                            {displayValue(value, c)}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <StockTable model={model} />
             <footer>
               {filtered.length}개 기업 <span className="spacer" />
               <button disabled={!current} onClick={() => go(current - 1)}>

@@ -201,3 +201,43 @@
 .criterion .formulaGuide {
   color: var(--text);
 }
+.stocks [draggable="true"],
+.orderStrip > span {
+  cursor: grab;
+}
+.stocks [data-drop="true"],
+.orderStrip > [data-drop="true"] {
+  background: var(--info);
+  box-shadow: inset 0 -3px var(--link);
+}
+.orderStrip > span {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: 8px;
+  background: var(--badge);
+  overflow-wrap: anywhere;
+}
+.orderStrip button {
+  border: none;
+  background: transparent;
+  font-size: 19px;
+  padding: 3px 10px;
+  color: var(--link);
+}
+.orderStrip button:disabled {
+  opacity: 0.35;
+}
+@media (min-width: 1151px) {
+  .stocks :is(th, td)[data-col] {
+    text-align: right;
+  }
+  .stocks
+    :is(th, td):is(
+      [data-col="symbol"],
+      [data-col="sector"],
+      [data-col="indices"]
+    ) {
+    text-align: left;
+  }
+}
