@@ -1,0 +1,245 @@
+import { useState, useEffect } from "react";
+import { api } from "../../shared/api";
+import type { Bar } from "../../shared/market";
+import { fmt } from "../../shared/format";
+import { Analysis } from "./Analysis";
+import { Chart } from "./Chart";
+import type { Entry } from "./Events";
+import { DayCard, groupDates, type Annotations } from "./Markers";
+const eastern = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "America/New_York",
+});
+export type ChartLinks = { version: string; openNote: (id: number) => void };
+export function History({
+  version,
+  openNote,
+  symbol,
+  bars,
+  items,
+}: {
+  symbol: string;
+  bars: Bar[];
+  items: Entry[];
+} & ChartLinks) {
+  const [day, choose] = useState(""),
+    [id, inspect] = useState(0);
+  const [data, setData] = useState<Annotations>({ trades: [], dates: [] }),
+    [peers, include] = useState(false),
+    [failed, fail] = useState(false);
+  useEffect(() => {
+    let live = true;
+    api("markers/" + symbol)
+      .then((v) => {
+        if (live) {
+          setData(v);
+          fail(false);
+        }
+      })
+      .catch(() => {
+        if (live) fail(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [symbol, version]);
+  const dots = groupDates(data, symbol, peers);
+  const keys = [...dots.keys()].sort();
+  const observed = new Set(bars.map((b) => b.day));
+  const last = bars.at(-1)?.day ?? "";
+  const outside = keys.filter(
+    (k) =>
+      !observed.has(k) &&
+      (k > last || dots.get(k)!.trades.length || k >= bars[0]?.day),
+  );
+  const select = (date: string) => {
+    choose(date);
+    inspect(0);
+  };
+  const selected = day || last;
+  const details = dots.get(selected);
+  const extra = (
+    <>
+      {failed && <p role="alert">거래와 일정을 불러오지 못했습니다.</p>}
+      <div className="row markerTools">
+        <select
+          aria-label="매매일 선택"
+          value={dots.get(selected)?.trades.length ? selected : ""}
+          onChange={(e) => select(e.target.value)}
+        >
+          <option disabled value="">
+            매매일 선택
+          </option>
+          {keys
+            .filter((k) => dots.get(k)!.trades.length)
+            .reverse()
+            .map((k) => (
+              <option key={k} value={k}>
+                {k} · {dots.get(k)!.trades.length}건
+              </option>
+            ))}
+        </select>
+        <label className="agendaToggle">
+          <input
+            type="checkbox"
+            checked={peers}
+            onChange={(e) => include(e.target.checked)}
+          />
+          경쟁사 일정 포함
+        </label>
+      </div>
+      {outside.length > 0 && (
+        <div className="extraDates">
+          <small>일봉 범위 밖 · 예정 일정 및 거래</small>
+          <div>
+            {outside.map((k) => {
+              const v = dots.get(k)!;
+              return (
+                <button
+                  key={k}
+                  aria-pressed={k === selected}
+                  onClick={() => select(k)}
+                >
+                  {k} ·{" "}
+                  {v.trades.length
+                    ? "매매"
+                    : v.dates[0].symbol + " " + v.dates[0].title}
+                  {v.trades.length + v.dates.length > 1
+                    ? " 외 " + (v.trades.length + v.dates.length - 1) + "건"
+                    : ""}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {details && <DayCard day={selected} items={details} note={openNote} />}
+    </>
+  );
+  if (!bars.length)
+    return (
+      <>
+        <p>일봉 대기 중</p>
+        {extra}
+      </>
+    );
+
+  const markers = new Map<string, Entry[]>();
+  for (const item of items) {
+    if (!item.stamp) continue;
+    const date = eastern.format(new Date(item.stamp));
+    if (!markers.has(date)) markers.set(date, []);
+    markers.get(date)!.push(item);
+  }
+  const pos = bars.findIndex((b) => b.day === day);
+  const cursor = pos < 0 ? bars.length - 1 : pos;
+  const bar = bars[cursor],
+    matches = markers.get(selected) ?? [];
+  const active = matches.find((m) => m.id === id);
+  const jump = (i: number) => {
+    choose(bars[i].day);
+    inspect(0);
+  };
+  const dates = bars.filter(
+    (b) => markers.has(b.day) || dots.get(b.day)?.dates.length,
+  );
+  return (
+    <>
+      <div className="plot">
+        <div className="ohlc">
+          <b>
+            {bar.day}
+            {selected !== bar.day ? " · 최근 종가" : ""}
+          </b>
+          <span>시 {fmt(bar.o)}</span>
+          <span>고 {fmt(bar.h)}</span>
+          <span>저 {fmt(bar.l)}</span>
+          <span>종 {fmt(bar.c)}</span>
+          <span>거래량 {fmt(bar.v)}</span>
+          <span>MA20 {fmt(bar.ma)}</span>
+        </div>
+        <Chart
+          bars={bars}
+          mode="캔들"
+          large
+          dots={dots}
+          cursor={selected === bar.day ? cursor : undefined}
+          markers={markers}
+          selectDay={jump}
+        />
+        <div className="plotKey">
+          <b className="up">▲ 매수</b>
+          <b className="down">▼ 매도</b>
+          <b className="scheduleSquare">■ 기업 일정</b>
+          <b>● 이벤트</b>
+        </div>
+        <input
+          aria-label="일봉 선택"
+          aria-valuetext={bar.day}
+          type="range"
+          min={0}
+          max={bars.length - 1}
+          value={cursor}
+          onChange={(e) => jump(+e.target.value)}
+        />
+        <small>
+          {bars[0].day} ~ {bars.at(-1)?.day} · 보라색 선은 최대 20일 평균
+        </small>
+        <div className="row eventDays">
+          <label htmlFor="eventDay">이벤트·일정</label>
+          <select
+            id="eventDay"
+            disabled={!dates.length}
+            value={dates.some((b) => b.day === selected) ? selected : ""}
+            onChange={(e) => {
+              choose(e.target.value);
+              inspect(0);
+            }}
+          >
+            <option value="" disabled>
+              {dates.length ? "날짜 선택" : "기간 내 없음"}
+            </option>
+            {dates.reverse().map((b) => (
+              <option key={b.day} value={b.day}>
+                {b.day} ·{" "}
+                {dots.get(b.day)?.dates.length ? "기업 일정" : "이벤트"}
+              </option>
+            ))}
+          </select>
+        </div>
+        <small>
+          미 동부 기준 · 일봉이 있는 날짜에만 표시합니다. 휴장일 이벤트는 아래
+          목록에서 확인하세요.
+        </small>
+      </div>
+      {extra}
+      {matches.length > 0 && (
+        <div className="eventMatches">
+          {matches.map((m) => (
+            <button
+              key={m.id}
+              aria-pressed={id === m.id}
+              onClick={() => inspect(id === m.id ? 0 : m.id)}
+            >
+              <b>
+                {m.symbol} · {m.kind} · 수익률 보기
+              </b>
+              <br />
+              {m.title}
+            </button>
+          ))}
+        </div>
+      )}
+      {active && (
+        <article>
+          {active.title}{" "}
+          {active.link && (
+            <a href={active.link} target="_blank" rel="noreferrer">
+              원문 ↗
+            </a>
+          )}
+          <Analysis key={active.id} s={symbol} id={active.id} />
+        </article>
+      )}
+    </>
+  );
+}

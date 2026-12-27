@@ -1,6 +1,6 @@
 import { Analysis } from "./Analysis";
 import { useState, useEffect, useRef } from "react";
-import { api } from "./app";
+import { api } from "../../shared/api";
 export type Entry = {
   target?: { broker: string; before: number; after: number };
   copies?: number;

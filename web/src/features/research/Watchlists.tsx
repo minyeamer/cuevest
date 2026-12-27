@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { api, type Stock } from "./app";
+import { api } from "../../shared/api";
+import type { Stock } from "../../shared/market";
 export type Watch = {
   id: number;
   revision: number;

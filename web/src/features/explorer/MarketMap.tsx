@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { hierarchy, treemap, treemapSquarify } from "d3-hierarchy";
-import type { Stock } from "./app";
+import type { Stock } from "../../shared/market";
 
 const korean: Record<string, string> = {
   "Information Technology": "정보기술",

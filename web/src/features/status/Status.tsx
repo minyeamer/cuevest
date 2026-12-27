@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { api } from "./app";
+import { api } from "../../shared/api";
 type StatusData = {
   keys: Record<string, boolean>;
   progress: {

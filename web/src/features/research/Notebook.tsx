@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
-import { api, type Stock } from "./app";
+import { api } from "../../shared/api";
+import type { Stock } from "../../shared/market";
 
 type Note = {
   id: number;

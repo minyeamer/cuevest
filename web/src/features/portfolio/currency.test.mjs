@@ -1,7 +1,7 @@
-// Run with Node 24+ using node --test scripts/currency.test.mjs
+// Run with Node 24+ using npm test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { valueAccount, rateOn } from "../web/currency.ts";
+import { valueAccount, rateOn } from "./currency.ts";
 
 const a = "2025-01-03",
   b = "2025-01-06",

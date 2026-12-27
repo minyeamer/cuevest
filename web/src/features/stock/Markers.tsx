@@ -1,4 +1,4 @@
-import { fmt } from "./app";
+import { fmt } from "../../shared/format";
 
 type Execution = {
   id: number;

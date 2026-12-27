@@ -1,0 +1,112 @@
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+.month button {
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 6px;
+  min-height: 64px;
+  border: 1px solid var(--line);
+}
+.month button b {
+  display: block;
+  font-size: 12px;
+  color: var(--link);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.month button em {
+  display: none;
+}
+.month .today {
+  border-color: var(--link);
+}
+.month button[aria-pressed="true"],
+.month button:enabled:hover {
+  background: var(--badge);
+  color: var(--badge-text);
+  border-color: var(--link);
+}
+.sheet h3 {
+  margin: 18px 0;
+}
+.release {
+  display: grid;
+  grid-template-columns: 155px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.release button {
+  border: 0;
+  color: var(--link);
+  padding: 3px 6px;
+  background: var(--badge);
+  font-weight: 700;
+}
+.focusbar {
+  background: var(--info);
+  padding: 12px 16px;
+  border-radius: 10px;
+  color: var(--infotext);
+  margin-bottom: 12px;
+}
+@media (max-width: 640px) {
+  .month {
+    gap: 2px;
+  }
+  .month button {
+    align-items: center;
+    min-height: 52px;
+    gap: 2px;
+    padding: 4px 0;
+  }
+  .month button b {
+    display: none;
+  }
+  .month button em {
+    display: block;
+    background: var(--accent);
+    color: var(--contrast);
+    font-size: 11px;
+    padding: 0 5px;
+    margin: 0;
+  }
+  .release {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .release br:first-of-type {
+    display: none;
+  }
+  .release small {
+    margin-right: 8px;
+  }
+  .release div:last-child small {
+    display: block;
+  }
+}
+.agendaToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+.agendaToggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+@media (max-width: 600px) {
+  .sheet .saveBreak {
+    flex-basis: 100%;
+  }
+  .saveBreak ~ button {
+    flex: 1;
+  }
+}

@@ -1,7 +1,4 @@
-import type { Movement } from "./Cash";
-import type { Daily } from "./Performance";
-
-export type Rate = { day: string; rate: number };
+import type { Movement, Daily, Rate } from "./types";
 type Input = {
   history: Daily[];
   cash: Movement[];

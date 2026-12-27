@@ -1,0 +1,235 @@
+import { api } from "../shared/api";
+import { Detail } from "../features/stock/Detail";
+import { Explorer } from "../features/explorer/Explorer";
+import { useExplorer } from "../features/explorer/useExplorer";
+import "../styles/style.css";
+import "../styles/responsive.css";
+import "../styles/workspace.css";
+import "../features/research/calendar.css";
+import "../features/research/watchlists.css";
+import "../features/portfolio/journal.css";
+import "../features/stock/markers.css";
+import { ThemePicker } from "../theme/ThemePicker";
+import { Status } from "../features/status/Status";
+import { useState, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import { Calendar } from "../features/research/Calendar";
+import { Notebook } from "../features/research/Notebook";
+import {
+  GroupSelect,
+  Watchlists,
+  type Watch,
+} from "../features/research/Watchlists";
+import { Journal } from "../features/portfolio/Journal";
+import { Portfolio } from "../features/portfolio/Portfolio";
+function App() {
+  const [portfolio, showPortfolio] = useState(false);
+
+  const [journal, review] = useState<{
+    symbol: string;
+    noteId?: number;
+  } | null>(null);
+  const [noteId, readNote] = useState<number>();
+
+  const [lists, setLists] = useState<Watch[]>([]),
+    [group, setGroup] = useState(0),
+    [manager, manage] = useState<string | null>(null);
+  const watch = lists.find((g) => g.id === group);
+
+  const explorer = useExplorer(portfolio, watch);
+  const {
+    rows,
+    go,
+    fail,
+    focus,
+    peers,
+    groups,
+    selected,
+    open,
+    stock,
+    reload,
+  } = explorer;
+  function focusOn(symbol: string) {
+    showPortfolio(false);
+    explorer.focusOn(symbol);
+  }
+  async function refreshLists() {
+    const data: Watch[] = await api("watchlists");
+    setLists(data);
+    setGroup((id) => (data.some((g) => g.id === id) ? id : 0));
+  }
+  useEffect(() => {
+    refreshLists().catch(() => fail(true));
+  }, []);
+  function pickGroup(id: number) {
+    setGroup(id);
+    go(0);
+  }
+
+  const [calendar, showCalendar] = useState<{
+    symbol: string;
+    economic: boolean;
+  } | null>(null);
+  const schedule = (symbol: string, economic = false) =>
+    showCalendar({ symbol, economic });
+  const [book, notebook] = useState<string | null>(null);
+  useEffect(() => {
+    if (!selected || book !== null || manager !== null || journal || calendar)
+      return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") open("");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected, book, calendar, manager, journal]);
+  return (
+    <>
+      <header>
+        <div>
+          <span className="mark">⌁</span>
+          <strong>Cuevest</strong>
+          <span className="nav">{portfolio ? "포트폴리오" : "종목 탐색"}</span>
+          <span className="spacer" />
+          <small>●　LOCAL</small>
+          <ThemePicker />
+          <Status />
+        </div>
+      </header>
+      <main>
+        <nav className="worknav">
+          <button
+            aria-pressed={portfolio}
+            onClick={() => showPortfolio(!portfolio)}
+          >
+            {portfolio ? "← 종목 탐색" : "포트폴리오"}
+          </button>
+          <button onClick={() => notebook("")}>분석 노트</button>
+          <button onClick={() => review({ symbol: "" })}>매매 복기</button>
+          <button onClick={() => schedule(focus)}>
+            {focus ? focus + " · 경쟁사 일정" : "기업 일정"}
+          </button>
+          <button onClick={() => schedule("", true)}>경제 캘린더</button>
+          {!portfolio && (
+            <GroupSelect lists={lists} id={group} onChange={pickGroup} />
+          )}
+          <button onClick={() => manage("")}>★ 관심 그룹</button>
+        </nav>
+        {manager !== null && (
+          <Watchlists
+            lists={lists}
+            stock={manager}
+            rows={rows}
+            close={() => manage(null)}
+            refresh={async () => {
+              await refreshLists();
+              await reload();
+            }}
+            apply={(id) => {
+              focusOn("");
+              pickGroup(id);
+              manage(null);
+            }}
+          />
+        )}
+        {focus && (
+          <div className="row focusbar">
+            <b>{focus} · 경쟁사 비교</b>
+            <small>{peers.length}개 경쟁 종목</small>
+            <span className="spacer" />
+            <button onClick={() => focusOn("")}>비교 해제 ×</button>
+          </div>
+        )}
+        {calendar && (
+          <Calendar
+            {...calendar}
+            lists={lists}
+            initialGroup={group}
+            close={() => showCalendar(null)}
+            open={(s) => {
+              showCalendar(null);
+              open(s);
+            }}
+          />
+        )}
+        {journal && (
+          <Journal
+            {...journal}
+            rows={rows}
+            close={() => review(null)}
+            openNote={(symbol, id) => {
+              review(null);
+              readNote(id);
+              notebook(symbol);
+            }}
+          />
+        )}
+        {book !== null && (
+          <Notebook
+            rows={rows}
+            symbol={book}
+            initialId={noteId}
+            journal={(symbol, id) => {
+              notebook(null);
+              readNote(undefined);
+              review({ symbol, noteId: id });
+            }}
+            close={() => {
+              notebook(null);
+              readNote(undefined);
+            }}
+          />
+        )}
+        {portfolio ? (
+          <Portfolio
+            active={!journal && !book && !stock}
+            journal={(symbol) => review({ symbol })}
+            open={(s) =>
+              rows.some((r) => r.symbol === s) ? open(s) : review({ symbol: s })
+            }
+          />
+        ) : (
+          <Explorer model={explorer} group={group} pickGroup={pickGroup} />
+        )}
+      </main>
+      {stock && (
+        <div className="mask" onClick={() => open("")}>
+          <aside onClick={(e) => e.stopPropagation()}>
+            <button className="close" onClick={() => open("")}>
+              닫기 ×
+            </button>
+            {groups.get(stock.cik || stock.symbol)!.map((s) => (
+              <button key={s.symbol} onClick={() => open(s.symbol)}>
+                {s.symbol}
+              </button>
+            ))}
+            <div className="row worknav">
+              <button onClick={() => manage(stock.symbol)}>★ 관심 그룹</button>
+              <button onClick={() => notebook(stock.symbol)}>분석 노트</button>
+              <button onClick={() => review({ symbol: stock.symbol })}>
+                매매 복기
+              </button>
+              <button onClick={() => focusOn(stock.symbol)}>
+                경쟁사만 함께 보기
+              </button>
+              <button onClick={() => schedule(stock.symbol)}>
+                경쟁사 일정
+              </button>
+            </div>
+            <hr />
+            <Detail
+              key={selected}
+              s={stock}
+              reload={reload}
+              version={String(!!journal || book !== null)}
+              openNote={(id) => {
+                readNote(id);
+                notebook(stock.symbol);
+              }}
+            />
+          </aside>
+        </div>
+      )}
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

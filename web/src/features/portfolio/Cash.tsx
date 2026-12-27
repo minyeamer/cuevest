@@ -1,10 +1,10 @@
+import type { Movement, Kind, Daily } from "./types";
 import type { Account } from "./currency";
 import { useEffect, useRef, useState } from "react";
-import { api } from "./app";
+import { api } from "../../shared/api";
 import { usd, percent, krw, quote } from "./portfolioFormat";
-import type { Daily } from "./Performance";
 
-const labels = {
+const labels: Record<Kind, string> = {
   fx_buy: "원화 → 달러",
   fx_sell: "달러 → 원화",
   deposit: "입금",
@@ -15,24 +15,6 @@ const labels = {
   buy: "매수",
   sell: "매도",
 };
-type Kind = keyof typeof labels;
-export type Movement = {
-  id: number | null;
-  revision: number | null;
-  day: string;
-  kind: Kind;
-  amount: string;
-  symbol: string;
-  memo: string;
-  balance: number;
-  currency: "USD" | "KRW";
-  krw: string;
-  won_balance: number;
-  clock: string;
-  rate: string;
-  commission: string;
-};
-
 const exchange = (k: Kind) => k === "fx_buy" || k === "fx_sell";
 const clean = (amount: string) =>
   amount

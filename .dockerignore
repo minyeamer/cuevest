@@ -11,10 +11,11 @@
 !package-lock.json
 !tsconfig.json
 !web/
-!web/*.tsx
-!web/*.ts
-!web/*.css
-!web/index.html
+!web/src/
+!web/src/**/*.tsx
+!web/src/**/*.ts
+!web/src/**/*.css
+!web/static/index.html
 **/.env*
 **/*.local
 **/*.key

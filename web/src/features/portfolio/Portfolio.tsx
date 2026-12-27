@@ -1,9 +1,10 @@
-import { valueAccount, type Rate } from "./currency";
-import { Cash, type Movement } from "./Cash";
+import type { Daily, Rate, Movement } from "./types";
+import { valueAccount } from "./currency";
+import { Cash } from "./Cash";
 import { usd, percent, type Value } from "./portfolioFormat";
-import { Performance, type Daily } from "./Performance";
+import { Performance } from "./Performance";
 import { useEffect, useState, useMemo } from "react";
-import { api } from "./app";
+import { api } from "../../shared/api";
 import "./portfolio.css";
 
 type Position = {

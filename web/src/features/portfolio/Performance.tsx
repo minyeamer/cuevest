@@ -1,18 +1,7 @@
-import type { Rate } from "./currency";
+import type { Daily } from "./types";
 import { useState } from "react";
 import { usd, percent, krw, quote } from "./portfolioFormat";
 
-export type Daily = {
-  fx?: Rate;
-  negative?: boolean;
-  day: string;
-  value: number | null;
-  factor: number | null;
-  cash: number;
-  stocks: number | null;
-  sp500: number | null;
-  nasdaq100: number | null;
-};
 type Line = { label: string; color: string; points: (number | null)[] };
 const ranges = ["1개월", "3개월", "6개월", "올해", "1년", "전체"];
 function boundary(day: string, range: string) {

@@ -1,0 +1,74 @@
+.journal fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+}
+.journal .noteTools select {
+  max-width: min(100%, 390px);
+}
+.journal .executions {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+  margin-block: 12px;
+}
+.executions label,
+.reflection {
+  display: block;
+  min-width: 0;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.executions input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  color: var(--text);
+}
+.executions .wide {
+  grid-column: 1/-1;
+}
+.exit,
+.entry {
+  margin-block: 15px;
+  border: 1px solid var(--line);
+  padding: 15px;
+  border-radius: 12px;
+}
+.reflection {
+  margin: 16px 0 8px;
+}
+.sheet .reflection textarea {
+  min-height: 104px;
+  font: inherit;
+  color: var(--text);
+}
+.fillRow {
+  margin-block: 12px;
+}
+.fillRow small {
+  margin-right: 10px;
+}
+.fillRow div,
+.entry p {
+  white-space: pre-wrap;
+}
+.journal .entry b {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 620px) {
+  .journal .executions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .executions label:first-child {
+    grid-column: 1/-1;
+  }
+  .journal .noteTools select {
+    min-width: 0;
+  }
+  .journal .entry {
+    padding: 10px;
+  }
+}

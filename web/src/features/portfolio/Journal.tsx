@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
-import { api, type Stock } from "./app";
+import { api } from "../../shared/api";
+import type { Stock } from "../../shared/market";
 
 type Fill = { price: string; qty: string; reason: string };
 type Purchase = Fill & { bought: string };

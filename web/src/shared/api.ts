@@ -1,0 +1,14 @@
+export async function api(path: string, data?: unknown) {
+  const r = await fetch(
+    "/api/" + path,
+    data
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        }
+      : {},
+  );
+  if (!r.ok) throw Error("요청 실패");
+  return r.json();
+}

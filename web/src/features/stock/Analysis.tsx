@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { api, fmt } from "./app";
+import { api } from "../../shared/api";
+import { fmt } from "../../shared/format";
 type Row = {
   label: string;
   r1: number;
