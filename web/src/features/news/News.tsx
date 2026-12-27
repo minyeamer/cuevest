@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { api } from "../../shared/api";
 import { sectorLabel } from "../../shared/labels";
 import type { Stock } from "../../shared/market";
@@ -9,6 +9,7 @@ import {
   recentDays,
   type Story,
 } from "../../shared/news/story";
+import { Returns, ReturnSort } from "./Returns";
 import { VirtualFeed } from "./VirtualFeed";
 type Props = {
   rows: Stock[];
@@ -18,8 +19,12 @@ type Props = {
 };
 export function News({ rows, group, open, groups }: Props) {
   const [sector, choose] = useState("");
+  const [unique, toggle] = useState(false);
+  const [days, select] = useState(0);
+  const [order, sort] = useState("abs");
   const [stars, rate] = useState("3");
   const [revision, refresh] = useState(0);
+  const reload = useRef(false);
   const sectors = [...new Set(rows.map((s) => s.sector || "-"))].sort();
   const [query, search] = useState("");
   const [term, apply] = useState("");
@@ -32,6 +37,7 @@ export function News({ rows, group, open, groups }: Props) {
   }, [query]);
   const params = new URLSearchParams({
     sector,
+    ...(days ? { days: String(days), order, unique: unique ? "1" : "0" } : {}),
     stars,
     from,
     to,
@@ -42,7 +48,14 @@ export function News({ rows, group, open, groups }: Props) {
     <section className="newsRoom">
       <div className="coverageHeading">
         <h1>기업 뉴스</h1>
-        <button onClick={() => refresh((n) => n + 1)}>새로고침</button>
+        <button
+          onClick={() => {
+            reload.current = true;
+            refresh((n) => n + 1);
+          }}
+        >
+          새로고침
+        </button>
       </div>
       <div className="feedFilters">
         <div className="row feedSearch">
@@ -116,16 +129,38 @@ export function News({ rows, group, open, groups }: Props) {
             <option value="all">전체 별점</option>
           </select>
         </div>
+        <ReturnSort
+          days={days}
+          order={order}
+          select={select}
+          sort={sort}
+          unique={unique}
+          toggle={toggle}
+        />
       </div>
       <p className="scoreHelp">
-        미국 동부 기준 · 최신순 · 영문 원제와 저장된 한국어 번역을 검색합니다.
-        화면 근처의 공개 제목은 Google로 자동 번역합니다.
+        게시 직전 종가 대비 각 거래일 종가 · 장중·장후 기사는 다음 거래일부터
+        계산 · — 기간 미경과 또는 시세 없음
+        {days > 0 && (
+          <>
+            <br />
+            {unique
+              ? "종목마다 현재 정렬에서 가장 앞선 기사만 표시합니다."
+              : "필터에 맞는 전체 뉴스를 종목별로 정렬합니다."}{" "}
+            등락률이 없는 기사는 마지막에 표시합니다.
+          </>
+        )}
+        <br />
+        미국 동부 기준 · 영문 원제와 저장된 한국어 번역을 검색합니다. 화면
+        근처의 공개 제목은 Google로 자동 번역합니다.
       </p>
       {invalid ? (
         <p role="alert">종료일이 시작일보다 빠릅니다.</p>
       ) : (
         <Feed
           key={params + ":" + revision}
+          reload={reload}
+          days={days}
           params={params}
           rows={rows}
           open={open}
@@ -135,10 +170,16 @@ export function News({ rows, group, open, groups }: Props) {
   );
 }
 function Feed({
+  reload,
+  days,
   params,
   rows,
   open,
-}: Pick<Props, "rows" | "open"> & { params: string }) {
+}: Pick<Props, "rows" | "open"> & {
+  params: string;
+  days: number;
+  reload: React.RefObject<boolean>;
+}) {
   const [items, set] = useState<Story[]>([]);
   const [next, cursor] = useState("");
   const [before, page] = useState("");
@@ -150,8 +191,14 @@ function Feed({
     const controller = new AbortController();
     wait(true);
     fail(false);
+    const force = reload.current;
+    reload.current = false;
     api(
-      "news?" + params + "&before=" + encodeURIComponent(before),
+      "news?" +
+        (force ? "refresh=1&" : "") +
+        params +
+        "&before=" +
+        encodeURIComponent(before),
       undefined,
       controller.signal,
     )
@@ -201,6 +248,7 @@ function Feed({
                 item={{ ...i, src: "Finnhub" }}
                 onSelect={() => open(i.symbol, i)}
               />
+              <Returns item={i} days={days} />
               <div className="newsFoot">
                 <small>{i.reason}</small>
                 {i.link && (
@@ -226,7 +274,11 @@ function Feed({
         }}
       />
       {loading ? (
-        <p role="status">뉴스를 불러오는 중입니다.</p>
+        <p role="status">
+          {days && !items.length
+            ? "전체 기사에서 등락률을 계산하고 있습니다."
+            : "뉴스를 불러오는 중입니다."}
+        </p>
       ) : error ? (
         <p role="alert">
           뉴스를 불러오지 못했습니다.{" "}

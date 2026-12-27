@@ -152,6 +152,8 @@ func (cache *feedRanks) ranked(ctx context.Context, db store.DB, q url.Values, o
 	q.Del("before")
 	q.Del("order")
 	q.Del("days")
+	unique := q.Get("unique") == "1"
+	q.Del("unique")
 	force := q.Get("refresh") == "1" && after == ""
 	q.Del("refresh")
 	key := q.Encode()
@@ -208,6 +210,16 @@ func (cache *feedRanks) ranked(ctx context.Context, db store.DB, q url.Values, o
 		cache.sortKey = sortKey
 	}
 	sorted := cache.entries
+	if unique {
+		used := make(map[string]bool)
+		sorted = make([]movement, 0, len(symbols))
+		for _, e := range cache.entries {
+			if !used[e.Symbol] {
+				sorted = append(sorted, e)
+				used[e.Symbol] = true
+			}
+		}
+	}
 	if after != "" {
 		id, err := strconv.ParseInt(after, 10, 64)
 		platform.Check(err)

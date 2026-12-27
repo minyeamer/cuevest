@@ -8,6 +8,7 @@ export type Story = {
   symbol: string;
   reason: string;
   related: string[];
+  returns: (number | null)[];
 };
 
 const eastern = new Intl.DateTimeFormat("sv-SE", {

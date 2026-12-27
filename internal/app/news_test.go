@@ -91,6 +91,17 @@ func (env *fixture) checkNewsReturns(t *testing.T) {
 	if len(latest) != 1 || latest[0].Returns[0] == nil || math.Abs(*latest[0].Returns[0]-10) > 1e-6 {
 		t.Fatal(latest)
 	}
+	unique, _ := get("days=1&order=abs&unique=1")
+	seen := map[string]bool{}
+	for _, row := range unique {
+		if seen[row.Symbol] {
+			t.Fatal("duplicate issuer")
+		}
+		seen[row.Symbol] = true
+	}
+	if !seen["GOOG"] || !seen["TSM"] {
+		t.Fatal(unique)
+	}
 	first, next := get("days=1&order=up")
 	second, _ := get("days=1&order=up&before=" + next)
 	if len(first) != 24 || len(second) == 0 || next == "" {
