@@ -18,8 +18,10 @@ export function useChartWindow(rows: Stock[], enabled: boolean) {
       requests.clear();
     };
   }, [enabled]);
-  const start = Math.max(0, range.startIndex - 10);
-  const targets = enabled ? rows.slice(start, range.endIndex + 21) : [];
+  // Align prefetches to blocks so a single new row doesn't trigger a request.
+  const start = Math.max(0, Math.floor((range.startIndex - 10) / 20) * 20);
+  const end = Math.ceil((range.endIndex + 21) / 20) * 20;
+  const targets = enabled ? rows.slice(start, end) : [];
   const key = JSON.stringify(targets.map((s) => [s.symbol, s.day]));
   useEffect(() => {
     if (!enabled || failed) return;
@@ -59,7 +61,10 @@ export function useChartWindow(rows: Stock[], enabled: boolean) {
                 bars: grouped.get(s.symbol) ?? [],
               });
             }
-            while (next.size > 180) next.delete(next.keys().next().value!);
+            for (const symbol of next.keys()) {
+              if (next.size <= 180) break;
+              if (!wanted.has(symbol)) next.delete(symbol);
+            }
             return next;
           });
         })

@@ -171,7 +171,6 @@ export function StockTable({
         context={{ open }}
         components={components}
         computeItemKey={(_, s) => s.symbol}
-        defaultItemHeight={88}
         increaseViewportBy={{ top: 420, bottom: 850 }}
         rangeChanged={charts.change}
         fixedHeaderContent={() => <tr>{keys.map(heading)}</tr>}
