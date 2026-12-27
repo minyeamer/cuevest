@@ -1,0 +1,12 @@
+package events
+
+import (
+	"cuevest/internal/platform/httpapi"
+	"cuevest/internal/platform/store"
+)
+
+func Register(router *httpapi.Router, db store.DB) {
+	registerEvents(router, db)
+	registerAnalysis(router, db)
+	registerAgenda(router, db)
+}

@@ -32,6 +32,8 @@ pgdata/
 data/
 node_modules/
 dist/
+/web/static/*
+!/web/static/index.html
 /cuevest
 .DS_Store
 # Local database exports and audit reports

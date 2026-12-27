@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "build": "tsc --noEmit && esbuild web/src/app/app.tsx web/src/theme/theme.ts --entry-names=[name] --bundle --minify --outdir=dist && cp web/static/index.html dist/",
+    "build": "tsc --noEmit && esbuild web/src/app/app.tsx web/src/theme/theme.ts --entry-names=[name] --bundle --minify --outdir=web/static",
     "test": "node --test web/src/features/*/*.test.mjs"
   },
   "dependencies": {
