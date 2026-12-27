@@ -44,7 +44,7 @@ func benchmarkCSV(r io.Reader, id string) map[string]float64 {
 }
 
 func syncBenchmarks() {
-	for _, id := range []string{"SP500", "NASDAQ100"} {
+	for _, id := range []string{"SP500", "NASDAQ100", "DEXKOUS"} {
 		if !due("FRED", id) {
 			continue
 		}
@@ -58,6 +58,11 @@ func syncBenchmarks() {
 			}
 			b, err := json.Marshal(benchmarkCSV(bytes.NewReader(raw), id))
 			check(err)
+			if id == "DEXKOUS" {
+				exec(`insert into usd_krw select key::date,value::numeric from jsonb_each_text($1)
+ on conflict(day) do update set rate=excluded.rate where usd_krw.rate<>excluded.rate`, string(b))
+				return
+			}
 			exec(`insert into benchmark_closes select $1,key::date,value::numeric from jsonb_each_text($2)
  on conflict(series,day) do update set level=excluded.level where benchmark_closes.level<>excluded.level`, id, string(b))
 		})

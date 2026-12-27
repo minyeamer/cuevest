@@ -20,6 +20,7 @@ func init() {
 		}
 		return map[string]any{
 			"cash":      list(`select id,revision,day,kind,symbol,memo,amount::text amount,sum(amount) over(order by day) balance from cash_ledger order by day desc,id desc nulls last,kind,symbol`),
+			"rates":     list("select * from portfolio_rates order by day"),
 			"history":   list("select * from portfolio_days order by day"),
 			"positions": list("select * from current_positions order by value desc nulls last,symbol"),
 			"stats":     list("select * from realized_stats(nullif($1,'')::date,nullif($2,'')::date,$3,$4) order by scope,label desc", start, end, symbol, bucket),

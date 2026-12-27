@@ -69,6 +69,13 @@ func checkCash(t *testing.T) {
 		return strings.TrimSpace(requestTest(t, "POST", "cash", payload, code))
 	}
 	post(`{"day":"2025-03-09","kind":"deposit","amount":"500"}`, 200)
+	exec("insert into usd_krw values ('2024-12-01',1200),('2025-01-01',1300),('2025-03-10',1400),('2099-01-01',1500)")
+	if scalar("select string_agg(rate::text,',' order by day) from portfolio_rates") != "1300,1400" {
+		t.Fatal("wrong exchange rate window")
+	}
+	if scalar("select count(*) from portfolio_days where day='2025-01-01'") != "0" {
+		t.Fatal("FX created a trading session")
+	}
 	post(`{"day":"2025-03-10","kind":"fee","amount":"2"}`, 200)
 	post(`{"day":"2025-03-11","kind":"deposit","amount":"102"}`, 200)
 	post(`{"day":"2025-03-11","kind":"withdrawal","amount":"50"}`, 200)
