@@ -1,3 +1,4 @@
+import { CloseButton } from "../shared/ui/Controls";
 import { api } from "../shared/api";
 import { Detail } from "../features/stock/Detail";
 import { Explorer } from "../features/explorer/Explorer";
@@ -234,9 +235,7 @@ function App() {
       {stock && (
         <div className="mask" onClick={() => open("")}>
           <aside onClick={(e) => e.stopPropagation()}>
-            <button className="close" onClick={() => open("")}>
-              닫기 ×
-            </button>
+            <CloseButton className="close" onClick={() => open("")} />
             {groups.get(stock.cik || stock.symbol)!.map((s) => (
               <button key={s.symbol} onClick={() => open(s.symbol)}>
                 {s.symbol}
@@ -274,3 +273,4 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
+import "../shared/ui/controls.css";

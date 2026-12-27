@@ -1,3 +1,4 @@
+import { Select } from "../../shared/ui/Controls";
 import { useState, useEffect } from "react";
 import { api } from "../../shared/api";
 import type { Story } from "../../shared/news/story";
@@ -75,7 +76,7 @@ export function History({
     <>
       {failed && <p role="alert">거래와 일정을 불러오지 못했습니다.</p>}
       <div className="row markerTools">
-        <select
+        <Select
           aria-label="매매일 선택"
           value={dots.get(selected)?.trades.length ? selected : ""}
           onChange={(e) => select(e.target.value)}
@@ -91,7 +92,7 @@ export function History({
                 {k} · {dots.get(k)!.trades.length}건
               </option>
             ))}
-        </select>
+        </Select>
         <label className="agendaToggle">
           <input
             type="checkbox"
@@ -232,7 +233,7 @@ export function History({
         </small>
         <div className="row eventDays">
           <label htmlFor="eventDay">이벤트·일정</label>
-          <select
+          <Select
             id="eventDay"
             disabled={!dates.length}
             value={dates.some((b) => b.day === selected) ? selected : ""}
@@ -264,7 +265,7 @@ export function History({
                   .join(" · ") || "이벤트"}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <small>
           미 동부 기준 · 겹치는 표시는 범례 왼쪽부터 우선합니다. 날짜를 선택하면

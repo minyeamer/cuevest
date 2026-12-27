@@ -1,3 +1,4 @@
+import { CloseButton } from "../../shared/ui/Controls";
 import { useState, useEffect } from "react";
 import { api } from "../../shared/api";
 type StatusData = {
@@ -43,9 +44,7 @@ export function Status() {
       {visible && (
         <section className="mask" onClick={() => show(false)}>
           <aside onClick={(e) => e.stopPropagation()}>
-            <button className="close" onClick={() => show(false)}>
-              닫기 ×
-            </button>
+            <CloseButton className="close" onClick={() => show(false)} />
             <h2>수집 상태</h2>
             <h3>데이터 연결</h3>
             {Object.entries(v?.keys ?? {}).map(([k, value]) => (

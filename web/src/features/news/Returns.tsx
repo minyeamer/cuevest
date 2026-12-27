@@ -1,3 +1,4 @@
+import { Select } from "../../shared/ui/Controls";
 import type { Story } from "../../shared/news/story";
 import { delta } from "../../shared/labels";
 
@@ -33,7 +34,7 @@ export function ReturnSort({
         ))}
       </div>
       {days > 0 && (
-        <select
+        <Select
           aria-label="등락률 정렬 방식"
           value={order}
           onChange={(e) => sort(e.target.value)}
@@ -41,7 +42,7 @@ export function ReturnSort({
           <option value="abs">변동폭 큰 순 (절대값)</option>
           <option value="up">상승률 높은 순</option>
           <option value="down">하락률 높은 순</option>
-        </select>
+        </Select>
       )}
       {days > 0 && (
         <label className="uniqueNews">

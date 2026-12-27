@@ -1,0 +1,80 @@
+button.picker {
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+button.picker:enabled:hover,
+button.picker[aria-expanded="true"] {
+  background-color: var(--hover);
+  color: var(--link);
+  border-color: var(--link);
+}
+
+.choices {
+  position: fixed;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 10px 32px var(--shade);
+  font-size: 14px;
+}
+.choices input[type="search"] {
+  width: 100%;
+  background: var(--inset);
+  color: var(--text);
+}
+.choices [role="listbox"] {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.choices [role="option"] {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 39px;
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+  border-radius: 6px;
+}
+.choices [aria-selected="true"] {
+  color: var(--link);
+  font-weight: 700;
+}
+.choices .highlight,
+.choices [role="option"]:hover {
+  background: var(--info);
+}
+button.dismiss {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--secondary);
+  flex: none;
+}
+button.dismiss:enabled:hover,
+button.dismiss:focus-visible,
+button.dismiss:active {
+  background: var(--badge);
+  color: var(--text);
+}
+section:is(.newsRoom, .coverage, .mask) {
+  border: 0;
+  border-radius: 0;
+}
+section:is(.newsRoom, .coverage) {
+  background: transparent;
+  overflow: visible;
+}

@@ -5,7 +5,7 @@
   width: 100%;
   min-width: 0;
 }
-.journal .noteTools select {
+.journal .noteTools .picker {
   max-width: min(100%, 390px);
 }
 .journal .executions {
@@ -65,7 +65,7 @@
   .executions label:first-child {
     grid-column: 1/-1;
   }
-  .journal .noteTools select {
+  .journal .noteTools .picker {
     min-width: 0;
   }
   .journal .entry {

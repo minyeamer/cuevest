@@ -1,3 +1,4 @@
+import { Select } from "../../shared/ui/Controls";
 import type { Movement, Kind, Daily } from "./types";
 import type { Account } from "./currency";
 import { useEffect, useRef, useState } from "react";
@@ -357,7 +358,7 @@ export function Cash({
             </label>
             <label>
               유형
-              <select
+              <Select
                 value={draft.kind}
                 onChange={(e) =>
                   edit({
@@ -377,12 +378,12 @@ export function Cash({
                       {v}
                     </option>
                   ))}
-              </select>
+              </Select>
             </label>
             {!isExchange && (
               <label>
                 통화
-                <select
+                <Select
                   value={draft.currency}
                   onChange={(e) =>
                     edit({
@@ -393,7 +394,7 @@ export function Cash({
                 >
                   <option value="USD">달러 USD</option>
                   <option value="KRW">원화 KRW</option>
-                </select>
+                </Select>
               </label>
             )}
             <label>

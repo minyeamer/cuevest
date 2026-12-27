@@ -1,3 +1,4 @@
+import { Select, CloseButton } from "../../shared/ui/Controls";
 import { useState, useEffect, useRef } from "react";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
@@ -188,15 +189,13 @@ export function Notebook({
           <h2>분석 노트</h2>
           <small>내 컴퓨터에만 저장</small>
           <span className="spacer" />
-          <button disabled={busy} onClick={dismiss}>
-            닫기 ×
-          </button>
+          <CloseButton disabled={busy} onClick={dismiss} />
         </div>
         {error && <p role="alert">{error}</p>}
         {!note ? (
           <>
             <div className="row noteTools">
-              <select
+              <Select
                 aria-label="노트 종목"
                 value={s}
                 onChange={(e) => filter(e.target.value)}
@@ -205,7 +204,7 @@ export function Notebook({
                 {stocks.map((k) => (
                   <option key={k}>{k}</option>
                 ))}
-              </select>
+              </Select>
               <input
                 type="search"
                 placeholder="티커 또는 제목 검색"
@@ -284,7 +283,7 @@ export function Notebook({
                 </>
               ) : (
                 <>
-                  <select
+                  <Select
                     aria-label="작성 종목"
                     disabled={!!note.id || busy}
                     value={note.symbol}
@@ -294,7 +293,7 @@ export function Notebook({
                     {stocks.map((k) => (
                       <option key={k}>{k}</option>
                     ))}
-                  </select>
+                  </Select>
                   <button
                     disabled={busy}
                     onClick={() => view(mode === "작성" ? "미리보기" : "작성")}

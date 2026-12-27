@@ -1,3 +1,4 @@
+import { Select, CloseButton } from "../../shared/ui/Controls";
 import { useState } from "react";
 import { api } from "../../shared/api";
 import type { Stock } from "../../shared/market";
@@ -17,7 +18,7 @@ export function GroupSelect({
   onChange: (id: number) => void;
 }) {
   return (
-    <select
+    <Select
       aria-label="관심종목 그룹"
       className="groupSelect"
       value={id}
@@ -29,7 +30,7 @@ export function GroupSelect({
           {g.name} ({g.symbols.length})
         </option>
       ))}
-    </select>
+    </Select>
   );
 }
 export function Watchlists({
@@ -101,9 +102,7 @@ export function Watchlists({
         <div className="row">
           <h2>{stock ? stock + " · " : ""}관심종목 그룹</h2>
           <span className="spacer" />
-          <button disabled={busy} onClick={dismiss}>
-            닫기 ×
-          </button>
+          <CloseButton disabled={busy} onClick={dismiss} />
         </div>
         {error && <p role="alert">{error}</p>}
         {!draft ? (

@@ -1,3 +1,4 @@
+import { Select } from "../shared/ui/Controls";
 import { useEffect, useState } from "react";
 
 const current = () => document.documentElement.dataset.preference ?? "system";
@@ -36,7 +37,7 @@ export function ThemePicker() {
           </>
         )}
       </svg>
-      <select
+      <Select
         aria-label="화면 테마"
         value={theme}
         onChange={(e) =>
@@ -48,7 +49,7 @@ export function ThemePicker() {
         <option value="system">시스템 설정</option>
         <option value="light">라이트 모드</option>
         <option value="dark">다크 모드</option>
-      </select>
+      </Select>
     </label>
   );
 }

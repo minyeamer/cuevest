@@ -1,3 +1,4 @@
+import { CloseButton } from "../../shared/ui/Controls";
 import { useState, useEffect } from "react";
 import { api } from "../../shared/api";
 import { fmt } from "../../shared/format";
@@ -100,7 +101,7 @@ export function Calendar({
                 : "기업 일정"}
           </h2>
           <span className="spacer" />
-          <button onClick={close}>닫기 ×</button>
+          <CloseButton onClick={close} />
         </div>
         <div className="row">
           <small>

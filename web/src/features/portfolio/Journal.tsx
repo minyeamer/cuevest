@@ -1,3 +1,4 @@
+import { Select, CloseButton } from "../../shared/ui/Controls";
 import { useEffect, useState, useRef } from "react";
 import { api } from "../../shared/api";
 import type { Stock } from "../../shared/market";
@@ -262,9 +263,7 @@ export function Journal({
           <h2>매매 복기</h2>
           <small>미국 동부 시간 · USD</small>
           <span className="spacer" />
-          <button disabled={busy} onClick={dismiss}>
-            닫기 ×
-          </button>
+          <CloseButton disabled={busy} onClick={dismiss} />
         </div>
         {linked && (
           <button
@@ -285,7 +284,7 @@ export function Journal({
           >
             <fieldset disabled={busy}>
               <div className="row noteTools">
-                <select
+                <Select
                   required
                   aria-label="매매 종목"
                   disabled={!!draft.id || !!noteId}
@@ -296,8 +295,8 @@ export function Journal({
                 >
                   <option value="">종목 선택</option>
                   {options}
-                </select>
-                <select
+                </Select>
+                <Select
                   aria-label="분석 노트 연결"
                   disabled={!!noteId}
                   value={draft.note ?? ""}
@@ -313,7 +312,7 @@ export function Journal({
                         {n.title}
                       </option>
                     ))}
-                </select>
+                </Select>
               </div>
               {buys.map((x, i) => {
                 const update = (patch: Partial<Purchase>) =>
@@ -409,7 +408,7 @@ export function Journal({
                 />
               </label>
               <div className="row">
-                <button className="active" type="submit">
+                <button className="active" type="submit" disabled={!draft.symbol}>
                   기록 저장
                 </button>
                 <button
@@ -427,7 +426,7 @@ export function Journal({
         ) : (
           <>
             <div className="row noteTools">
-              <select
+              <Select
                 aria-label="일지 종목 필터"
                 disabled={!!noteId}
                 value={s}
@@ -435,8 +434,8 @@ export function Journal({
               >
                 <option value="">전체 종목</option>
                 {options}
-              </select>
-              <select
+              </Select>
+              <Select
                 aria-label="거래 상태"
                 value={phase}
                 onChange={(e) => show(e.target.value)}
@@ -445,7 +444,7 @@ export function Journal({
                 {["보유", "부분 매도", "청산"].map((k) => (
                   <option key={k}>{k}</option>
                 ))}
-              </select>
+              </Select>
               <span className="spacer" />
               <button
                 className="active"

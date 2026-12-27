@@ -1,3 +1,4 @@
+import { Select } from "../../shared/ui/Controls";
 import { Headline } from "../../shared/news/Headline";
 import { Analysis } from "./Analysis";
 import { useState, useEffect, useRef } from "react";
@@ -104,7 +105,7 @@ export function Events({
           <button onClick={() => change(blank)}>+ 이벤트 등록</button>
         </div>
         <div className="row">
-          <select
+          <Select
             aria-label="이벤트 유형 필터"
             value={type}
             onChange={(e) => {
@@ -123,9 +124,9 @@ export function Events({
             <option value="sec">자사 SEC 공시</option>
             <option value="targets">목표가 변경</option>
             <option value="manual">직접 등록·수정</option>
-          </select>
+          </Select>
           {(!type || type === "news") && (
-            <select
+            <Select
               aria-label="뉴스 관련성"
               value={minimum}
               onChange={(e) => {
@@ -136,7 +137,7 @@ export function Events({
               <option value="2">★★ 이상</option>
               <option value="3">★★★만</option>
               <option value="1">전체 별점</option>
-            </select>
+            </Select>
           )}
           <small>
             {type === "highlights"
@@ -189,7 +190,7 @@ export function Events({
               }
               required
             />
-            <select
+            <Select
               value={edit.kind}
               onChange={(e) => change({ ...edit, kind: e.target.value })}
             >
@@ -206,7 +207,7 @@ export function Events({
               ].map((k) => (
                 <option key={k}>{k}</option>
               ))}
-            </select>
+            </Select>
             <input
               placeholder="제목 또는 내용"
               value={edit.title}

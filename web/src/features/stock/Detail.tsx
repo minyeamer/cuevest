@@ -1,3 +1,4 @@
+import { Select } from "../../shared/ui/Controls";
 import { useState, useEffect } from "react";
 import { api } from "../../shared/api";
 import type { Stock, Bar } from "../../shared/market";
@@ -53,7 +54,7 @@ export function Detail({
         <small>
           {s.day} {s.src}
         </small>
-        <select
+        <Select
           aria-label="차트 기간"
           value={count}
           onChange={(e) => range(+e.target.value)}
@@ -63,7 +64,7 @@ export function Detail({
               {n ? n + "거래일" : "전체"}
             </option>
           ))}
-        </select>
+        </Select>
         {article && (
           <button onClick={() => focus(!center)}>
             {center ? "최근 일봉 보기" : "기사 날짜로"}

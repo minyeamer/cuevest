@@ -1,3 +1,4 @@
+import { Select } from "../../shared/ui/Controls";
 import type { Daily, Rate, Movement } from "./types";
 import { valueAccount } from "./currency";
 import { Cash } from "./Cash";
@@ -354,12 +355,12 @@ export function Portfolio({
             <div className="pfFilters row">
               <label>
                 종목
-                <select value={symbol} onChange={(e) => select(e.target.value)}>
+                <Select value={symbol} onChange={(e) => select(e.target.value)}>
                   <option value="">전체 종목</option>
                   {data.symbols.map((x) => (
                     <option key={x.symbol}>{x.symbol}</option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label>
                 시작일
@@ -439,7 +440,7 @@ export function Portfolio({
                 <div className="row">
                   <h3>기간별 성과</h3>
                   <span className="spacer" />
-                  <select
+                  <Select
                     aria-label="집계 단위"
                     value={bucket}
                     onChange={(e) => group(e.target.value)}
@@ -447,7 +448,7 @@ export function Portfolio({
                     <option value="day">일별</option>
                     <option value="month">월별</option>
                     <option value="year">연도별</option>
-                  </select>
+                  </Select>
                 </div>
                 <Breakdown stats={periods} bySymbol={false} choose={select} />
                 <div className="row">

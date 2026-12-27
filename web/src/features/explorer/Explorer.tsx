@@ -1,3 +1,4 @@
+import { Select } from "../../shared/ui/Controls";
 import { fmt } from "../../shared/format";
 import { MarketMap } from "./MarketMap";
 import { sectorLabel, capLabel } from "../../shared/labels";
@@ -135,7 +136,7 @@ export function Explorer({
           </div>
         </div>
         <div className="filters">
-          <select
+          <Select
             aria-label="섹터"
             value={sector}
             onChange={(e) => chooseSector(e.target.value)}
@@ -146,8 +147,8 @@ export function Explorer({
                 {sectorLabel(k)}
               </option>
             ))}
-          </select>
-          <select
+          </Select>
+          <Select
             aria-label="세부 업종"
             value={industry}
             onChange={(e) => {
@@ -159,10 +160,10 @@ export function Explorer({
             {industries.map((k) => (
               <option key={k}>{k}</option>
             ))}
-          </select>
+          </Select>
           {!map && (
             <>
-              <select
+              <Select
                 value={sort}
                 aria-label="정렬 기준"
                 onChange={(e) => sortBy(e.target.value as keyof typeof sorts)}
@@ -172,7 +173,7 @@ export function Explorer({
                     {v}순
                   </option>
                 ))}
-              </select>
+              </Select>
               <button
                 className="direction"
                 aria-label={
@@ -187,7 +188,7 @@ export function Explorer({
               >
                 {asc ? "↑" : "↓"}
               </button>
-              <select
+              <Select
                 aria-label="차트 종류"
                 value={mode}
                 onChange={(e) => chart(e.target.value)}
@@ -195,7 +196,7 @@ export function Explorer({
                 {["스파크", "캔들", "추세선"].map((v) => (
                   <option key={v}>{v}</option>
                 ))}
-              </select>
+              </Select>
             </>
           )}
           {(idx || sector || industry || q || group > 0) && (

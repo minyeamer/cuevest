@@ -1,3 +1,4 @@
+import { Select } from "../../shared/ui/Controls";
 import { useState, useEffect, useRef } from "react";
 import { api } from "../../shared/api";
 import { sectorLabel } from "../../shared/labels";
@@ -66,7 +67,7 @@ export function News({ rows, group, open, groups }: Props) {
             value={query}
             onChange={(e) => search(e.target.value)}
           />
-          <select
+          <Select
             aria-label="뉴스 기간"
             value={period}
             onChange={(e) => {
@@ -82,7 +83,7 @@ export function News({ rows, group, open, groups }: Props) {
             <option value="30">최근 30일</option>
             <option value="90">최근 90일</option>
             <option value="custom">직접 지정</option>
-          </select>
+          </Select>
           {period === "custom" && (
             <>
               <label>
@@ -105,7 +106,7 @@ export function News({ rows, group, open, groups }: Props) {
           )}
         </div>
         <div className="row">
-          <select
+          <Select
             value={sector}
             aria-label="뉴스 섹터"
             onChange={(e) => choose(e.target.value)}
@@ -116,9 +117,9 @@ export function News({ rows, group, open, groups }: Props) {
                 {s === "-" ? "미분류" : sectorLabel(s)}
               </option>
             ))}
-          </select>
+          </Select>
           {groups}
-          <select
+          <Select
             value={stars}
             aria-label="뉴스 별점"
             onChange={(e) => rate(e.target.value)}
@@ -127,7 +128,7 @@ export function News({ rows, group, open, groups }: Props) {
             <option value="2">★★ 직접 언급·비교</option>
             <option value="1">★ 기업명 미확인</option>
             <option value="all">전체 별점</option>
-          </select>
+          </Select>
         </div>
         <ReturnSort
           days={days}

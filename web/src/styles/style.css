@@ -181,7 +181,7 @@ tbody tr:hover {
   background: var(--hover);
 }
 button,
-select,
+.picker,
 input,
 textarea {
   border-radius: 7px;
@@ -194,10 +194,10 @@ textarea {
   max-width: 100%;
 }
 button,
-select {
+.picker {
   cursor: pointer;
 }
-button:enabled:hover,
+button:enabled:where(:not(.picker)):hover,
 .active {
   background: var(--accent);
   border-color: var(--accent);
@@ -285,7 +285,7 @@ article {
   }
 }
 header > div > button:not(:hover),
-.theme-picker select {
+.theme-picker .picker {
   background: #21415c;
   border-color: #38556e;
   color: #fff;
@@ -311,7 +311,7 @@ summary {
   position: absolute;
   left: 10px;
 }
-.theme-picker select {
+.theme-picker .picker {
   padding-left: 33px;
   color-scheme: dark;
 }
@@ -325,7 +325,7 @@ textarea::placeholder {
   outline-offset: 2px;
 }
 header > div > button:focus-visible,
-.theme-picker select:focus-visible {
+.theme-picker .picker:focus-visible {
   outline-color: #68ddbe;
 }
 @media (max-width: 540px) {

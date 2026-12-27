@@ -10,7 +10,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
 }
-.feedFilters select {
+.feedFilters .picker {
   min-width: 0;
   max-width: 100%;
   flex: 1 1 155px;
@@ -158,7 +158,7 @@
   padding: 6px 12px;
   font-size: 13px;
 }
-.returnSort select {
+.returnSort .picker {
   flex: 0 1 205px;
 }
 .newsMoves {
@@ -209,7 +209,7 @@
     padding: 7px 3px;
     font-size: 12px;
   }
-  .returnSort select {
+  .returnSort .picker {
     flex: 1 0 100%;
   }
 }
