@@ -1,0 +1,28 @@
+package main
+
+import (
+	"net/http"
+	"time"
+)
+
+func init() {
+	api("GET /api/portfolio", func(r *http.Request) any {
+		q := r.URL.Query()
+		start, end, symbol, bucket := q.Get("from"), q.Get("to"), q.Get("s"), q.Get("bucket")
+		for _, d := range []string{start, end} {
+			if d != "" {
+				_, err := time.Parse(time.DateOnly, d)
+				check(err)
+			}
+		}
+		if (end != "" && start > end) || (symbol != "" && !ticker.MatchString(symbol)) || (bucket != "" && bucket != "month" && bucket != "year" && bucket != "day") {
+			panic("invalid portfolio filter")
+		}
+		return map[string]any{
+			"positions": list("select * from current_positions order by value desc nulls last,symbol"),
+			"stats":     list("select * from realized_stats(nullif($1,'')::date,nullif($2,'')::date,$3,$4) order by scope,label desc", start, end, symbol, bucket),
+			"symbols":   list("select distinct symbol from journal order by symbol"),
+			"today":     time.Now().In(ny).Format(time.DateOnly),
+		}
+	})
+}

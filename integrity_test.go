@@ -119,4 +119,5 @@ func TestIntegration(t *testing.T) {
 			}
 		}
 	}
+	checkPortfolio(t)
 }
