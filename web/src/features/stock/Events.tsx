@@ -1,3 +1,4 @@
+import { useResource, type DetailSync } from "./useDetail";
 import { Select } from "../../shared/ui/Controls";
 import { Headline } from "../../shared/news/Headline";
 import { Analysis } from "./Analysis";
@@ -20,11 +21,13 @@ export type Entry = {
 };
 export function Events({
   s,
+  sync,
   chart,
   children,
 }: {
   s: string;
-  chart: (items: Entry[], revision: number) => React.ReactNode;
+  sync: DetailSync;
+  chart: (items: Entry[]) => React.ReactNode;
   children: React.ReactNode;
 }) {
   const blank: Entry = {
@@ -37,8 +40,7 @@ export function Events({
     src: "",
     edited: false,
   };
-  const [items, set] = useState<Entry[]>([]),
-    [edit, change] = useState<Entry | null>(null),
+  const [edit, change] = useState<Entry | null>(null),
     [picked, pick] = useState<Entry | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const editing = edit?.id;
@@ -46,57 +48,31 @@ export function Events({
     if (editing !== undefined)
       form.current?.scrollIntoView({ block: "center" });
   }, [editing]);
-  const [revision, refresh] = useState(0);
+
   const [type, filter] = useState("");
   const [minimum, threshold] = useState(2);
   const [limit, more] = useState(12);
-  const [highlights, mark] = useState<Entry[]>([]);
-  const [chartError, warn] = useState(false);
+  const path = "events/" + s + "?type=";
+  const major = useResource<Entry[]>(sync, "news", path + "highlights");
+  const list = useResource<Entry[]>(
+    sync,
+    type === "news" ? "news" : type === "peers" ? "competitors" : "events",
+    type === "highlights" ? "" : path + type,
+  );
+  const current = type === "highlights" ? major : list;
+  const { data: items = [], error } = current;
+  const loading = !current.data && !error;
+  const { data: highlights = [], error: chartError } = major;
   const visible = items.filter((i) => !i.stars || i.stars >= minimum);
   const hidden = items.length - visible.length;
-  useEffect(() => {
-    let live = true;
-    mark([]);
-    warn(false);
-    api("events/" + s + "?type=highlights")
-      .then((rows) => {
-        if (live) mark(rows);
-      })
-      .catch(() => {
-        if (live) warn(true);
-      });
-    return () => {
-      live = false;
-    };
-  }, [s, revision]);
-
-  const [error, fail] = useState(false),
-    [loading, pending] = useState(true);
-  useEffect(() => {
-    let active = true;
-    fail(false);
-    pending(true);
-    set([]);
-    pick(null);
-    api("events/" + s + "?type=" + type)
-      .then((v) => {
-        if (active) set(v);
-      })
-      .catch(() => {
-        if (active) fail(true);
-      })
-      .finally(() => {
-        if (active) pending(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [s, type, revision]);
   return (
     <>
-      {chart([...highlights, ...items.filter((i) => !i.stars)], revision)}
+      {chart([...highlights, ...items.filter((i) => !i.stars)])}
       {chartError && (
-        <small role="alert">차트의 주요 뉴스를 불러오지 못했습니다.</small>
+        <small role="alert">
+          차트의 주요 뉴스를 갱신하지 못했습니다.{" "}
+          <button onClick={sync.refresh}>다시 시도</button>
+        </small>
       )}
       {children}
       <section className="coverage">
@@ -176,7 +152,7 @@ export function Events({
                 filter("manual");
                 threshold(1);
                 more(12);
-                refresh((v) => v + 1);
+                sync.refresh();
               } catch {
                 alert("등록된 종목과 링크를 확인하세요.");
               }
@@ -254,7 +230,10 @@ export function Events({
         {loading ? (
           <p>이벤트를 불러오는 중입니다.</p>
         ) : error ? (
-          <p>이벤트를 불러오지 못했습니다.</p>
+          <p>
+            이벤트를 갱신하지 못했습니다.{" "}
+            <button onClick={sync.refresh}>다시 시도</button>
+          </p>
         ) : (
           !visible.length && (
             <p>

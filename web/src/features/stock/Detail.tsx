@@ -1,5 +1,6 @@
 import { Select } from "../../shared/ui/Controls";
-import { useState, useEffect } from "react";
+import { useDetailSync, useResource } from "./useDetail";
+import { useState } from "react";
 import { api } from "../../shared/api";
 import type { Stock, Bar } from "../../shared/market";
 import { fmt } from "../../shared/format";
@@ -16,26 +17,25 @@ export function Detail({
   version,
   openNote,
 }: { s: Stock; reload: () => void; article?: Story } & ChartLinks) {
-  const [bars, set] = useState<Bar[]>([]),
-    [count, range] = useState(90),
-    [peers, update] = useState<string[]>([]),
+  const sync = useDetailSync(s.symbol, version);
+  const { data: bars = [], error: chartFailed } = useResource<Bar[]>(
+    sync,
+    "chart",
+    "chart?full=1&s=" + s.symbol,
+  );
+  const { data: peers = [], error: peersFailed } = useResource<
+    { peer: string }[]
+  >(sync, "peers", "peers/" + s.symbol);
+  const [count, range] = useState(90),
     [value, input] = useState("");
   const [center, focus] = useState(!!article);
   const published = article && newsDay(article.stamp);
   const chart = chartWindow(bars, count, center ? published : undefined);
-  const load = () =>
-    api("peers/" + s.symbol).then((rows) =>
-      update(rows.map((r: { peer: string }) => r.peer)),
-    );
-  useEffect(() => {
-    load();
-    api("chart?full=1&s=" + s.symbol).then(set);
-  }, [s.symbol]);
   async function peer(peer: string, enabled: boolean) {
     try {
       await api("peers/" + s.symbol, { peer, enabled, name: peer });
       input("");
-      load();
+      sync.refresh();
       reload();
     } catch {
       alert("티커를 확인하세요.");
@@ -94,12 +94,18 @@ export function Detail({
           )}
         </div>
       )}
+      {(sync.versions === null || chartFailed || peersFailed) && (
+        <p role="alert">
+          최신 상세 정보를 확인하지 못했습니다. 저장된 내용이 있으면 그대로
+          표시합니다. <button onClick={sync.refresh}>다시 시도</button>
+        </p>
+      )}
       <Events
         s={s.symbol}
-        key={peers.join(",")}
-        chart={(items, revision) => (
+        sync={sync}
+        chart={(items) => (
           <History
-            version={version + "/" + revision}
+            sync={sync}
             openNote={openNote}
             symbol={s.symbol}
             key={chart.anchor + ":" + count + ":" + center}
@@ -113,7 +119,7 @@ export function Detail({
       >
         <h3>주요 경쟁사</h3>
         <div className="row">
-          {peers.map((p) => (
+          {peers.map(({ peer: p }) => (
             <button title="제외" key={p} onClick={() => peer(p, false)}>
               {p} ×
             </button>
@@ -133,7 +139,7 @@ export function Detail({
           />
           <button>+ 추가</button>
         </form>
-        <Finance s={s.symbol} />
+        <Finance sync={sync} s={s.symbol} />
       </Events>
     </>
   );

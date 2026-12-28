@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import { api } from "../../shared/api";
+import { useResource, type DetailSync } from "./useDetail";
 import { fmt } from "../../shared/format";
 type Data = {
   metrics: {
@@ -20,8 +19,8 @@ type Data = {
     tag: string;
   }[];
 };
-export function Finance({ s }: { s: string }) {
-  const [actions, update] = useState<
+export function Finance({ s, sync }: { s: string; sync: DetailSync }) {
+  const { data: actions = [], error: actionError } = useResource<
     {
       day: string;
       kind: string;
@@ -32,16 +31,18 @@ export function Finance({ s }: { s: string }) {
         split_to: number;
       };
     }[]
-  >([]);
-  const [data, set] = useState<Data>();
-  useEffect(() => {
-    api("actions/" + s).then(update);
-    api("finance/" + s).then(set);
-  }, [s]);
+  >(sync, "actions", "actions/" + s);
+  const { data, error } = useResource<Data>(sync, "finance", "finance/" + s);
   const m = data?.metrics[0];
   return (
     <>
       <h3>기업 지표</h3>
+      {(actionError || error) && (
+        <p role="alert">
+          재무·배당 자료를 갱신하지 못했습니다.{" "}
+          <button onClick={sync.refresh}>다시 시도</button>
+        </p>
+      )}
       <div className="row">
         <em>시총 추정 ($) {fmt(m?.cap)}</em>
         <em>β · SPY {fmt(m?.beta)}</em>

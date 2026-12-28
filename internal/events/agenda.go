@@ -73,7 +73,7 @@ const calendarDays = `with scope as (
  select * from agenda where source=$2 and (source='BEA' or symbol in (select symbol from scope))
  union all
  select src,(stamp at time zone 'America/New_York')::date,symbol,title,to_char(stamp at time zone 'America/New_York','HH24:MI'),null,null
- from timeline where $2='Finnhub Calendar' and symbol in(select symbol from scope)
+ from timeline where $2='Finnhub Calendar' and symbol=any(array(select symbol from scope))
  and (kind='실적 발표' or title like '실적 관련 공시%' or ((edited or src='직접 입력') and kind='일정'))
  ) select * from entries where day >=$3::date and day<$4::date order by day,slot,symbol,title`
 
@@ -81,7 +81,7 @@ const tradesSQL = `select j.id,j.note,n.title,f.buying,to_char(f.stamp,'YYYY-MM-
  f.price::text price,f.qty::text qty,f.reason from journal j join fills f on j.id=f.trade
  left join notes n on n.id=j.note where j.symbol=$1 order by f.stamp,f.buying desc,f.trade,f.seq`
 
-const coverageSQL = `select min(stamp at time zone 'America/New_York')::date as first,max(stamp at time zone 'America/New_York')::date as last,count(*) from events where src='Finnhub' and stamp is not null and (symbol=$1 or symbol in (select symbol from stocks where cik=(select cik from stocks where symbol=$1 and cik<>'')))`
+const coverageSQL = `select min(stamp at time zone 'America/New_York')::date as first,max(stamp at time zone 'America/New_York')::date as last,count(*) from events where src='Finnhub' and stamp is not null and symbol=any(array(select $1::text union select symbol from stocks where cik=(select cik from stocks where symbol=$1 and cik<>'')))`
 
 func registerAgenda(router *httpapi.Router, db store.DB) {
 	router.JSON("GET /api/markers/{s}", func(r *http.Request) any {

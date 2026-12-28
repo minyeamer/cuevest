@@ -1,6 +1,6 @@
 import { Select } from "../../shared/ui/Controls";
-import { useState, useEffect } from "react";
-import { api } from "../../shared/api";
+import { useState } from "react";
+import { useResource, type DetailSync } from "./useDetail";
 import type { Story } from "../../shared/news/story";
 import type { Bar } from "../../shared/market";
 import { fmt } from "../../shared/format";
@@ -18,7 +18,7 @@ const eastern = new Intl.DateTimeFormat("sv-SE", {
 });
 export type ChartLinks = { version: string; openNote: (id: number) => void };
 export function History({
-  version,
+  sync,
   openNote,
   symbol,
   bars,
@@ -33,29 +33,13 @@ export function History({
   symbol: string;
   bars: Bar[];
   items: Entry[];
-} & ChartLinks) {
+} & Pick<ChartLinks, "openNote"> & { sync: DetailSync }) {
   const [day, choose] = useState(anchor),
     [id, inspect] = useState(0);
-  const [data, setData] = useState<Annotations>({ trades: [], dates: [] }),
-    [peers, include] = useState(true),
-    [showNews, newsToggle] = useState(true),
-    [failed, fail] = useState(false);
-  useEffect(() => {
-    let live = true;
-    api("markers/" + symbol)
-      .then((v) => {
-        if (live) {
-          setData(v);
-          fail(false);
-        }
-      })
-      .catch(() => {
-        if (live) fail(true);
-      });
-    return () => {
-      live = false;
-    };
-  }, [symbol, version]);
+  const { data = { trades: [], dates: [] }, error: failed } =
+    useResource<Annotations>(sync, "markers", "markers/" + symbol);
+  const [peers, include] = useState(true),
+    [showNews, newsToggle] = useState(true);
   const coverage = data.coverage?.[0];
   const dots = groupDates(data, symbol, peers);
   const keys = [...dots.keys()].sort();
@@ -74,7 +58,12 @@ export function History({
   const details = dots.get(selected);
   const extra = (
     <>
-      {failed && <p role="alert">거래와 일정을 불러오지 못했습니다.</p>}
+      {failed && (
+        <p role="alert">
+          거래와 일정을 갱신하지 못했습니다.{" "}
+          <button onClick={sync.refresh}>다시 시도</button>
+        </p>
+      )}
       <div className="row markerTools">
         <Select
           aria-label="매매일 선택"
