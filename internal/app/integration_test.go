@@ -166,4 +166,5 @@ func TestIntegration(t *testing.T) {
 	env.checkNewsCache(t)
 	env.checkScreenSync(t)
 	env.checkDetailVersions(t)
+	env.checkPortfolioSync(t)
 }
