@@ -2,6 +2,23 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 
 type HeadlineData = { id: number; title: string; src: string; edited: boolean };
+const storage = "cuevest:headlines:v1";
+function savedTitles(): Map<string, string> {
+  try {
+    const titles = JSON.parse(sessionStorage.getItem(storage) ?? "[]");
+    return new Map(
+      titles
+        .filter(
+          ([title, ko]: unknown[]) =>
+            typeof title === "string" && typeof ko === "string",
+        )
+        .slice(-256),
+    );
+  } catch {
+    return new Map();
+  }
+}
+const titles = savedTitles();
 const requests = new Map<string, Promise<string>>();
 let queue = Promise.resolve();
 function translation(
@@ -17,7 +34,15 @@ function translation(
     });
   const request = queue.then(async () => {
     if (!active()) throw new Error("inactive");
-    return (await api("events/translate", { id: item.id })) as string;
+    const text = (await api("events/translate", { id: item.id })) as string;
+    titles.set(item.title, text);
+    if (titles.size > 256) titles.delete(titles.keys().next().value!);
+    try {
+      sessionStorage.setItem(storage, JSON.stringify([...titles]));
+    } catch {
+      // Translation remains available in memory when storage is full.
+    }
+    return text;
   });
   queue = request.then(
     () => {},
@@ -38,12 +63,17 @@ export function Headline({
   onSelect?: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [ko, set] = useState("");
+  const [translated, set] = useState<{ title: string; text: string }>();
   const [error, fail] = useState(false);
   const [retry, again] = useState(0);
   const enabled = item.src === "Finnhub" && !item.edited;
+  const ko = enabled
+    ? translated?.title === item.title
+      ? translated.text
+      : titles.get(item.title)
+    : "";
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || ko) return;
     let active = true;
     const observer = new IntersectionObserver(
       (entries) => {
@@ -51,7 +81,7 @@ export function Headline({
         observer.disconnect();
         translation(item, () => active)
           .then((text) => {
-            if (active) set(text);
+            if (active) set({ title: item.title, text });
           })
           .catch(() => {
             if (active) fail(true);
@@ -64,7 +94,7 @@ export function Headline({
       active = false;
       observer.disconnect();
     };
-  }, [enabled, item.id, item.title, retry]);
+  }, [enabled, item.id, item.title, retry, ko]);
   return (
     <>
       <div ref={ref} className="headline">

@@ -3,6 +3,7 @@ package events
 import (
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -114,17 +115,19 @@ func registerFeed(router *httpapi.Router, db store.DB) {
 		if q.Get("refresh") != "1" && known == version {
 			return map[string]any{"unchanged": true, "version": version}
 		}
-		if prior := q.Get("version"); prior != "" && prior != version {
+		limit, _ := strconv.Atoi(q.Get("take"))
+		limit = max(24, min(limit, 480))
+		q.Del("take")
+		if prior := q.Get("version"); prior != "" && prior != version && q.Get("days") == "" {
 			return map[string]any{"restart": true, "version": version}
 		}
-		q.Set("version", version)
 		owners, matchers := newsScope(db, q.Get("sector"), q.Get("group"))
 		symbols := make([]string, 0, len(owners))
 		for s := range owners {
 			symbols = append(symbols, s)
 		}
 		if q.Get("days") != "" {
-			return ranks.ranked(r.Context(), db, q, owners, matchers, symbols, start, end)
+			return ranks.ranked(r.Context(), db, q, owners, matchers, symbols, start, end, version, limit)
 		}
 		// A server cursor bounds network traffic even when the selected star rating is rare.
 		ctx := r.Context()
@@ -146,7 +149,7 @@ func registerFeed(router *httpapi.Router, db store.DB) {
 				var a story
 				platform.Check(rows.Scan(&a.ID, &a.Symbol, &a.Title, &a.Link, &a.Stamp, &a.Edited))
 				// Finish all stories sharing the boundary timestamp before advancing.
-				if len(items) >= 24 && a.Stamp.Before(items[len(items)-1].Stamp) {
+				if len(items) >= limit && a.Stamp.Before(items[len(items)-1].Stamp) {
 					next = items[len(items)-1].Stamp.Format(time.RFC3339Nano)
 					rows.Close()
 					break scan

@@ -120,6 +120,7 @@ func (env *fixture) checkNewsReturns(t *testing.T) {
 func (env *fixture) checkNewsCache(t *testing.T) {
 	const path = "news?stars=all&days=1&order=abs"
 	type result struct {
+		Next               string
 		Version            string
 		Unchanged, Restart bool
 		Items              []json.RawMessage
@@ -130,6 +131,9 @@ func (env *fixture) checkNewsCache(t *testing.T) {
 			t.Fatal(err, page.Version)
 		}
 		return page
+	}
+	if len(get("&take=48").Items) != 48 {
+		t.Fatal("expected two batches")
 	}
 	initial := get("")
 	known := "&known=" + initial.Version
@@ -144,6 +148,9 @@ func (env *fixture) checkNewsCache(t *testing.T) {
 		t.Fatal("unchanged price invalidated cache")
 	}
 	env.db.Run("update bars set c=c+1,h=h+1 where symbol='GOOG' and day='2025-03-11'")
+	if page := get("&before=" + initial.Next + "&version=" + initial.Version); page.Version != initial.Version || len(page.Items) == 0 {
+		t.Fatal("lost in-flight ranking")
+	}
 	if get(known).Unchanged || !get("&before=1&version="+initial.Version).Restart {
 		t.Fatal("price change not detected")
 	}

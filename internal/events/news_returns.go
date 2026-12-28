@@ -140,7 +140,7 @@ type feedRanks struct {
 	sortKey string
 }
 
-func (cache *feedRanks) ranked(ctx context.Context, db store.DB, q url.Values, owners map[string]string, matchers map[string]matcher, symbols []string, start, end any) any {
+func (cache *feedRanks) ranked(ctx context.Context, db store.DB, q url.Values, owners map[string]string, matchers map[string]matcher, symbols []string, start, end any, version string, limit int) any {
 	n, err := strconv.Atoi(q.Get("days"))
 	platform.Check(err)
 	index := slices.Index(horizons[:], n)
@@ -156,10 +156,21 @@ func (cache *feedRanks) ranked(ctx context.Context, db store.DB, q url.Values, o
 	q.Del("unique")
 	force := q.Get("refresh") == "1" && after == ""
 	q.Del("refresh")
+	prior := q.Get("version")
+	q.Set("version", version)
 	key := q.Encode()
 	cache.mu.Lock()
 	defer cache.mu.Unlock()
 	platform.Check(ctx.Err())
+	// A collection run may advance the revision while a large ranking is being
+	// built. Continue its existing order, never reconstruct it from newer prices.
+	if prior != "" && prior != version {
+		q.Set("version", prior)
+		if after == "" || cache.key != q.Encode() {
+			return map[string]any{"restart": true, "version": version}
+		}
+		key = cache.key
+	}
 	if force || cache.key != key {
 		rows, err := db.QueryContext(ctx, feedQuery, symbols, "", start, end, strings.TrimSpace(q.Get("q")))
 		platform.Check(err)
@@ -225,14 +236,17 @@ func (cache *feedRanks) ranked(ctx context.Context, db store.DB, q url.Values, o
 		platform.Check(err)
 		pos := slices.IndexFunc(sorted, func(e movement) bool { return e.ID == id })
 		if pos < 0 {
+			if prior != "" {
+				return map[string]any{"restart": true, "version": version}
+			}
 			panic("stale news cursor")
 		}
 		sorted = sorted[pos+1:]
 	}
 	next := ""
-	if len(sorted) > 24 {
-		sorted = sorted[:24]
-		next = strconv.FormatInt(sorted[23].ID, 10)
+	if len(sorted) > limit {
+		sorted = sorted[:limit]
+		next = strconv.FormatInt(sorted[limit-1].ID, 10)
 	}
 	ids := make([]int64, 0, len(sorted))
 	for _, e := range sorted {
@@ -256,7 +270,11 @@ func (cache *feedRanks) ranked(ctx context.Context, db store.DB, q url.Values, o
 		}
 		a.Stamp, a.Symbol, a.Returns = e.Stamp, e.Symbol, e.Returns
 		a.Related = []string{e.Symbol}
-		a.Stars, a.Reason = matchers[e.Symbol].score(a.Title)
+		m, ok := matchers[e.Symbol]
+		if !ok {
+			return map[string]any{"restart": true, "version": version}
+		}
+		a.Stars, a.Reason = m.score(a.Title)
 		items = append(items, a)
 	}
 	return feedPage{items, next, q.Get("version")}

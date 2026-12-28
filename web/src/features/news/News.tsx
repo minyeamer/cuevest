@@ -1,7 +1,7 @@
 import { resume, useListSession, useTabState } from "../../shared/listSession";
 import { Select } from "../../shared/ui/Controls";
 import { useState, useEffect, useRef } from "react";
-import { api } from "../../shared/api";
+import { useNewsFeed } from "./useNewsFeed";
 import { sectorLabel } from "../../shared/labels";
 import type { Stock } from "../../shared/market";
 import { Headline } from "../../shared/news/Headline";
@@ -28,7 +28,7 @@ export function News({ rows, group, groupRevision, open, groups }: Props) {
   const [order, sort] = useTabState("/news", "order", "abs");
   const [stars, rate] = useTabState("/news", "stars", "3");
   const [revision, refresh] = useState(0);
-  const reload = useRef(false);
+
   const sectors = [...new Set(rows.map((s) => s.sector || "-"))].sort();
   const [query, search] = useTabState("/news", "query", "");
   const [term, apply] = useState(query.trim());
@@ -61,7 +61,6 @@ export function News({ rows, group, groupRevision, open, groups }: Props) {
         <h1>기업 뉴스</h1>
         <button
           onClick={() => {
-            reload.current = true;
             refresh((n) => n + 1);
           }}
         >
@@ -171,9 +170,10 @@ export function News({ rows, group, groupRevision, open, groups }: Props) {
         <p role="status">관심 그룹을 확인하고 있습니다.</p>
       ) : (
         <Feed
-          key={params + ":" + revision + ":" + groupRevision}
+          key={params + ":" + groupRevision}
+          cacheKey={params + ":" + groupRevision}
           restoring={pending && !revision && original.current === params}
-          reload={reload}
+          refresh={revision}
           days={days}
           params={params}
           rows={rows}
@@ -185,7 +185,8 @@ export function News({ rows, group, groupRevision, open, groups }: Props) {
 }
 function Feed({
   restoring,
-  reload,
+  refresh,
+  cacheKey,
   days,
   params,
   rows,
@@ -194,68 +195,29 @@ function Feed({
   restoring: boolean;
   params: string;
   days: number;
-  reload: React.RefObject<boolean>;
+  refresh: number;
+  cacheKey: string;
 }) {
-  const [items, set] = useState<Story[]>([]);
-  const [next, cursor] = useState("");
-  const [before, page] = useState("");
-  const [loading, wait] = useState(true);
-  const [error, fail] = useState(false);
-  const [retry, again] = useState(0);
-  useEffect(() => {
-    let live = true;
-    const controller = new AbortController();
-    wait(true);
-    fail(false);
-    const force = reload.current;
-    reload.current = false;
-    api(
-      "news?" +
-        (force ? "refresh=1&" : "") +
-        params +
-        "&before=" +
-        encodeURIComponent(before),
-      undefined,
-      controller.signal,
-    )
-      .then((data) => {
-        if (live) {
-          set((old) => [...old, ...data.items]);
-          cursor(data.next);
-        }
-      })
-      .catch(() => live && fail(true))
-      .finally(() => live && wait(false));
-    return () => {
-      live = false;
-      controller.abort();
-    };
-  }, [params, before, retry]);
+  const {
+    items,
+    cached,
+    end,
+    loading,
+    error,
+    anchor: preserve,
+    retry,
+    loadMore,
+  } = useNewsFeed(params, cacheKey, restoring, refresh);
   const anchor = items.findIndex((i) => String(i.id) === resume?.key);
-  // Fetch only through the saved viewport, with a bounded fallback for removed articles.
-  const replay = !!(
-    restoring &&
-    resume?.y &&
-    resume.key &&
-    (anchor < 0 || items.length - anchor < 15) &&
-    items.length <= resume.index + 24 &&
-    next
-  );
-  useEffect(() => {
-    if (replay && !loading && !error && next !== before) page(next);
-  }, [replay, loading, error, next, before]);
   const stocks = new Map(rows.map((s) => [s.symbol, s]));
   return (
     <>
       <VirtualFeed
-        items={replay ? [] : items}
+        items={items}
+        preserve={preserve}
         restoreIndex={restoring ? anchor : -1}
-        ready={restoring && !replay && !!items.length}
-        loadMore={
-          !loading && !error && next && next !== before
-            ? () => page(next)
-            : undefined
-        }
+        ready={restoring && !!items.length}
+        loadMore={loadMore}
         render={(i, ordinal) => {
           const stock = stocks.get(i.symbol);
           const time = publicationTime(i.stamp);
@@ -310,7 +272,7 @@ function Feed({
           );
         }}
       />
-      {loading ? (
+      {loading && !cached ? (
         <p role="status">
           {restoring
             ? "이전에 읽던 뉴스 위치를 불러오고 있습니다."
@@ -320,15 +282,17 @@ function Feed({
         </p>
       ) : error ? (
         <p role="alert">
-          뉴스를 불러오지 못했습니다.{" "}
-          <button onClick={() => again((n) => n + 1)}>다시 시도</button>
+          {cached
+            ? "갱신에 실패해 저장된 뉴스를 표시합니다."
+            : "뉴스를 불러오지 못했습니다."}{" "}
+          <button onClick={retry}>다시 시도</button>
         </p>
       ) : !items.length ? (
         <p>
           조건에 맞는 기사가 없습니다. 검색어·기간 또는 필터를 변경해 보세요.
         </p>
       ) : (
-        !next && (
+        end && (
           <p className="feedEnd">
             조건에 맞는 뉴스는 총 {items.length}건입니다.
           </p>
