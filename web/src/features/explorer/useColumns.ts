@@ -1,8 +1,6 @@
 import { useTabState } from "../../shared/listSession";
 import { useMemo, useState } from "react";
 import { compile } from "./formula";
-import type { Stock } from "../../shared/market";
-import type { History } from "./screening";
 
 import type { Column } from "./indicators";
 import {
@@ -109,19 +107,4 @@ export function useColumns() {
     },
     reset: () => save(defaults),
   };
-}
-export function useColumnValues(
-  columns: ReturnType<typeof useColumns>,
-  rows: Stock[],
-  data?: History[],
-) {
-  return useMemo(() => {
-    const lookup = new Map(data?.map((d) => [d.symbol, d]));
-    return new Map(
-      columns.compiled.map((c) => [
-        c.name,
-        new Map(rows.map((s) => [s.symbol, c.run(s, lookup.get(s.symbol))])),
-      ]),
-    );
-  }, [data, rows, columns.compiled]);
 }

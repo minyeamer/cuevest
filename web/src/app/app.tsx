@@ -40,7 +40,7 @@ function App() {
   } | null>(null);
   const [noteId, readNote] = useState<number>();
 
-  const [lists, setLists] = useState<Watch[]>([]),
+  const [lists, setLists] = useTabState<Watch[]>("/", "watchlists", []),
     [group, setGroup] = useTabState(
       news ? "/news" : "/",
       "group",

@@ -1,3 +1,4 @@
+import { useQuotes } from "./useQuotes";
 import { useTabState } from "../../shared/listSession";
 import { useScreening } from "./useScreening";
 import { useState, useEffect } from "react";
@@ -10,7 +11,7 @@ export function useExplorer(
   loading: "screen" | "quotes" | "off" = "screen",
 ) {
   const [focus, compare] = useTabState("/", "focus", ""),
-    [peers, updatePeers] = useState<string[]>([]);
+    [peers, updatePeers] = useTabState<string[]>("/", "peers", []);
   function focusOn(symbol: string) {
     screen.update([], false);
     compare(symbol);
@@ -22,8 +23,13 @@ export function useExplorer(
     view(false);
     window.scrollTo(0, 0);
   }
-  const [rows, set] = useState<Stock[]>([]),
-    [q, search] = useTabState("/", "q", ""),
+  const {
+    rows,
+    reload: reloadQuotes,
+    error,
+    fail,
+  } = useQuotes(loading !== "off");
+  const [q, search] = useTabState("/", "q", ""),
     [sector, filter] = useTabState("/", "sector", ""),
     [idx, choose] = useTabState("/", "idx", ""),
     [sort, order] = useTabState<"cap" | "change" | "symbol" | "v" | "c">(
@@ -35,23 +41,14 @@ export function useExplorer(
     [industry, sub] = useTabState("/", "industry", ""),
     [map, view] = useTabState("/", "map", false),
     [mode, chart] = useTabState("/", "mode", "스파크"),
-    [selected, open] = useState(""),
-    [error, fail] = useState(false);
+    [selected, open] = useState("");
   const screen = useScreening(loading === "screen" ? rows : emptyRows);
-  const reload = () =>
-    api("screen")
-      .then((data) => {
-        set(data);
-        fail(false);
-      })
-      .catch(() => fail(true));
-  useEffect(() => {
-    if (loading === "off") return;
-    reload();
-    const t = setInterval(reload, 60000);
-    return () => clearInterval(t);
-  }, [loading]);
-  const [loadedFocus, loaded] = useState("");
+  const [loadedFocus, loaded] = useTabState("/", "loadedFocus", "");
+  const [peerRevision, refreshPeers] = useState(0);
+  function reload() {
+    refreshPeers((n) => n + 1);
+    return reloadQuotes();
+  }
   useEffect(() => {
     if (!focus) return;
     let live = true;
@@ -66,7 +63,7 @@ export function useExplorer(
     return () => {
       live = false;
     };
-  }, [focus, rows]);
+  }, [focus, peerRevision]);
   const groups = new Map<string, Stock[]>();
   for (const s of rows) {
     const id = s.cik || s.symbol;

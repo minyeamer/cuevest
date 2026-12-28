@@ -75,7 +75,12 @@ export function Explorer({
         />
       </div>
       {error ? (
-        <p>서버 연결 실패</p>
+        <p role="alert">
+          {rows.length
+            ? "갱신에 실패해 이전 종목 정보를 표시합니다."
+            : "종목 정보를 불러오지 못했습니다."}{" "}
+          <button onClick={model.reload}>다시 시도</button>
+        </p>
       ) : rows.length && !rows.some((s) => s.c) ? (
         <p>
           아직 수집된 일봉이 없습니다. 데이터 연결 전에도 기업과 경쟁사를 탐색할

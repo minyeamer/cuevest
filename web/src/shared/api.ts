@@ -4,6 +4,7 @@ export async function api(path: string, data?: unknown, signal?: AbortSignal) {
     data
       ? {
           method: "POST",
+          signal,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
         }

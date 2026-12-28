@@ -1,4 +1,7 @@
 export type Stock = {
+  version: string;
+  price_version: string | null;
+  history_version: string;
   cap: number | null;
   cap_source: string | null;
   cap_date: string | null;
