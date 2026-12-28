@@ -190,3 +190,34 @@ export function valueAccount(
   };
 }
 export type Account = NonNullable<ReturnType<typeof valueAccount>>;
+
+// Retain derived values across remounts without pinning old histories.
+type Valuation = {
+  cash: Movement[];
+  rates: Rate[];
+  today: string;
+  stockValue: number | null;
+  result: Account | null;
+};
+const accounts = new WeakMap<Daily[], Map<boolean, Valuation>>();
+export function cachedAccount(
+  data: Input,
+  stockValue: number | null,
+  won: boolean,
+) {
+  const { history, cash, rates, today } = data;
+  const variants = accounts.get(history) ?? new Map<boolean, Valuation>();
+  const hit = variants.get(won);
+  if (
+    hit &&
+    hit.rates === rates &&
+    hit.cash === cash &&
+    hit.today === today &&
+    hit.stockValue === stockValue
+  )
+    return hit.result;
+  const result = valueAccount(data, stockValue, won);
+  variants.set(won, { cash, rates, today, stockValue, result });
+  accounts.set(history, variants);
+  return result;
+}

@@ -141,23 +141,10 @@ function Plot({
     </div>
   );
 }
-export function Performance({
-  history,
-  won,
-}: {
-  history: Daily[];
-  won: boolean;
-}) {
-  const format = won ? krw : usd;
-  const [range, setRange] = useState("1년"),
-    [date, setDate] = useState("");
+function calculate(history: Daily[], range: string) {
   const start = boundary(history.at(-1)?.day ?? "2000-01-01", range);
   const first = history.findIndex((d) => d.day >= start && d.value != null);
   const rows = first < 0 ? [] : history.slice(first);
-  const last = rows.length - 1;
-  const index = rows.findIndex((d) => d.day === date);
-  const at = index < 0 ? last : index;
-  const choose = (i: number) => setDate(rows[i]?.day ?? "");
   let growth = 1;
   const invalid = rows.some(
     (r, i) =>
@@ -198,6 +185,38 @@ export function Performance({
     color: "var(--accent)",
     points: rows.map((r) => r.value),
   };
+  return { start, rows, invalid, mine, lines, value };
+}
+let lastRange = "1년";
+const series = new WeakMap<
+  Daily[],
+  ReturnType<typeof calculate> & { range: string }
+>();
+function chartSeries(history: Daily[], range: string) {
+  const hit = series.get(history);
+  if (hit?.range === range) return hit;
+  const next = { range, ...calculate(history, range) };
+  series.set(history, next);
+  return next;
+}
+export function Performance({
+  history,
+  won,
+}: {
+  history: Daily[];
+  won: boolean;
+}) {
+  const format = won ? krw : usd;
+  const [range, setRange] = useState(lastRange),
+    [date, setDate] = useState("");
+  const { start, rows, invalid, mine, lines, value } = chartSeries(
+    history,
+    range,
+  );
+  const last = rows.length - 1;
+  const index = rows.findIndex((d) => d.day === date);
+  const at = index < 0 ? last : index;
+  const choose = (i: number) => setDate(rows[i]?.day ?? "");
   return (
     <section className="performance">
       <div className="row">
@@ -211,6 +230,7 @@ export function Performance({
               aria-pressed={range === r}
               className={range === r ? "active" : ""}
               onClick={() => {
+                lastRange = r;
                 setRange(r);
                 setDate("");
               }}

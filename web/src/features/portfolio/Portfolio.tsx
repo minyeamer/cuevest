@@ -1,48 +1,12 @@
+import type { Stat } from "./types";
 import { Select } from "../../shared/ui/Controls";
-import type { Daily, Rate, Movement } from "./types";
-import { valueAccount } from "./currency";
+import { usePortfolio } from "./usePortfolio";
+import { cachedAccount } from "./currency";
 import { Cash } from "./Cash";
 import { usd, percent, type Value } from "./portfolioFormat";
 import { Performance } from "./Performance";
-import { useEffect, useState, useMemo } from "react";
-import { api } from "../../shared/api";
+import { useState } from "react";
 
-type Position = {
-  symbol: string;
-  name: string;
-  qty: number;
-  cost: number;
-  average: number;
-  day: string | null;
-  close: number | null;
-  value: number | null;
-  pnl: number | null;
-  rate: number | null;
-  weight: number | null;
-};
-type Stat = {
-  scope: "period" | "symbol" | "total";
-  label: string;
-  profit: number;
-  rate: number;
-  trades: number;
-  wins: number;
-  losses: number;
-  win_rate: number;
-  avg_win: number | null;
-  avg_loss: number | null;
-  payoff: number | null;
-  profit_factor: number | null;
-};
-type Report = {
-  rates: Rate[];
-  history: Daily[];
-  cash: Movement[];
-  positions: Position[];
-  stats: Stat[];
-  symbols: { symbol: string }[];
-  today: string;
-};
 const ratio = (v: Value) => (v == null ? "—" : v.toFixed(2) + "배");
 const tone = (v: Value) => (!v ? "" : v > 0 ? "up" : "down");
 
@@ -137,44 +101,14 @@ export function Portfolio({
   const [preferWon, chooseWon] = useState(
     () => localStorage.getItem("cuevest.currency") === "KRW",
   );
-  const [data, set] = useState<Report>(),
-    [symbol, select] = useState(""),
-    [from, start] = useState(""),
-    [to, end] = useState(""),
-    [bucket, group] = useState("month"),
-    [rev, update] = useState(0),
-    [error, fail] = useState(false),
-    [pending, wait] = useState(true);
+  const { data, pending, error, refresh, filters, change } =
+    usePortfolio(active);
+  const { symbol, from, to, bucket } = filters;
   const invalid = !!(from && to && from > to);
-  useEffect(() => {
-    if (!active) return;
-    let live = true;
-    const fetchData = () =>
-      api(
-        "portfolio?" +
-          new URLSearchParams({
-            from: invalid ? "" : from,
-            to: invalid ? "" : to,
-            s: symbol,
-            bucket,
-          }),
-      )
-        .then((v) => {
-          if (live) {
-            set(v);
-            fail(false);
-          }
-        })
-        .catch(() => live && fail(true))
-        .finally(() => live && wait(false));
-    wait(true);
-    fetchData();
-    const timer = setInterval(fetchData, 60000);
-    return () => {
-      live = false;
-      clearInterval(timer);
-    };
-  }, [symbol, from, to, bucket, rev, active, invalid]);
+  const select = (symbol: string) => change({ symbol });
+  const start = (from: string) => change({ from });
+  const end = (to: string) => change({ to });
+  const group = (bucket: string) => change({ bucket });
   const holdings = data?.positions ?? [];
   const missing = holdings.filter((h) => h.value == null).length;
   const cost = holdings.reduce((sum, h) => sum + h.cost, 0);
@@ -183,10 +117,7 @@ export function Portfolio({
       ? null
       : holdings.reduce((sum, h) => sum + h.value!, 0);
   const stockValue = missing ? null : (total ?? 0);
-  const converted = useMemo(
-    () => (data ? valueAccount(data, stockValue, preferWon) : null),
-    [data, stockValue, preferWon],
-  );
+  const converted = data ? cachedAccount(data, stockValue, preferWon) : null;
   const won = preferWon ? converted : null;
   const unavailable =
     !converted && !!data?.cash.some((e) => Number(e.krw) !== 0);
@@ -232,7 +163,7 @@ export function Portfolio({
           })}
         </div>
         <span className="spacer" />
-        <button onClick={() => update(rev + 1)}>새로고침</button>
+        <button onClick={refresh}>새로고침</button>
         <button className="active" onClick={() => journal("")}>
           매매 기록 열기
         </button>
@@ -257,7 +188,7 @@ export function Portfolio({
             today={today}
             stockValue={stockValue}
             history={history}
-            reload={() => update((n) => n + 1)}
+            reload={refresh}
             journal={journal}
           />
           <section>
@@ -398,9 +329,9 @@ export function Portfolio({
             </div>
             {invalid ? (
               <p role="alert">시작일이 종료일보다 늦습니다.</p>
-            ) : pending ? (
+            ) : pending && error ? null : pending ? (
               <p>성과를 계산하고 있습니다.</p>
-            ) : error ? null : !result ? (
+            ) : !result ? (
               <p>
                 이 기간에 매도한 기록이 없습니다. 미실현 손익은 보유 종목에서
                 확인하세요.

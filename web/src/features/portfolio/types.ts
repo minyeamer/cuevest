@@ -37,3 +37,40 @@ export type Daily = {
   sp500: number | null;
   nasdaq100: number | null;
 };
+
+type Position = {
+  symbol: string;
+  name: string;
+  qty: number;
+  cost: number;
+  average: number;
+  day: string | null;
+  close: number | null;
+  value: number | null;
+  pnl: number | null;
+  rate: number | null;
+  weight: number | null;
+};
+export type Stat = {
+  scope: "period" | "symbol" | "total";
+  label: string;
+  profit: number;
+  rate: number;
+  trades: number;
+  wins: number;
+  losses: number;
+  win_rate: number;
+  avg_win: number | null;
+  avg_loss: number | null;
+  payoff: number | null;
+  profit_factor: number | null;
+};
+export type Report = {
+  rates: Rate[];
+  history: Daily[];
+  cash: Movement[];
+  positions: Position[];
+  stats: Stat[];
+  symbols: { symbol: string }[];
+  today: string;
+};
