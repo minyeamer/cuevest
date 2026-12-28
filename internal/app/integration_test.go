@@ -163,4 +163,5 @@ func TestIntegration(t *testing.T) {
 	}
 	env.checkNewsSearch(t, group)
 	env.checkNewsReturns(t)
+	env.checkNewsCache(t)
 }

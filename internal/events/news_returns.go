@@ -133,9 +133,9 @@ func attachChanges(ctx context.Context, db store.DB, items []*story) {
 // links in Postgres and hydrate only the visible page. A fresh query can always
 // reconstruct the order from the last event ID if the snapshot was evicted.
 type feedRanks struct {
-	mu      sync.Mutex
-	key     string
-	built   time.Time
+	mu  sync.Mutex
+	key string
+
 	entries []movement
 	sortKey string
 }
@@ -160,7 +160,7 @@ func (cache *feedRanks) ranked(ctx context.Context, db store.DB, q url.Values, o
 	cache.mu.Lock()
 	defer cache.mu.Unlock()
 	platform.Check(ctx.Err())
-	if force || cache.key != key || cache.built.IsZero() || (after == "" && time.Since(cache.built) > time.Minute) {
+	if force || cache.key != key {
 		rows, err := db.QueryContext(ctx, feedQuery, symbols, "", start, end, strings.TrimSpace(q.Get("q")))
 		platform.Check(err)
 		defer rows.Close()
@@ -193,7 +193,7 @@ func (cache *feedRanks) ranked(ctx context.Context, db store.DB, q url.Values, o
 		}
 		platform.Check(rows.Err())
 		loadChanges(ctx, db, entries)
-		cache.key, cache.entries, cache.built = key, entries, time.Now()
+		cache.key, cache.entries = key, entries
 		cache.sortKey = ""
 	}
 	sortKey := strconv.Itoa(n) + order
@@ -259,7 +259,7 @@ func (cache *feedRanks) ranked(ctx context.Context, db store.DB, q url.Values, o
 		a.Stars, a.Reason = matchers[e.Symbol].score(a.Title)
 		items = append(items, a)
 	}
-	return map[string]any{"items": items, "next": next}
+	return feedPage{items, next, q.Get("version")}
 }
 
 func compareChange(a, b *float64, order string) int {

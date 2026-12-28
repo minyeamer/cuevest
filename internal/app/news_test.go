@@ -116,3 +116,40 @@ func (env *fixture) checkNewsReturns(t *testing.T) {
 	}
 	env.request(t, "GET", "news?days=7&order=up", "", 400)
 }
+
+func (env *fixture) checkNewsCache(t *testing.T) {
+	const path = "news?stars=all&days=1&order=abs"
+	type result struct {
+		Version            string
+		Unchanged, Restart bool
+		Items              []json.RawMessage
+	}
+	get := func(extra string) result {
+		var page result
+		if err := json.Unmarshal([]byte(env.request(t, "GET", path+extra, "", 200)), &page); err != nil || page.Version == "" {
+			t.Fatal(err, page.Version)
+		}
+		return page
+	}
+	initial := get("")
+	known := "&known=" + initial.Version
+	if got := get(known); !got.Unchanged || len(got.Items) > 0 {
+		t.Fatal("expected cache hit")
+	}
+	if got := get(known + "&refresh=1"); got.Unchanged || len(got.Items) == 0 {
+		t.Fatal("forced refresh skipped")
+	}
+	env.db.Run("update bars set c=c where symbol='GOOG'")
+	if !get(known).Unchanged {
+		t.Fatal("unchanged price invalidated cache")
+	}
+	env.db.Run("update bars set c=c+1,h=h+1 where symbol='GOOG' and day='2025-03-11'")
+	if get(known).Unchanged || !get("&before=1&version="+initial.Version).Restart {
+		t.Fatal("price change not detected")
+	}
+	v := get("").Version
+	env.db.Run("insert into events(src,ref,symbol,kind,title,stamp,link) values('Finnhub','validator','GOOG','뉴스','test',now(),'')")
+	if get("&known=" + v).Unchanged {
+		t.Fatal("new article not detected")
+	}
+}

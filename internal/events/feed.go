@@ -95,11 +95,29 @@ select id,symbol,title,link,stamp,edited from filtered f
  or (not edited and title in (select title from headline_ko where strpos(lower(translation),lower($5))>0)))
  order by stamp desc,id desc`
 
+type feedPage struct {
+	Items   []*story `json:"items"`
+	Next    string   `json:"next"`
+	Version string   `json:"version"`
+}
+
 func registerFeed(router *httpapi.Router, db store.DB) {
 	var ranks feedRanks
 	router.JSON("GET /api/news", func(r *http.Request) any {
 		q := r.URL.Query()
 		start, end := feedDates(q.Get("from"), q.Get("to"))
+		// Check the cheap validator before matching issuers or computing returns.
+		version := db.Scalar(`select string_agg(token::text, '.' order by scope)
+            from news_revision where scope='feed' or $1`, strings.TrimSpace(q.Get("q")) != "")
+		known := q.Get("known")
+		q.Del("known")
+		if q.Get("refresh") != "1" && known == version {
+			return map[string]any{"unchanged": true, "version": version}
+		}
+		if prior := q.Get("version"); prior != "" && prior != version {
+			return map[string]any{"restart": true, "version": version}
+		}
+		q.Set("version", version)
 		owners, matchers := newsScope(db, q.Get("sector"), q.Get("group"))
 		symbols := make([]string, 0, len(owners))
 		for s := range owners {
@@ -161,6 +179,6 @@ func registerFeed(router *httpapi.Router, db store.DB) {
 		}
 		platform.Check(tx.Rollback())
 		attachChanges(ctx, db, items)
-		return map[string]any{"items": items, "next": next}
+		return feedPage{items, next, version}
 	})
 }
