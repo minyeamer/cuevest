@@ -7,6 +7,12 @@ Read [the architecture guide](docs/architecture.md) before changing package boun
 - Write agent instructions, code comments, and commit messages in English. Comment on intent or constraints when the code alone cannot explain them.
 - Use Korean for user communication, UI copy, and human-facing documentation unless requested otherwise. Preserve API identifiers and externally defined values.
 
+## Commit messages
+
+- Use `type(scope): summary` for every commit, including documentation and maintenance. The scope is required. Reuse an existing lowercase scope for the owning feature or package where possible.
+- Choose a lowercase type such as `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, or `chore`. Start the English summary with a lowercase imperative verb and omit the trailing period.
+- Example: `perf(portfolio): reuse cached valuations across page visits`. Check the subject against this format before committing.
+
 ## Ownership and dependencies
 
 - Keep application source out of the repository root. Reserve it for project metadata, build and runtime configuration, and repository guidance.
