@@ -11,4 +11,5 @@ func Register(router *httpapi.Router, db store.DB) {
 	registerTranslation(router, db)
 	registerAnalysis(router, db)
 	registerAgenda(router, db)
+	registerDetailVersions(router, db)
 }
