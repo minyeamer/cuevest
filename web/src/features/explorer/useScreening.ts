@@ -1,18 +1,25 @@
+import type { Comparisons } from "./correlation";
 import { useTabState } from "../../shared/listSession";
 import { useIndicators } from "./useIndicators";
 import { useColumns } from "./useColumns";
 import type { Stock } from "../../shared/market";
 import { satisfies, valid, type Rule } from "./screening";
 
-export function useScreening(rows: Stock[]) {
+export function useScreening(rows: Stock[], comparisons: Comparisons) {
   const [expanded, toggle] = useTabState("/", "expanded", false),
     [rules, set] = useTabState<Rule[]>("/", "rules", []),
     [any, mode] = useTabState("/", "any", false),
     [rank, sort] = useTabState<number | string | null>("/", "rank", null),
     [ascending, direction] = useTabState("/", "ascending", false);
-  const columns = useColumns(rows);
+  const columns = useColumns(rows, comparisons.lists);
   const active = columns.extra.length > 0 || expanded || rules.length > 0;
-  const indicators = useIndicators(rows, active, rules, columns.compiled);
+  const indicators = useIndicators(
+    rows,
+    active,
+    rules,
+    columns.compiled,
+    comparisons,
+  );
   const { values, columnValues, formulas } = indicators;
   function update(next: Rule[], or = any) {
     set(next);

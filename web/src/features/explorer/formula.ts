@@ -99,6 +99,8 @@ export function compile(source: string): Formula {
       const b = parseBenchmark(match[0])!;
       if (b.days < 2 || b.days > 252 || !b.group.trim())
         error("비교 대상과 기간(2~252거래일)을 확인하세요.");
+      if (b.field === "watchlist" && !/^[1-9]\d*$/.test(b.group))
+        error("비교할 관심 그룹을 선택하세요.");
       benchmarks.push(b);
       pos += match[0].length;
       const key = benchmarkKey(b);

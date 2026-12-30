@@ -56,3 +56,39 @@ test("missing sessions and flat series cannot qualify as low correlation", () =>
   assert.ok(matches(rule, evaluate(expr, "C", history([1, 1, -1, -1]))));
   assert.ok(!matches(rule, null));
 });
+
+test("stock, watchlist and funded portfolio returns share the date window", () => {
+  const items = { A: a, A2: a, B: b, C: a };
+  const group = { id: 7, name: "test", symbols: ["A", "B"] };
+  const portfolio = new Map([
+    ["01/02", 0.01],
+    ["02/03", -0.01],
+    ["03/04", 0.01],
+    ["04/05", -0.01],
+  ]);
+  function run(source, symbol = "A") {
+    const fn = compile(source);
+    const values = correlations(
+      rows,
+      (s) => items[s],
+      fn.benchmarks,
+      [group],
+      portfolio,
+    );
+    return fn(
+      rows.find((s) => s.symbol === symbol),
+      { ...items[symbol], correlations: values.get(symbol) },
+    );
+  }
+  assert.equal(run('CORR_STOCK("b",4)'), -1);
+  assert.equal(run('CORR_STOCK("A",4)'), 1);
+  assert.equal(run('CORR_WATCHLIST("7",4)'), -1);
+  group.symbols = ["A2"];
+  assert.equal(run('CORR_WATCHLIST("7",4)'), null);
+  assert.equal(run('CORR_WATCHLIST("7",4)', "C"), 1);
+  assert.equal(run('CORR_WATCHLIST("8",4)'), null);
+  assert.equal(run("CORR_PORTFOLIO(4)"), 1);
+  portfolio.delete("02/03");
+  assert.equal(run("CORR_PORTFOLIO(4)"), null);
+  assert.equal(run("CORR_PORTFOLIO(2)"), 1);
+});

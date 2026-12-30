@@ -1,5 +1,6 @@
 import {
   correlationChoices,
+  isCorrelation,
   CorrelationFields,
   CorrelationHelp,
   defaultSource,
@@ -56,9 +57,9 @@ const presets = [
   },
   { name: "과매도", rules: [rule("rsi", "30", "lte")] },
 ];
-function title(r: Rule) {
+function title(r: Rule, m: Model) {
   const b = standalone(r.formula?.source ?? "");
-  if (r.key === "formula" && b) return correlationTitle(b);
+  if (r.key === "formula" && b) return correlationTitle(b, m.columns.lists);
   if (r.key === "formula")
     return r.formula?.name || r.formula?.source || "커스텀 수식";
   return (
@@ -73,7 +74,7 @@ export function Measurements({ m, symbol }: { m: Model; symbol: string }) {
         const v = m.values.get(symbol)?.[i];
         return (
           <small key={i} className="measurement" data-match={v != null}>
-            {title(r)} ·{" "}
+            {title(r, m)} ·{" "}
             {v == null
               ? "—"
               : cross(r.key)
@@ -108,9 +109,9 @@ export function Screener({ m }: { m: Model }) {
     )),
   ];
   function fromChoice(key: string) {
-    if (key === "sector" || key === "industry")
+    if (isCorrelation(key))
       return formulaRule({
-        source: defaultSource(key, m.columns.rows),
+        source: defaultSource(key, m.columns.rows, m.columns.lists),
         name: "",
       });
     return key === "formula"
@@ -237,6 +238,7 @@ export function Screener({ m }: { m: Model }) {
               <CorrelationFields
                 benchmark={benchmark}
                 rows={m.columns.rows}
+                lists={m.columns.lists}
                 write={write}
               />
             )}
@@ -290,7 +292,7 @@ export function Screener({ m }: { m: Model }) {
               정렬 {m.rank === i ? (m.ascending ? "↑" : "↓") : "↕"}
             </button>
             <CloseButton
-              aria-label={title(r) + " 조건 삭제"}
+              aria-label={title(r, m) + " 조건 삭제"}
               onClick={() => update(rules.filter((_, j) => i !== j))}
             />
             {benchmark && (

@@ -1,4 +1,4 @@
-import { correlations } from "./correlation";
+import { correlations, type Comparisons } from "./correlation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../shared/api";
 import type { Stock } from "../../shared/market";
@@ -32,6 +32,13 @@ export function useIndicators(
   active: boolean,
   rules: Rule[],
   columns: Columns,
+  {
+    lists,
+    portfolio,
+    requestPortfolio,
+    portfolioError,
+    retryPortfolio,
+  }: Comparisons,
 ) {
   const formulas = useMemo(() => rules.map(prepare), [rules]);
   const benchmarks = useMemo(
@@ -41,6 +48,11 @@ export function useIndicators(
     ],
     [formulas, columns],
   );
+  const personal = benchmarks.some((b) => b.field === "portfolio");
+  const grouped = benchmarks.some((b) => b.field === "watchlist");
+  useEffect(() => {
+    requestPortfolio(personal && rows.length > 0);
+  }, [personal, rows.length, requestPortfolio]);
   const signature = useMemo(
     () => JSON.stringify([rules, columns.map((c) => c.source)]),
     [rules, columns],
@@ -63,14 +75,16 @@ export function useIndicators(
   const results =
     snapshot.signature === signature ? snapshot.results : undefined;
   useEffect(() => {
-    if (!active || !rows.length) return;
+    if (!active || !rows.length || (personal && !portfolio)) return;
     const controller = new AbortController();
     const { signal } = controller;
     const history = memory.current;
     async function update() {
       fail(false);
       const dependencies = benchmarks.length
-        ? JSON.stringify(
+        ? JSON.stringify([
+            grouped ? lists : null,
+            personal ? [...portfolio!] : null,
             rows.map((s) => [
               s.symbol,
               s.cik,
@@ -78,7 +92,7 @@ export function useIndicators(
               s.industry,
               s.price_version,
             ]),
-          )
+          ])
         : undefined;
       const rebuild = dependencies !== snapshot.dependencies;
       const changed = rebuild
@@ -120,6 +134,8 @@ export function useIndicators(
         rows,
         (symbol) => history.get(symbol)?.value ?? undefined,
         benchmarks,
+        lists,
+        portfolio,
       );
       const next: Snapshot = {
         dependencies,
@@ -150,7 +166,7 @@ export function useIndicators(
         ),
       };
       show(next);
-      writeTab("indicators", next);
+      if (!personal) writeTab("indicators", next);
     }
     update().catch(() => {
       if (!signal.aborted) fail(true);
@@ -167,6 +183,10 @@ export function useIndicators(
     nonce,
     benchmarks,
     snapshot.dependencies,
+    lists,
+    portfolio,
+    personal,
+    grouped,
   ]);
   const values = useMemo(
     () =>
@@ -192,9 +212,21 @@ export function useIndicators(
     formulas,
     values,
     columnValues,
-    error,
+    portfolioUnavailable:
+      personal &&
+      !!portfolio &&
+      !portfolioError &&
+      !error &&
+      !!results &&
+      benchmarks.some(
+        (b) => b.field === "portfolio" && portfolio.size < b.days,
+      ),
+    error: error || (personal && portfolioError),
     loading: active && !results,
-    retry: () => retry((n) => n + 1),
+    retry: () => {
+      if (personal) retryPortfolio();
+      retry((n) => n + 1);
+    },
     count: rows.filter((s) => results?.[s.symbol]?.financial).length,
   };
 }

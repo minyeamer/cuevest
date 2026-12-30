@@ -1,3 +1,4 @@
+import type { Comparisons } from "./correlation";
 import { useQuotes } from "./useQuotes";
 import { useTabState } from "../../shared/listSession";
 import { useScreening } from "./useScreening";
@@ -8,6 +9,7 @@ import { sectorLabel } from "../../shared/labels";
 const emptyRows: Stock[] = [];
 export function useExplorer(
   watch: { symbols: string[] } | undefined,
+  comparisons: Comparisons,
   loading: "screen" | "quotes" | "off" = "screen",
 ) {
   const [focus, compare] = useTabState("/", "focus", ""),
@@ -42,7 +44,10 @@ export function useExplorer(
     [map, view] = useTabState("/", "map", false),
     [mode, chart] = useTabState("/", "mode", "스파크"),
     [selected, open] = useState("");
-  const screen = useScreening(loading === "screen" ? rows : emptyRows);
+  const screen = useScreening(
+    loading === "screen" ? rows : emptyRows,
+    comparisons,
+  );
   const [loadedFocus, loaded] = useTabState("/", "loadedFocus", "");
   const [peerRevision, refreshPeers] = useState(0);
   function reload() {

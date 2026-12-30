@@ -1,3 +1,4 @@
+import { usePortfolioBenchmark } from "../features/portfolio/usePortfolio";
 import { useTabState } from "../shared/listSession";
 import { Navigation, path, query } from "./Navigation";
 import { CloseButton } from "../shared/ui/Controls";
@@ -50,8 +51,11 @@ function App() {
   const watch = lists.find((g) => g.id === group);
 
   const needsQuotes = path !== "/settings" && path !== "/economy";
+  const [needsPortfolio, requestPortfolio] = useState(false);
+  const benchmark = usePortfolioBenchmark(home && needsPortfolio && !journal);
   const explorer = useExplorer(
     watch,
+    { lists, requestPortfolio, ...benchmark },
     home ? "screen" : needsQuotes ? "quotes" : "off",
   );
   const {

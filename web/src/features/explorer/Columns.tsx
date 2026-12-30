@@ -1,5 +1,6 @@
 import {
   correlationChoices,
+  isCorrelation,
   CorrelationFields,
   CorrelationHelp,
   defaultSource,
@@ -18,6 +19,8 @@ const examples = [
   "EMA(12) - EMA(26)",
   "(CLOSE / MA(20) - 1) * 100",
   "PER / ROE",
+  'CORR_STOCK("NVDA", 60)',
+  "CORR_PORTFOLIO(60)",
   'CORR_INDUSTRY("Semiconductors", 60)',
   'CORR_SECTOR("Health Care", 120)',
 ];
@@ -43,7 +46,9 @@ export function Guide({ choose }: { choose: (s: string) => void }) {
       </div>
       <div>
         CORR_SECTOR와 CORR_INDUSTRY에는 비교 그룹의 영문명과 기간(2~252거래일)을
-        입력하세요. <CorrelationHelp />
+        입력하세요. CORR_STOCK은 티커, CORR_WATCHLIST는 그룹 ID를 사용합니다.
+        관심 그룹 선택 시 수식이 자동으로 만들어집니다. CORR_PORTFOLIO는 기간만
+        입력합니다. <CorrelationHelp />
       </div>
       <b>예시를 누르면 입력 중인 수식을 바꿉니다.</b>
       <div className="row">
@@ -96,7 +101,8 @@ export function Columns({
   }
   const benchmark = standalone(source);
   const title =
-    name.trim() || (benchmark ? correlationTitle(benchmark) : source.trim());
+    name.trim() ||
+    (benchmark ? correlationTitle(benchmark, m.lists) : source.trim());
   let error = "";
   if (source.trim()) {
     try {
@@ -189,7 +195,9 @@ export function Columns({
                 onClick={() => {
                   edit(c.name);
                   const b = standalone(c.source);
-                  rename(b && correlationTitle(b) === c.name ? "" : c.name);
+                  rename(
+                    b && correlationTitle(b, m.lists) === c.name ? "" : c.name,
+                  );
                   write(c.source);
                   style({ format: c.format, digits: c.digits });
                 }}
@@ -218,8 +226,8 @@ export function Columns({
           value=""
           onChange={(e) => {
             const field = e.target.value;
-            if (field === "sector" || field === "industry") {
-              write(defaultSource(field, m.rows));
+            if (isCorrelation(field)) {
+              write(defaultSource(field, m.rows, m.lists));
               rename("");
               return;
             }
@@ -246,6 +254,7 @@ export function Columns({
           <CorrelationFields
             benchmark={benchmark}
             rows={m.rows}
+            lists={m.lists}
             write={write}
           />
         )}

@@ -1,3 +1,4 @@
+import type { Group } from "./correlation";
 import type { Stock } from "../../shared/market";
 import { useTabState } from "../../shared/listSession";
 import { useMemo, useState } from "react";
@@ -22,7 +23,7 @@ function read(): Preferences {
     return defaults;
   }
 }
-export function useColumns(rows: Stock[]) {
+export function useColumns(rows: Stock[], lists: Group[]) {
   const [prefs, set] = useState(read),
     [open, toggle] = useTabState("/", "open", false),
     [error, warn] = useState("");
@@ -78,6 +79,7 @@ export function useColumns(rows: Stock[]) {
   }
   return {
     rows,
+    lists,
     prefs,
     restore: save,
     visible,

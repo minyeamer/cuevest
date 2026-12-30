@@ -1,3 +1,4 @@
+import { valueRules } from "./valuePreset";
 import { useState } from "react";
 import { CloseButton } from "../../shared/ui/Controls";
 import { valid, type Rule } from "./screening";
@@ -110,6 +111,39 @@ export function Presets({
         </small>
         <span className="spacer" />
         <CloseButton onClick={close} />
+      </div>
+      <div className="row">
+        <button
+          aria-label="가치투자 기본 프리셋 불러오기"
+          onClick={() => {
+            apply({
+              name: "가치투자",
+              rules: valueRules(),
+              any: false,
+              view: {
+                ...snapshot(m, 0),
+                idx: "",
+                sector: "",
+                industry: "",
+                q: "",
+                focus: "",
+                rank: null,
+                sort: "cap",
+                asc: false,
+              },
+            });
+            m.view(false);
+            screen.toggle(true);
+            close();
+          }}
+        >
+          가치투자
+        </button>
+        <small>
+          전체 종목 · 반도체 60일 상관 −0.1~+0.1 · 직전 252거래일 고점 대비 10%
+          이상 하락 · 최근 5거래일 내 5일선이 20일선을 상향 돌파하고 현재도 위에
+          위치
+        </small>
       </div>
       <div className="row">
         <input

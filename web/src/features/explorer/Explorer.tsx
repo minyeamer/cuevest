@@ -288,6 +288,12 @@ export function Explorer({
           !screen.error && (
             <small className="columnLoad">지표 열을 계산하고 있습니다.</small>
           )}
+        {screen.portfolioUnavailable && (
+          <p role="status">
+            포트폴리오 수익률 이력이 부족합니다. 비교 기간을 줄이거나
+            매매·입출금 기록과 잔고를 확인하세요.
+          </p>
+        )}
         {screen.active && screen.error && (
           <p role="alert">
             상세 지표 갱신 실패{" "}

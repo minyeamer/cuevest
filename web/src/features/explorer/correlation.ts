@@ -1,23 +1,35 @@
 import type { Stock } from "../../shared/market";
 import type { History } from "./screening";
 
+export type Group = { id: number; name: string; symbols: string[] };
+export type Comparisons = {
+  lists: Group[];
+  portfolio?: Map<string, number>;
+  requestPortfolio: (active: boolean) => void;
+  portfolioError: boolean;
+  retryPortfolio: () => void;
+};
 export type Benchmark = {
-  field: "sector" | "industry";
+  field: "sector" | "industry" | "stock" | "watchlist" | "portfolio";
   group: string;
   days: number;
 };
 export const correlationPattern =
-  /^CORR_(SECTOR|INDUSTRY)\s*\(\s*"([^"\n]+)"\s*,\s*(\d*)\s*\)/i;
+  /^CORR_(?:(SECTOR|INDUSTRY|STOCK|WATCHLIST)\s*\(\s*"([^"\n]+)"\s*,\s*(\d*)\s*\)|PORTFOLIO\s*\(\s*(\d*)\s*\))/i;
 export function parseBenchmark(source: string): Benchmark | undefined {
   const match = correlationPattern.exec(source);
   if (!match) return;
+  if (!match[1])
+    return { field: "portfolio", group: "USD", days: Number(match[4]) };
+  const field = match[1].toLowerCase() as Benchmark["field"];
   return {
-    field: match[1].toLowerCase() === "sector" ? "sector" : "industry",
-    group: match[2],
+    field,
+    group: field === "stock" ? match[2].trim().toUpperCase() : match[2],
     days: Number(match[3]),
   };
 }
 export function expression({ field, group, days }: Benchmark) {
+  if (field === "portfolio") return `CORR_PORTFOLIO(${days || ""})`;
   return `CORR_${field.toUpperCase()}("${group}", ${days || ""})`;
 }
 type Returns = (number | undefined)[];
@@ -47,6 +59,8 @@ export function correlations(
   rows: Stock[],
   get: (symbol: string) => History | undefined,
   benchmarks: Benchmark[],
+  lists: Group[] = [],
+  portfolio?: Map<string, number>,
 ) {
   const result = new Map<string, Record<string, number | null>>();
   if (!benchmarks.length) return result;
@@ -79,7 +93,28 @@ export function correlations(
     result.set(s.symbol, {});
   }
   for (const [key, b] of new Map(benchmarks.map((b) => [expression(b), b]))) {
-    const members = rows.filter((s) => s[b.field] === b.group);
+    const { field, group } = b;
+    if (field === "stock" || field === "portfolio") {
+      const target =
+        field === "stock"
+          ? returns.get(group)
+          : calendar
+              .slice(0, b.days)
+              .map((day, i) => portfolio?.get(calendar[i + 1] + "/" + day));
+      for (const [symbol, stock] of returns) {
+        result.get(symbol)![key] = target
+          ? pearson(stock, target, b.days)
+          : null;
+      }
+      continue;
+    }
+    const selected =
+      field === "watchlist"
+        ? new Set(lists.find((list) => String(list.id) === group)?.symbols)
+        : undefined;
+    const members = rows.filter((s) =>
+      field === "watchlist" ? selected?.has(s.symbol) : s[field] === group,
+    );
     // Average share classes within each issuer before equal weighting issuers.
     const baskets = calendar.slice(1, b.days + 1).map((_, i) => {
       const companies = new Map<string, { sum: number; count: number }>();

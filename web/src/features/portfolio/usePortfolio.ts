@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { cachedAccount } from "./currency";
+import { useMemo, useState, useEffect } from "react";
 import { api } from "../../shared/api";
 import {
   mergeReport,
@@ -70,4 +71,34 @@ export function usePortfolio(active: boolean) {
       setFilters((f) => ({ ...f, ...patch })),
     refresh: () => bump((n) => n + 1),
   };
+}
+
+export function usePortfolioBenchmark(active: boolean) {
+  const { data, error, refresh } = usePortfolio(active);
+  const portfolio = useMemo(() => {
+    if (!data) return;
+    const converted = cachedAccount(data, null, false);
+    const history =
+      converted?.history ??
+      (data.cash.some((e) => Number(e.krw) !== 0) ? [] : data.history);
+    const returns = new Map<string, number>();
+    for (let i = 1; i < history.length; i++) {
+      const d = history[i],
+        prev = history[i - 1];
+      if (
+        d.negative ||
+        prev.negative ||
+        d.cash < 0 ||
+        prev.cash < 0 ||
+        prev.value == null ||
+        prev.value <= 0 ||
+        d.value == null ||
+        d.factor == null
+      )
+        continue;
+      returns.set(prev.day + "/" + d.day, d.factor - 1);
+    }
+    return returns;
+  }, [data]);
+  return { portfolio, portfolioError: error, retryPortfolio: refresh };
 }
