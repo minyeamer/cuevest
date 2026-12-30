@@ -1,3 +1,4 @@
+import { correlations } from "./correlation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../shared/api";
 import type { Stock } from "../../shared/market";
@@ -19,7 +20,11 @@ type Result = {
   columns: (number | null)[];
   financial: boolean;
 };
-type Snapshot = { signature: string; results: Record<string, Result> };
+type Snapshot = {
+  dependencies?: string;
+  signature: string;
+  results: Record<string, Result>;
+};
 type Columns = ReturnType<typeof useColumns>["compiled"];
 
 export function useIndicators(
@@ -28,11 +33,18 @@ export function useIndicators(
   rules: Rule[],
   columns: Columns,
 ) {
+  const formulas = useMemo(() => rules.map(prepare), [rules]);
+  const benchmarks = useMemo(
+    () => [
+      ...formulas.flatMap((f) => f.run?.benchmarks ?? []),
+      ...columns.flatMap((c) => c.run.benchmarks),
+    ],
+    [formulas, columns],
+  );
   const signature = useMemo(
     () => JSON.stringify([rules, columns.map((c) => c.source)]),
     [rules, columns],
   );
-  const formulas = useMemo(() => rules.map(prepare), [rules]);
   const [snapshot, show] = useState<Snapshot>(() =>
     readTab<Snapshot>(
       "indicators",
@@ -57,18 +69,31 @@ export function useIndicators(
     const history = memory.current;
     async function update() {
       fail(false);
-      const changed = rows.filter(
-        (s) => results?.[s.symbol]?.version !== s.version,
-      );
+      const dependencies = benchmarks.length
+        ? JSON.stringify(
+            rows.map((s) => [
+              s.symbol,
+              s.cik,
+              s.sector,
+              s.industry,
+              s.price_version,
+            ]),
+          )
+        : undefined;
+      const rebuild = dependencies !== snapshot.dependencies;
+      const changed = rebuild
+        ? rows
+        : rows.filter((s) => results?.[s.symbol]?.version !== s.version);
       if (!changed.length) return;
-      const cold = changed.filter((s) => !history.has(s.symbol));
+      const required = benchmarks.length ? rows : changed;
+      const cold = required.filter((s) => !history.has(s.symbol));
       const saved = await readSeries(
         "histories",
         cold.map((s) => s.symbol),
       );
       if (signal.aborted) return;
       for (const [key, item] of saved) history.set(key, item);
-      const needed = missing(changed, history, "history_version");
+      const needed = missing(required, history, "history_version");
       for (let i = 0; i < needed.length; i += 500) {
         const batch = needed.slice(i, i + 500);
         const params = new URLSearchParams();
@@ -91,13 +116,23 @@ export function useIndicators(
         }
         void writeSeries("histories", entries);
       }
+      const values = correlations(
+        rows,
+        (symbol) => history.get(symbol)?.value ?? undefined,
+        benchmarks,
+      );
       const next: Snapshot = {
+        dependencies,
         signature,
         results: Object.fromEntries(
           rows.map((s) => {
             const old = results?.[s.symbol];
-            if (old?.version === s.version) return [s.symbol, old];
-            const h = history.get(s.symbol)?.value ?? undefined;
+            if (!rebuild && old?.version === s.version) return [s.symbol, old];
+            const stored = history.get(s.symbol)?.value ?? undefined;
+            const h =
+              stored && benchmarks.length
+                ? { ...stored, correlations: values.get(s.symbol) }
+                : stored;
             return [
               s.symbol,
               {
@@ -121,7 +156,18 @@ export function useIndicators(
       if (!signal.aborted) fail(true);
     });
     return () => controller.abort();
-  }, [active, rows, rules, columns, signature, results, formulas, nonce]);
+  }, [
+    active,
+    rows,
+    rules,
+    columns,
+    signature,
+    results,
+    formulas,
+    nonce,
+    benchmarks,
+    snapshot.dependencies,
+  ]);
   const values = useMemo(
     () =>
       new Map(rows.map((s) => [s.symbol, results?.[s.symbol]?.rules ?? []])),

@@ -10,7 +10,7 @@ export function useScreening(rows: Stock[]) {
     [any, mode] = useTabState("/", "any", false),
     [rank, sort] = useTabState<number | string | null>("/", "rank", null),
     [ascending, direction] = useTabState("/", "ascending", false);
-  const columns = useColumns();
+  const columns = useColumns(rows);
   const active = columns.extra.length > 0 || expanded || rules.length > 0;
   const indicators = useIndicators(rows, active, rules, columns.compiled);
   const { values, columnValues, formulas } = indicators;

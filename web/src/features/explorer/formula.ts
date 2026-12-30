@@ -1,3 +1,9 @@
+import {
+  correlationPattern,
+  parseBenchmark,
+  expression as benchmarkKey,
+  type Benchmark,
+} from "./correlation.ts";
 import type { Stock } from "../../shared/market";
 import {
   labels,
@@ -51,11 +57,14 @@ export const catalog = Object.entries(labels).map(([key, label]) => {
 });
 const functions = new Map(catalog.map((x) => [x.name, x]));
 type Calc = (s: Stock, d: History | undefined) => number;
-export type Formula = (s: Stock, d?: History) => number | null;
+export type Formula = ((s: Stock, d?: History) => number | null) & {
+  benchmarks: Benchmark[];
+};
 
 // Parse once per column. Only arithmetic and catalog lookups can run.
 export function compile(source: string): Formula {
   if (source.length > 240) throw Error("수식은 240자까지 입력할 수 있습니다.");
+  const benchmarks: Benchmark[] = [];
   let pos = 0;
   function skip() {
     while (/\s/.test(source.charAt(pos))) pos++;
@@ -84,6 +93,16 @@ export function compile(source: string): Formula {
     if (literal) {
       pos += literal.length;
       return () => Number(literal);
+    }
+    const match = correlationPattern.exec(source.slice(pos));
+    if (match) {
+      const b = parseBenchmark(match[0])!;
+      if (b.days < 2 || b.days > 252 || !b.group.trim())
+        error("비교 대상과 기간(2~252거래일)을 확인하세요.");
+      benchmarks.push(b);
+      pos += match[0].length;
+      const key = benchmarkKey(b);
+      return (_, d) => d?.correlations?.[key] ?? NaN;
     }
     const id = /^[a-zA-Z_][a-zA-Z_0-9]*/.exec(source.slice(pos))?.[0];
     if (!id) return error("숫자나 지표를 입력하세요.");
@@ -139,8 +158,11 @@ export function compile(source: string): Formula {
   const run = expression();
   skip();
   if (pos !== source.length) error("연산자나 괄호를 확인하세요.");
-  return (s, d) => {
-    const v = run(s, d);
-    return Number.isFinite(v) ? v : null;
-  };
+  return Object.assign(
+    (s: Stock, d?: History) => {
+      const v = run(s, d);
+      return Number.isFinite(v) ? v : null;
+    },
+    { benchmarks },
+  );
 }

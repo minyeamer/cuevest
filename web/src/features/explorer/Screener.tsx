@@ -1,3 +1,11 @@
+import {
+  correlationChoices,
+  CorrelationFields,
+  CorrelationHelp,
+  defaultSource,
+  standalone,
+  correlationTitle,
+} from "./CorrelationFields";
 import { displayValue, formatOf, formulaRule } from "./indicators";
 import { Guide } from "./Columns";
 
@@ -49,6 +57,8 @@ const presets = [
   { name: "과매도", rules: [rule("rsi", "30", "lte")] },
 ];
 function title(r: Rule) {
+  const b = standalone(r.formula?.source ?? "");
+  if (r.key === "formula" && b) return correlationTitle(b);
   if (r.key === "formula")
     return r.formula?.name || r.formula?.source || "커스텀 수식";
   return (
@@ -83,6 +93,11 @@ export function Screener({ m }: { m: Model }) {
   const { rules, update, any } = m;
 
   const choices = [
+    ...Object.entries(correlationChoices).map(([field, title]) => (
+      <option key={field} value={field}>
+        {title}
+      </option>
+    )),
     <option key="formula" value="formula">
       커스텀 수식
     </option>,
@@ -93,6 +108,11 @@ export function Screener({ m }: { m: Model }) {
     )),
   ];
   function fromChoice(key: string) {
+    if (key === "sector" || key === "industry")
+      return formulaRule({
+        source: defaultSource(key, m.columns.rows),
+        name: "",
+      });
     return key === "formula"
       ? formulaRule()
       : key.startsWith("col:")
@@ -161,6 +181,7 @@ export function Screener({ m }: { m: Model }) {
           </label>
         );
         const formula = r.key === "formula" ? r.formula : undefined;
+        const benchmark = standalone(formula?.source ?? "");
         const write = (source: string) =>
           patch({ formula: { name: "", source } });
         const unit = formula
@@ -202,7 +223,7 @@ export function Screener({ m }: { m: Model }) {
           <div key={i} className="row criterion">
             <Select
               aria-label={"지표 " + (i + 1)}
-              value={r.key}
+              value={benchmark?.field ?? r.key}
               onChange={(e) => patch(fromChoice(e.target.value))}
             >
               {choices}
@@ -212,7 +233,14 @@ export function Screener({ m }: { m: Model }) {
                 </option>
               ))}
             </Select>
-            {formula && (
+            {benchmark && (
+              <CorrelationFields
+                benchmark={benchmark}
+                rows={m.columns.rows}
+                write={write}
+              />
+            )}
+            {formula && !benchmark && (
               <input
                 className="expression"
                 value={formula.source}
@@ -265,7 +293,17 @@ export function Screener({ m }: { m: Model }) {
               aria-label={title(r) + " 조건 삭제"}
               onClick={() => update(rules.filter((_, j) => i !== j))}
             />
-            {formula && (
+            {benchmark && (
+              <>
+                <button
+                  onClick={() => patch({ op: "between", a: "-0.1", b: "0.1" })}
+                >
+                  저상관 ±0.1
+                </button>
+                <CorrelationHelp />
+              </>
+            )}
+            {formula && !benchmark && (
               <div className="rangeHelp">
                 <small>
                   {formula.name && formula.name + " · "}수식은 독립적으로

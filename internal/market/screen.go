@@ -26,7 +26,7 @@ func registerScreen(router *httpapi.Router, db store.DB) {
 		return db.List(`with cached as (select key as symbol,value from jsonb_each_text($1::jsonb)),
         current_rows as materialized (
           select q.*, p.revision as price_version,
-            md5(concat_ws(':',p.revision::text,m.metrics::text)) as history_version
+            md5(concat_ws(':','dated-v1',p.revision::text,m.metrics::text)) as history_version
           from quotes q
           left join screen_prices p using(symbol)
           left join screening_metrics m on m.symbol=q.symbol and m.fetched>now()-interval '7 days'
@@ -46,7 +46,8 @@ func registerScreen(router *httpapi.Router, db store.DB) {
 		return db.List(`select u.symbol, m.metrics, m.fetched, b.*
  from (select symbol from universe where $1::text[] is null or symbol=any($1)) u left join screening_metrics m on m.symbol=u.symbol and m.fetched>now()-interval '7 days'
  cross join lateral (
- select max(day) as day, array_agg(c order by day desc) closes,
+ select array_agg(day order by day desc) filter(where rn<=253) dates,
+ max(day) as day, array_agg(c order by day desc) closes,
  array_agg(v order by day desc) filter(where rn<=253) volumes,
  max(o) filter(where rn=1) opening,
  array_agg(h order by day desc) filter(where rn<=253) highs,

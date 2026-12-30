@@ -1,3 +1,4 @@
+import type { Stock } from "../../shared/market";
 import { useTabState } from "../../shared/listSession";
 import { useMemo, useState } from "react";
 import { compile } from "./formula";
@@ -21,7 +22,7 @@ function read(): Preferences {
     return defaults;
   }
 }
-export function useColumns() {
+export function useColumns(rows: Stock[]) {
   const [prefs, set] = useState(read),
     [open, toggle] = useTabState("/", "open", false),
     [error, warn] = useState("");
@@ -76,6 +77,7 @@ export function useColumns() {
     };
   }
   return {
+    rows,
     prefs,
     restore: save,
     visible,

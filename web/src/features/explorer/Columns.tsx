@@ -1,3 +1,11 @@
+import {
+  correlationChoices,
+  CorrelationFields,
+  CorrelationHelp,
+  defaultSource,
+  standalone,
+  correlationTitle,
+} from "./CorrelationFields";
 import { formats, type Display } from "./indicators";
 import { useState } from "react";
 import { Select, CloseButton } from "../../shared/ui/Controls";
@@ -10,6 +18,8 @@ const examples = [
   "EMA(12) - EMA(26)",
   "(CLOSE / MA(20) - 1) * 100",
   "PER / ROE",
+  'CORR_INDUSTRY("Semiconductors", 60)',
+  'CORR_SECTOR("Health Care", 120)',
 ];
 export function Guide({ choose }: { choose: (s: string) => void }) {
   const [q, search] = useState("");
@@ -30,6 +40,10 @@ export function Guide({ choose }: { choose: (s: string) => void }) {
         교차 지표는 단기, 장기, 최근 기간 순으로 입력하며 발생 후 거래일 수를
         표시합니다. 당일은 0입니다. 미발생, 데이터 부족, 0으로 나누기는 — 로
         표시합니다.
+      </div>
+      <div>
+        CORR_SECTOR와 CORR_INDUSTRY에는 비교 그룹의 영문명과 기간(2~252거래일)을
+        입력하세요. <CorrelationHelp />
       </div>
       <b>예시를 누르면 입력 중인 수식을 바꿉니다.</b>
       <div className="row">
@@ -80,7 +94,9 @@ export function Columns({
     edit("");
     style({});
   }
-  const title = name.trim() || source.trim();
+  const benchmark = standalone(source);
+  const title =
+    name.trim() || (benchmark ? correlationTitle(benchmark) : source.trim());
   let error = "";
   if (source.trim()) {
     try {
@@ -172,7 +188,8 @@ export function Columns({
                 title={c.source + " · 수정"}
                 onClick={() => {
                   edit(c.name);
-                  rename(c.name);
+                  const b = standalone(c.source);
+                  rename(b && correlationTitle(b) === c.name ? "" : c.name);
                   write(c.source);
                   style({ format: c.format, digits: c.digits });
                 }}
@@ -200,6 +217,12 @@ export function Columns({
           aria-label="열 지표 선택"
           value=""
           onChange={(e) => {
+            const field = e.target.value;
+            if (field === "sector" || field === "industry") {
+              write(defaultSource(field, m.rows));
+              rename("");
+              return;
+            }
             const x = catalog.find((c) => c.key === e.target.value)!;
             write(x.example);
             rename("");
@@ -208,12 +231,24 @@ export function Columns({
           <option disabled value="">
             지표 검색
           </option>
+          {Object.entries(correlationChoices).map(([field, title]) => (
+            <option key={field} value={field}>
+              {title}
+            </option>
+          ))}
           {catalog.map((x) => (
             <option key={x.key} value={x.key}>
               {x.label} · {x.example}
             </option>
           ))}
         </Select>
+        {benchmark && (
+          <CorrelationFields
+            benchmark={benchmark}
+            rows={m.rows}
+            write={write}
+          />
+        )}
         <input
           aria-label="열 이름"
           maxLength={60}
@@ -273,6 +308,7 @@ export function Columns({
         </button>
         {editing && <button onClick={clear}>취소</button>}
       </div>
+      {benchmark && <CorrelationHelp />}
       {(error || m.error) && <small role="alert">{error || m.error}</small>}
       <small>
         퍼센트 형식은 원래 값에 %만 붙입니다. 비율을 퍼센트로 바꾸려면 수식에 ×

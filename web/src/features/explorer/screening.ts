@@ -4,6 +4,8 @@ export type History = {
   symbol: string;
   day: string;
   metrics: Record<string, number> | null;
+  dates: string[];
+  correlations?: Record<string, number | null>;
   closes: number[];
   volumes: number[];
   highs: number[];
