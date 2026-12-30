@@ -260,3 +260,43 @@
     display: block;
   }
 }
+
+.discoveryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+.discoveryGrid section {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  display: grid;
+  grid-template-rows: auto repeat(3, 1fr);
+  gap: 6px;
+}
+.discoveryGrid strong {
+  color: var(--link);
+}
+.discoveryGrid button {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border-color: transparent;
+  text-align: left;
+  white-space: normal;
+  word-break: keep-all;
+  line-height: 1.5;
+}
+.discoveryGrid button:enabled:is(:hover, :focus-visible) {
+  color: var(--infotext);
+  border-color: var(--link);
+  background: var(--info);
+}
+@media (max-width: 600px) {
+  .discoveryGrid section {
+    grid-template-rows: auto;
+  }
+}
